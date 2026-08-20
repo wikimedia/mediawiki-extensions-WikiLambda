@@ -18,6 +18,7 @@ use MediaWiki\Tests\Specials\SpecialPageTestBase;
 
 /**
  * @covers \MediaWiki\Extension\WikiLambda\Special\SpecialFunctionUsage
+ * @covers \MediaWiki\Extension\WikiLambda\Pagers\FunctionUsagePager
  * @group Database
  */
 class SpecialFunctionUsageTest extends SpecialPageTestBase {
@@ -105,19 +106,83 @@ class SpecialFunctionUsageTest extends SpecialPageTestBase {
 
 		[ $html ] = $this->executeSpecialPage( 'Z10002' );
 
-		// 51 > the page limit of 50, so a "next" navigation link is shown.
-		$this->assertStringContainsString( 'nextn', $html );
+		// 51 > the page limit of 50, so the next page continues after the 50th row.
+		$this->assertMatchesRegularExpression( '/<a href="[^"]*offset=enwiki%7C50"[^>]*mw-nextlink/', $html );
+		$this->assertStringContainsString( '<span class="mw-prevlink">', $html, 'The first page has no previous' );
 	}
 
-	public function testExecute_withOffset_showsPrevLink() {
+	public function testExecute_continuedFromAKey_showsPrevLink() {
 		for ( $i = 1; $i <= 51; $i++ ) {
 			$this->usageStore->insertUsage( 'Z10003', 'enwiki', $i, NS_MAIN, null, "Pg$i" );
 		}
 
-		$request = new FauxRequest( [ 'offset' => '50' ] );
+		$request = new FauxRequest( [ 'offset' => 'enwiki|50' ] );
 		[ $html ] = $this->executeSpecialPage( 'Z10003', $request );
 
-		$this->assertStringContainsString( 'prevn', $html );
+		$this->assertMatchesRegularExpression( '/<a [^>]*mw-prevlink/', $html );
+		$this->assertStringContainsString( 'Pg51', $html );
+		$this->assertStringContainsString( '<span class="mw-nextlink">', $html, 'Nothing follows the last row' );
+	}
+
+	public function testExecute_continuedFromAKey_doesNotRepeatThatRow() {
+		for ( $i = 1; $i <= 3; $i++ ) {
+			$this->usageStore->insertUsage( 'Z10007', 'enwiki', $i, NS_MAIN, null, "Only$i" );
+		}
+
+		$request = new FauxRequest( [ 'offset' => 'enwiki|2' ] );
+		[ $html ] = $this->executeSpecialPage( 'Z10007', $request );
+
+		$this->assertStringContainsString( 'Only3', $html );
+		$this->assertStringNotContainsString( 'Only2', $html );
+		$this->assertStringNotContainsString( 'Only1', $html );
+	}
+
+	public function testExecute_readingBackwards_showsTheRowsBeforeTheKey() {
+		for ( $i = 1; $i <= 3; $i++ ) {
+			$this->usageStore->insertUsage( 'Z10008', 'enwiki', $i, NS_MAIN, null, "Back$i" );
+		}
+
+		$request = new FauxRequest( [ 'offset' => 'enwiki|3', 'dir' => 'prev' ] );
+		[ $html ] = $this->executeSpecialPage( 'Z10008', $request );
+
+		$this->assertMatchesRegularExpression( '/Back1.*Back2/s', $html, 'Rows show in display order' );
+		$this->assertStringNotContainsString( 'Back3', $html );
+	}
+
+	public function testExecute_ordersWikisBeforePageIds() {
+		// A lower page id on a later wiki still comes after the key.
+		$this->usageStore->insertUsage( 'Z10010', 'enwiki', 100, NS_MAIN, null, 'High' );
+		$this->usageStore->insertUsage( 'Z10010', 'frwiki', 1, NS_MAIN, null, 'Bas' );
+
+		$request = new FauxRequest( [ 'offset' => 'enwiki|100' ] );
+		[ $html ] = $this->executeSpecialPage( 'Z10010', $request );
+
+		$this->assertStringContainsString( 'Bas', $html );
+		$this->assertStringNotContainsString( 'High', $html );
+	}
+
+	public function testExecute_oldNumericOffset_showsTheFirstPage() {
+		for ( $i = 1; $i <= 2; $i++ ) {
+			$this->usageStore->insertUsage( 'Z10009', 'enwiki', $i, NS_MAIN, null, "Old$i" );
+		}
+
+		$request = new FauxRequest( [ 'offset' => '50' ] );
+		[ $html ] = $this->executeSpecialPage( 'Z10009', $request );
+
+		$this->assertStringContainsString( 'Old1', $html );
+		$this->assertStringContainsString( 'Old2', $html );
+	}
+
+	public function testExecute_nonNumericPageIdInKey_isReadAsZero() {
+		for ( $i = 1; $i <= 2; $i++ ) {
+			$this->usageStore->insertUsage( 'Z10011', 'enwiki', $i, NS_MAIN, null, "Junk$i" );
+		}
+
+		$request = new FauxRequest( [ 'offset' => 'enwiki|junk' ] );
+		[ $html ] = $this->executeSpecialPage( 'Z10011', $request );
+
+		$this->assertStringContainsString( 'Junk1', $html );
+		$this->assertStringContainsString( 'Junk2', $html );
 	}
 
 	// ---------------------------------------------------------------

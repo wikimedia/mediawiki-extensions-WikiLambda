@@ -67,7 +67,7 @@ class WikifunctionsUsageStore {
 	) {
 	}
 
-	private function getReplicaDB(): IReadableDatabase {
+	public function getReplicaDB(): IReadableDatabase {
 		return $this->dbProvider->getReplicaDatabase( self::USAGE_VIRTUAL_DOMAIN );
 	}
 
@@ -514,59 +514,36 @@ class WikifunctionsUsageStore {
 	}
 
 	/**
-	 * List the pages, across all wikis, on which a Function is used.
+	 * Get the query that lists the pages, across all wikis, on which a Function is used.
 	 *
 	 * The rows for a Function are clustered under the leading primary-key column, joined
-	 * back to wikifunctions_usage_wikis to recover the wiki and namespace. Ordered by wiki
-	 * name then page for stable, grouped output; an optional namespace filter is applied on
-	 * the dimension table (matching GlobalUsage's per-target query behaviour).
+	 * back to wikifunctions_usage_wikis to recover the wiki and namespace. An optional
+	 * namespace filter is applied on the dimension table (matching GlobalUsage's per-target
+	 * query behaviour). The query has no order or limit; the caller adds them.
 	 *
 	 * @param string $function The target Function's ZID, e.g. 'Z12345'
 	 * @param ?int $namespaceId Restrict to this namespace ID, or null for all namespaces
-	 * @param int $limit Maximum rows to return
-	 * @param int $offset Rows to skip, for pagination
-	 * @return array<int,array{wiki:string,pageId:int,namespaceId:int,namespaceText:?string,title:string}>
+	 * @return array Query info, as SelectQueryBuilder::queryInfo() and IndexPager take
 	 * @throws InvalidArgumentException if $function is not a valid ZID reference
 	 */
-	public function fetchUsage(
-		string $function,
-		?int $namespaceId = null,
-		int $limit = 50,
-		int $offset = 0
-	): array {
-		$dbr = $this->getReplicaDB();
+	public function getUsageQueryInfo( string $function, ?int $namespaceId = null ): array {
+		$conds = [ 'wfu_function' => self::functionToId( $function ) ];
+		if ( $namespaceId !== null ) {
+			$conds['wfuw_namespace_id'] = $namespaceId;
+		}
 
-		$queryBuilder = $dbr->newSelectQueryBuilder()
-			->select( [
+		return [
+			'tables' => [ 'wikifunctions_usage', 'wikifunctions_usage_wikis' ],
+			'fields' => [
 				'wfuw_wiki',
 				'wfu_page_id',
 				'wfuw_namespace_id',
 				'wfuw_namespace_text',
 				'wfu_title',
-			] )
-			->from( 'wikifunctions_usage' )
-			->join( 'wikifunctions_usage_wikis', null, 'wfu_wiki_id = wfuw_id' )
-			->where( [ 'wfu_function' => self::functionToId( $function ) ] )
-			->orderBy( [ 'wfuw_wiki', 'wfu_page_id' ] )
-			->limit( $limit )
-			->offset( $offset )
-			->caller( __METHOD__ );
-
-		if ( $namespaceId !== null ) {
-			$queryBuilder->andWhere( [ 'wfuw_namespace_id' => $namespaceId ] );
-		}
-
-		$result = [];
-		foreach ( $queryBuilder->fetchResultSet() as $row ) {
-			$result[] = [
-				'wiki' => $row->wfuw_wiki,
-				'pageId' => (int)$row->wfu_page_id,
-				'namespaceId' => (int)$row->wfuw_namespace_id,
-				'namespaceText' => $row->wfuw_namespace_text,
-				'title' => $row->wfu_title,
-			];
-		}
-		return $result;
+			],
+			'conds' => $conds,
+			'join_conds' => [ 'wikifunctions_usage_wikis' => [ 'JOIN', 'wfu_wiki_id = wfuw_id' ] ],
+		];
 	}
 
 	/**
@@ -699,7 +676,7 @@ class WikifunctionsUsageStore {
 	/**
 	 * List the page IDs, on a single wiki, of the pages that use a Function.
 	 *
-	 * Unlike fetchUsage(), this is scoped to one wiki and is not paginated: it is for the
+	 * Unlike the paged query of getUsageQueryInfo(), this is scoped to one wiki: it is for the
 	 * RecentChanges fan-out, which must visit every using page on the local wiki. The wiki
 	 * lives on the wikifunctions_usage_wikis dimension, so this joins to filter by it.
 	 *

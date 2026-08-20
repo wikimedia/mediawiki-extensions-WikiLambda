@@ -10,8 +10,8 @@
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration\Jobs;
 
 use MediaWiki\Extension\WikiLambda\Jobs\WikifunctionsClientUsageUpdateJob;
+use MediaWiki\Extension\WikiLambda\Tests\Integration\FetchUsageTrait;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\WikiLambdaClientIntegrationTestCase;
-use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
 
 /**
  * @covers \MediaWiki\Extension\WikiLambda\Jobs\WikifunctionsClientUsageUpdateJob
@@ -19,6 +19,7 @@ use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
  * @group Database
  */
 class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationTestCase {
+	use FetchUsageTrait;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -48,7 +49,7 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 		$job = $this->buildJob( $page->getId(), $page->getLatest(), [ 'Z10080' ] );
 		$this->assertTrue( $job->run() );
 
-		$usage = WikiLambdaServices::getWikifunctionsUsageStore()->fetchUsage( 'Z10080' );
+		$usage = $this->fetchUsage( 'Z10080' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( $page->getId(), $usage[0]['pageId'] );
 		$this->assertSame( NS_HELP, $usage[0]['namespaceId'] );
@@ -62,17 +63,15 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 		$job = $this->buildJob( $page->getId(), $page->getLatest(), [ 'Z10081', 'Z10082' ] );
 		$this->assertTrue( $job->run() );
 
-		$store = WikiLambdaServices::getWikifunctionsUsageStore();
-		$this->assertCount( 1, $store->fetchUsage( 'Z10081' ) );
-		$this->assertCount( 1, $store->fetchUsage( 'Z10082' ) );
-		$this->assertSame( 'Template', $store->fetchUsage( 'Z10081' )[0]['namespaceText'] );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10081' ) );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10082' ) );
+		$this->assertSame( 'Template', $this->fetchUsage( 'Z10081' )[0]['namespaceText'] );
 	}
 
 	public function testRun_dropsTheFunctionsThatThePageNoLongerUses() {
 		// The snapshot is the whole point: a later revision that keeps one Function and
 		// drops another must leave exactly one row behind.
 		$page = $this->getExistingTestPage( 'Help:Shared usage narrowed' );
-		$store = WikiLambdaServices::getWikifunctionsUsageStore();
 
 		$this->assertTrue(
 			$this->buildJob( $page->getId(), $page->getLatest(), [ 'Z10083', 'Z10084' ] )->run()
@@ -81,13 +80,12 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 			$this->buildJob( $page->getId(), $page->getLatest(), [ 'Z10083' ] )->run()
 		);
 
-		$this->assertCount( 1, $store->fetchUsage( 'Z10083' ), 'The Function still in use is kept' );
-		$this->assertSame( [], $store->fetchUsage( 'Z10084' ), 'The Function that went away is dropped' );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10083' ), 'The Function still in use is kept' );
+		$this->assertSame( [], $this->fetchUsage( 'Z10084' ), 'The Function that went away is dropped' );
 	}
 
 	public function testRun_dropsEveryRowForAnEmptySet() {
 		$page = $this->getExistingTestPage( 'Help:Shared usage cleared' );
-		$store = WikiLambdaServices::getWikifunctionsUsageStore();
 
 		$this->assertTrue(
 			$this->buildJob( $page->getId(), $page->getLatest(), [ 'Z10085' ] )->run()
@@ -96,7 +94,7 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 			$this->buildJob( $page->getId(), $page->getLatest(), [] )->run()
 		);
 
-		$this->assertSame( [], $store->fetchUsage( 'Z10085' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10085' ) );
 	}
 
 	public function testRun_skipsAJobForAnOlderRevision() {
@@ -116,7 +114,7 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 
 		$this->assertSame(
 			[],
-			WikiLambdaServices::getWikifunctionsUsageStore()->fetchUsage( 'Z10086' ),
+			$this->fetchUsage( 'Z10086' ),
 			'A job for a superseded revision must not write anything'
 		);
 	}
@@ -129,7 +127,7 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 
 		$this->assertSame(
 			[],
-			WikiLambdaServices::getWikifunctionsUsageStore()->fetchUsage( 'Z10087' ),
+			$this->fetchUsage( 'Z10087' ),
 			'A page that is not there must not create a usage row'
 		);
 	}
@@ -146,7 +144,7 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 		] );
 
 		$this->assertTrue( $job->run() );
-		$this->assertSame( [], WikiLambdaServices::getWikifunctionsUsageStore()->fetchUsage( 'Z10088' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10088' ) );
 	}
 
 	/**
@@ -188,7 +186,7 @@ class WikifunctionsClientUsageUpdateJobTest extends WikiLambdaClientIntegrationT
 		$this->assertTrue( $job->run(), 'Job should return true (silently skip) when client mode is off' );
 		$this->assertSame(
 			[],
-			WikiLambdaServices::getWikifunctionsUsageStore()->fetchUsage( 'Z10089' ),
+			$this->fetchUsage( 'Z10089' ),
 			'No usage row should be recorded when client mode is disabled'
 		);
 	}

@@ -10,6 +10,7 @@
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration\HookHandler;
 
 use MediaWiki\Extension\WikiLambda\HookHandler\ClientHooks;
+use MediaWiki\Extension\WikiLambda\Tests\Integration\FetchUsageTrait;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\WikiLambdaClientIntegrationTestCase;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
 use MediaWiki\JobQueue\JobQueueGroup;
@@ -30,6 +31,7 @@ use MediaWiki\WikiMap\WikiMap;
  * @group Database
  */
 class ClientHooksTest extends WikiLambdaClientIntegrationTestCase {
+	use FetchUsageTrait;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -188,7 +190,7 @@ class ClientHooksTest extends WikiLambdaClientIntegrationTestCase {
 		$wiki = WikiMap::getCurrentWikiId();
 
 		$usageStore->insertUsage( 'Z10054', $wiki, $pageId, NS_TEMPLATE, 'Template', 'Shared usage delete' );
-		$this->assertNotEmpty( $usageStore->fetchUsage( 'Z10054' ) );
+		$this->assertNotEmpty( $this->fetchUsage( 'Z10054' ) );
 
 		$hooks = $this->newClientHooks();
 		$hooks->onPageDeleteComplete(
@@ -202,7 +204,7 @@ class ClientHooksTest extends WikiLambdaClientIntegrationTestCase {
 			1
 		);
 
-		$this->assertSame( [], $usageStore->fetchUsage( 'Z10054' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10054' ) );
 	}
 
 	public function testOnPageMoveComplete_refreshesTitleForInNamespaceRename() {
@@ -227,7 +229,7 @@ class ClientHooksTest extends WikiLambdaClientIntegrationTestCase {
 			$this->createMock( RevisionRecord::class )
 		);
 
-		$usage = $usageStore->fetchUsage( 'Z10055' );
+		$usage = $this->fetchUsage( 'Z10055' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( $pageId, $usage[0]['pageId'] );
 		$this->assertSame( NS_USER, $usage[0]['namespaceId'], 'The namespace is unchanged' );
@@ -257,7 +259,7 @@ class ClientHooksTest extends WikiLambdaClientIntegrationTestCase {
 			$this->createMock( RevisionRecord::class )
 		);
 
-		$this->assertSame( [], $usageStore->fetchUsage( 'Z10055' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10055' ) );
 	}
 
 	public function testOnParserCacheSaveComplete_noOpWhenClientModeDisabled() {

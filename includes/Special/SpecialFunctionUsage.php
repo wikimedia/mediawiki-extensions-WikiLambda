@@ -16,6 +16,7 @@
 namespace MediaWiki\Extension\WikiLambda\Special;
 
 use MediaWiki\Extension\WikiLambda\ClientStorage\WikifunctionsUsageStore;
+use MediaWiki\Extension\WikiLambda\Pagers\FunctionUsagePager;
 use MediaWiki\Extension\WikiLambda\ZObjectStore;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Html\Html;
@@ -23,12 +24,8 @@ use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
-use MediaWiki\WikiMap\WikiMap;
 
 class SpecialFunctionUsage extends SpecialPage {
-
-	/** Number of using pages shown per page of results. */
-	private const PAGE_LIMIT = 50;
 
 	/**
 	 * @param WikifunctionsUsageStore $usageStore
@@ -109,7 +106,6 @@ class SpecialFunctionUsage extends SpecialPage {
 			return;
 		}
 
-		$offset = max( 0, $this->getRequest()->getInt( 'offset' ) );
 		$total = $this->usageStore->countUsage( $target );
 
 		// Header naming the Function, linked to its page.
@@ -153,9 +149,10 @@ class SpecialFunctionUsage extends SpecialPage {
 			$this->msg( 'wikilambda-special-functionusage-count' )->numParams( $total )->parse()
 		) );
 
-		$rows = $this->usageStore->fetchUsage( $target, null, self::PAGE_LIMIT, $offset );
-		$output->addHTML( $this->renderUsageList( $rows ) );
-		$output->addHTML( $this->renderPagination( $target, $offset, $total ) );
+		$pager = new FunctionUsagePager( $this->getContext(), $this->usageStore, $target );
+		$output->addHTML(
+			$pager->getNavigationBar() . $pager->getBody() . $pager->getNavigationBar()
+		);
 	}
 
 	/**
@@ -178,93 +175,5 @@ class SpecialFunctionUsage extends SpecialPage {
 			->setMethod( 'get' )
 			->setSubmitTextMsg( 'wikilambda-special-functionusage-form-submit' );
 		return $htmlForm->prepareForm()->getHTML( false );
-	}
-
-	/**
-	 * Render the using pages, grouped by wiki, each linked to the page on its own wiki.
-	 *
-	 * The rows arrive ordered by wiki then page, so grouping by wiki preserves that order.
-	 *
-	 * @param array<int,array{wiki:string,pageId:int,namespaceId:int,namespaceText:?string,title:string}> $rows
-	 * @return string HTML
-	 */
-	private function renderUsageList( array $rows ): string {
-		$byWiki = [];
-		foreach ( $rows as $row ) {
-			$byWiki[ $row['wiki'] ][] = $row;
-		}
-
-		$html = '';
-		foreach ( $byWiki as $wiki => $wikiRows ) {
-			$wikiName = WikiMap::getWikiName( $wiki );
-			$html .= Html::element( 'h3', [], $wikiName !== false ? $wikiName : $wiki );
-
-			$items = '';
-			foreach ( $wikiRows as $row ) {
-				$prefixedDbKey = ( $row['namespaceText'] !== null && $row['namespaceText'] !== '' )
-					? $row['namespaceText'] . ':' . $row['title']
-					: $row['title'];
-				// Titles are stored as DBkeys; show spaces, not underscores.
-				$displayText = strtr( $prefixedDbKey, '_', ' ' );
-
-				$url = WikiMap::getForeignURL( $wiki, $prefixedDbKey );
-				$link = ( $url === false )
-					? htmlspecialchars( $displayText )
-					: Html::element( 'a', [ 'href' => $url ], $displayText );
-
-				$items .= Html::rawElement( 'li', [], $link );
-			}
-			$html .= Html::rawElement( 'ul', [], $items );
-		}
-
-		return Html::rawElement(
-			'div',
-			[ 'class' => 'ext-wikilambda-functionusage-list' ],
-			$html
-		);
-	}
-
-	/**
-	 * Render previous/next navigation for the offset-paginated list.
-	 *
-	 * @param string $target The target Function ZID.
-	 * @param int $offset The current offset.
-	 * @param int $total The total number of using pages.
-	 * @return string HTML
-	 */
-	private function renderPagination( string $target, int $offset, int $total ): string {
-		$links = [];
-
-		if ( $offset > 0 ) {
-			$links[] = Html::element(
-				'a',
-				[ 'href' => $this->getPageTitle()->getLocalURL( [
-					'function' => $target,
-					'offset' => max( 0, $offset - self::PAGE_LIMIT ),
-				] ) ],
-				$this->msg( 'prevn' )->numParams( self::PAGE_LIMIT )->text()
-			);
-		}
-
-		if ( $offset + self::PAGE_LIMIT < $total ) {
-			$links[] = Html::element(
-				'a',
-				[ 'href' => $this->getPageTitle()->getLocalURL( [
-					'function' => $target,
-					'offset' => $offset + self::PAGE_LIMIT,
-				] ) ],
-				$this->msg( 'nextn' )->numParams( self::PAGE_LIMIT )->text()
-			);
-		}
-
-		if ( !$links ) {
-			return '';
-		}
-
-		return Html::rawElement(
-			'div',
-			[ 'class' => 'ext-wikilambda-functionusage-pagination' ],
-			implode( $this->msg( 'pipe-separator' )->escaped(), $links )
-		);
 	}
 }

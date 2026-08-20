@@ -30,6 +30,7 @@ use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
  * @group Database
  */
 class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
+	use FetchUsageTrait;
 
 	private WikifunctionsUsageStore $store;
 
@@ -52,14 +53,14 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 					'title' => 'Greeting',
 				],
 			],
-			$this->store->fetchUsage( 'Z10001' )
+			$this->fetchUsage( 'Z10001' )
 		);
 	}
 
 	public function testInsertUsage_mainNamespaceStoresNullNamespaceText() {
 		$this->store->insertUsage( 'Z10002', 'enwiki', 7, NS_MAIN, null, 'Pythagoras' );
 
-		$usage = $this->store->fetchUsage( 'Z10002' );
+		$usage = $this->fetchUsage( 'Z10002' );
 
 		$this->assertSame( NS_MAIN, $usage[0]['namespaceId'] );
 		$this->assertNull(
@@ -74,7 +75,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->assertCount(
 			1,
-			$this->store->fetchUsage( 'Z10003' ),
+			$this->fetchUsage( 'Z10003' ),
 			'Re-recording the same usage must not duplicate the row'
 		);
 		$this->assertSame( 1, $this->store->countUsage( 'Z10003' ) );
@@ -86,7 +87,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->store->insertUsage( 'Z10004', 'enwiki', 55, NS_TEMPLATE, 'Template', 'Foo' );
 		$this->store->insertUsage( 'Z10004', 'enwiki', 55, NS_TEMPLATE, 'Template', 'Foo bar' );
 
-		$usage = $this->store->fetchUsage( 'Z10004' );
+		$usage = $this->fetchUsage( 'Z10004' );
 
 		$this->assertCount( 1, $usage, 'An in-namespace rename updates the existing row rather than adding one' );
 		$this->assertSame( NS_TEMPLATE, $usage[0]['namespaceId'] );
@@ -101,7 +102,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->store->deleteUsageForPage( 'enwiki', 60 );
 		$this->store->insertUsage( 'Z10010', 'enwiki', 60, NS_TEMPLATE, 'Template', 'Foo bar' );
 
-		$usage = $this->store->fetchUsage( 'Z10010' );
+		$usage = $this->fetchUsage( 'Z10010' );
 
 		$this->assertCount( 1, $usage, 'The pre-move delete leaves only the new namespace row' );
 		$this->assertSame( NS_TEMPLATE, $usage[0]['namespaceId'] );
@@ -109,14 +110,14 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->assertSame( 'Foo bar', $usage[0]['title'] );
 	}
 
-	public function testFetchUsage_ordersByWikiThenPageId() {
+	public function testGetUsageQueryInfo_ordersByWikiThenPageId() {
 		$this->store->insertUsage( 'Z10005', 'enwiki', 9, NS_MAIN, null, 'Nine' );
 		$this->store->insertUsage( 'Z10005', 'dewiki', 5, NS_MAIN, null, 'Fünf' );
 		$this->store->insertUsage( 'Z10005', 'enwiki', 2, NS_MAIN, null, 'Two' );
 
 		$wikiAndPage = array_map(
 			static fn ( array $row ): array => [ $row['wiki'], $row['pageId'] ],
-			$this->store->fetchUsage( 'Z10005' )
+			$this->fetchUsage( 'Z10005' )
 		);
 
 		$this->assertSame(
@@ -125,11 +126,11 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		);
 	}
 
-	public function testFetchUsage_filtersByNamespace() {
+	public function testGetUsageQueryInfo_filtersByNamespace() {
 		$this->store->insertUsage( 'Z10006', 'enwiki', 1, NS_MAIN, null, 'Article' );
 		$this->store->insertUsage( 'Z10006', 'enwiki', 2, NS_TEMPLATE, 'Template', 'Tpl' );
 
-		$templates = $this->store->fetchUsage( 'Z10006', NS_TEMPLATE );
+		$templates = $this->fetchUsage( 'Z10006', NS_TEMPLATE );
 
 		$this->assertCount( 1, $templates );
 		$this->assertSame( 'Tpl', $templates[0]['title'] );
@@ -137,8 +138,8 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->assertSame( 1, $this->store->countUsage( 'Z10006', NS_TEMPLATE ) );
 	}
 
-	public function testFetchUsage_returnsEmptyWhenNoRows() {
-		$this->assertSame( [], $this->store->fetchUsage( 'Z99999' ) );
+	public function testGetUsageQueryInfo_returnsEmptyWhenNoRows() {
+		$this->assertSame( [], $this->fetchUsage( 'Z99999' ) );
 		$this->assertSame( 0, $this->store->countUsage( 'Z99999' ) );
 		$this->assertSame( 0, $this->store->countUsageWikis( 'Z99999' ) );
 	}
@@ -284,8 +285,8 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->store->deleteUsageForPage( 'enwiki', 30 );
 
-		$this->assertSame( [], $this->store->fetchUsage( 'Z10007' ) );
-		$this->assertSame( [], $this->store->fetchUsage( 'Z10008' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10007' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10008' ) );
 	}
 
 	public function testDeleteUsageForPage_isScopedToTheGivenWiki() {
@@ -295,7 +296,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->store->deleteUsageForPage( 'enwiki', 12 );
 
-		$remaining = $this->store->fetchUsage( 'Z10009' );
+		$remaining = $this->fetchUsage( 'Z10009' );
 		$this->assertCount( 1, $remaining );
 		$this->assertSame( 'dewiki', $remaining[0]['wiki'] );
 	}
@@ -308,7 +309,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->store->updatePageTitle( 'enwiki', 77, 'Renamed sandbox' );
 
 		foreach ( [ 'Z10030', 'Z10031' ] as $function ) {
-			$usage = $this->store->fetchUsage( $function );
+			$usage = $this->fetchUsage( $function );
 			$this->assertCount( 1, $usage );
 			$this->assertSame( 77, $usage[0]['pageId'], 'The page_id is unchanged by a rename' );
 			$this->assertSame( 'Renamed sandbox', $usage[0]['title'] );
@@ -324,7 +325,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->store->updatePageTitle( 'enwiki', 88, 'Renamed target' );
 
 		$byWiki = [];
-		foreach ( $this->store->fetchUsage( 'Z10032' ) as $row ) {
+		foreach ( $this->fetchUsage( 'Z10032' ) as $row ) {
 			$byWiki[ $row['wiki'] ] = $row;
 		}
 
@@ -343,30 +344,30 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 	public function testSetUsageForPage_recordsTheWholeSet() {
 		$this->store->setUsageForPage( 'enwiki', 500, NS_MAIN, null, 'Snapshot', [ 'Z10090', 'Z10091' ] );
 
-		$this->assertCount( 1, $this->store->fetchUsage( 'Z10090' ) );
-		$this->assertCount( 1, $this->store->fetchUsage( 'Z10091' ) );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10090' ) );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10091' ) );
 	}
 
 	public function testSetUsageForPage_dropsWhatIsNoLongerUsedAndKeepsTheRest() {
 		$this->store->setUsageForPage( 'enwiki', 501, NS_MAIN, null, 'Narrowed', [ 'Z10092', 'Z10093' ] );
 		$this->store->setUsageForPage( 'enwiki', 501, NS_MAIN, null, 'Narrowed', [ 'Z10093' ] );
 
-		$this->assertSame( [], $this->store->fetchUsage( 'Z10092' ) );
-		$this->assertCount( 1, $this->store->fetchUsage( 'Z10093' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10092' ) );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10093' ) );
 	}
 
 	public function testSetUsageForPage_anEmptySetDropsEveryRow() {
 		$this->store->setUsageForPage( 'enwiki', 502, NS_MAIN, null, 'Emptied', [ 'Z10094' ] );
 		$this->store->setUsageForPage( 'enwiki', 502, NS_MAIN, null, 'Emptied', [] );
 
-		$this->assertSame( [], $this->store->fetchUsage( 'Z10094' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10094' ) );
 	}
 
 	public function testSetUsageForPage_refreshesTheDenormalisedTitle() {
 		$this->store->setUsageForPage( 'enwiki', 503, NS_TEMPLATE, 'Template', 'Before', [ 'Z10095' ] );
 		$this->store->setUsageForPage( 'enwiki', 503, NS_TEMPLATE, 'Template', 'After', [ 'Z10095' ] );
 
-		$usage = $this->store->fetchUsage( 'Z10095' );
+		$usage = $this->fetchUsage( 'Z10095' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( 'After', $usage[0]['title'] );
 	}
@@ -377,7 +378,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->store->setUsageForPage( 'enwiki', 504, NS_USER, 'User', 'Sandbox', [ 'Z10096' ] );
 		$this->store->setUsageForPage( 'enwiki', 504, NS_TEMPLATE, 'Template', 'Sandbox', [ 'Z10096' ] );
 
-		$usage = $this->store->fetchUsage( 'Z10096' );
+		$usage = $this->fetchUsage( 'Z10096' );
 		$this->assertCount( 1, $usage, 'The page must not keep a row under its old namespace' );
 		$this->assertSame( NS_TEMPLATE, $usage[0]['namespaceId'] );
 	}
@@ -387,7 +388,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 		$this->store->setUsageForPage( 'enwiki', 506, NS_MAIN, null, 'Yours', [ 'Z10097' ] );
 		$this->store->setUsageForPage( 'enwiki', 505, NS_MAIN, null, 'Mine', [] );
 
-		$usage = $this->store->fetchUsage( 'Z10097' );
+		$usage = $this->fetchUsage( 'Z10097' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( 506, $usage[0]['pageId'] );
 	}
@@ -431,7 +432,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->store->deleteUsageForPages( 'enwiki', [ 621, 622 ] );
 
-		$usage = $this->store->fetchUsage( 'Z10103' );
+		$usage = $this->fetchUsage( 'Z10103' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( 623, $usage[0]['pageId'] );
 	}
@@ -453,7 +454,7 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->store->deleteUsageForWiki( 'enwiki' );
 
-		$usage = $this->store->fetchUsage( 'Z10105' );
+		$usage = $this->fetchUsage( 'Z10105' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( 'dewiki', $usage[0]['wiki'] );
 	}
@@ -472,8 +473,8 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->store->deleteUsageForFunctions( [ 'Z10108' ] );
 
-		$this->assertSame( [], $this->store->fetchUsage( 'Z10108' ) );
-		$this->assertCount( 1, $this->store->fetchUsage( 'Z10109' ), 'The other Function is untouched' );
+		$this->assertSame( [], $this->fetchUsage( 'Z10108' ) );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10109' ), 'The other Function is untouched' );
 	}
 
 	public function testDeleteOrphanWikiDimensions_removesOnlyTheUnreferencedOnes() {
@@ -486,6 +487,6 @@ class WikifunctionsUsageStoreTest extends WikiLambdaClientIntegrationTestCase {
 
 		$this->assertSame( 1, $this->store->deleteOrphanWikiDimensions() );
 		$this->assertSame( 0, $this->store->deleteOrphanWikiDimensions(), 'A second run finds nothing' );
-		$this->assertCount( 1, $this->store->fetchUsage( 'Z10110' ), 'The rows in use are untouched' );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10110' ), 'The rows in use are untouched' );
 	}
 }

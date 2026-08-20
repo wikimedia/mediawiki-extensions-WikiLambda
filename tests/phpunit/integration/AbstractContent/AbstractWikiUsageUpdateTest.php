@@ -26,6 +26,7 @@ use MediaWiki\WikiMap\WikiMap;
  * @group Database
  */
 class AbstractWikiUsageUpdateTest extends WikiLambdaAbstractModeIntegrationTestCase {
+	use FetchUsageTrait;
 
 	private const TEST_ABSTRACT_NS = 2300;
 
@@ -107,10 +108,10 @@ class AbstractWikiUsageUpdateTest extends WikiLambdaAbstractModeIntegrationTestC
 
 		( new AbstractWikiUsageUpdate( $page->getTitle(), $content, $usageStore ) )->doUpdate();
 
-		$usage = $usageStore->fetchUsage( 'Z10001' );
+		$usage = $this->fetchUsage( 'Z10001' );
 		$this->assertCount( 1, $usage );
 		$this->assertSame( $page->getId(), $usage[0]['pageId'] );
-		$this->assertCount( 1, $usageStore->fetchUsage( 'Z10002' ) );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10002' ) );
 	}
 
 	public function testDoUpdate_refreshesOnReRecord() {
@@ -128,19 +129,19 @@ class AbstractWikiUsageUpdateTest extends WikiLambdaAbstractModeIntegrationTestC
 		] );
 		( new AbstractWikiUsageUpdate( $page->getTitle(), $second, $usageStore ) )->doUpdate();
 
-		$this->assertSame( [], $usageStore->fetchUsage( 'Z10001' ), 'Old usage is cleared' );
-		$this->assertCount( 1, $usageStore->fetchUsage( 'Z10002' ), 'New usage is recorded' );
+		$this->assertSame( [], $this->fetchUsage( 'Z10001' ), 'Old usage is cleared' );
+		$this->assertCount( 1, $this->fetchUsage( 'Z10002' ), 'New usage is recorded' );
 	}
 
 	public function testRemoval_clearsTheArticlesRows() {
 		$usageStore = WikiLambdaServices::getWikifunctionsUsageStore();
 		$wiki = WikiMap::getCurrentWikiId();
 		$usageStore->insertUsage( 'Z10005', $wiki, 777, NS_MAIN, null, 'Gone' );
-		$this->assertNotEmpty( $usageStore->fetchUsage( 'Z10005' ) );
+		$this->assertNotEmpty( $this->fetchUsage( 'Z10005' ) );
 
 		( new AbstractWikiUsageRemoval( $wiki, 777, $usageStore ) )->doUpdate();
 
-		$this->assertSame( [], $usageStore->fetchUsage( 'Z10005' ) );
+		$this->assertSame( [], $this->fetchUsage( 'Z10005' ) );
 	}
 
 	/**
@@ -151,7 +152,6 @@ class AbstractWikiUsageUpdateTest extends WikiLambdaAbstractModeIntegrationTestC
 	 */
 	public function testDeletingAbstractArticle_clearsItsUsageEndToEnd() {
 		$this->mockWikidataEntityLookup( [ 'Q42' => [ 'en' => 'Douglas Adams' ] ] );
-		$usageStore = WikiLambdaServices::getWikifunctionsUsageStore();
 
 		$abstractJson = json_encode( [
 			'qid' => 'Q42',
@@ -166,7 +166,7 @@ class AbstractWikiUsageUpdateTest extends WikiLambdaAbstractModeIntegrationTestC
 		DeferredUpdates::doUpdates();
 		$this->assertCount(
 			1,
-			$usageStore->fetchUsage( 'Z10009' ),
+			$this->fetchUsage( 'Z10009' ),
 			'Saving the abstract article should record its Function usage'
 		);
 
@@ -179,7 +179,7 @@ class AbstractWikiUsageUpdateTest extends WikiLambdaAbstractModeIntegrationTestC
 
 		$this->assertSame(
 			[],
-			$usageStore->fetchUsage( 'Z10009' ),
+			$this->fetchUsage( 'Z10009' ),
 			'Deleting the abstract article should clear its Function usage'
 		);
 	}
