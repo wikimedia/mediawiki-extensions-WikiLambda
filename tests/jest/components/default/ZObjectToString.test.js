@@ -232,9 +232,11 @@ describe( 'ZObjectToString', () => {
 				const wrapper = renderZObjectToString();
 				const openParen = wrapper.find( '.ext-wikilambda-app-object-to-string__open-paren' );
 				const commaToken = wrapper.find( '.ext-wikilambda-app-object-to-string__comma-token' );
+				const closeParen = wrapper.find( '.ext-wikilambda-app-object-to-string__close-paren' );
 
-				expect( openParen.text() ).toBe( '(' );
+				expect( openParen.element.textContent ).toBe( '\u00a0( ' );
 				expect( commaToken.element.textContent ).toBe( ', ' );
+				expect( closeParen.element.textContent ).toBe( '\u00a0)' );
 			} );
 		} );
 

@@ -64,9 +64,7 @@
 		--><span
 			v-if="childKeys.length"
 			class="ext-wikilambda-app-object-to-string__children">
-				<span class="ext-wikilambda-app-object-to-string__open-paren">
-					&nbsp;(
-				</span><!--
+				<span class="ext-wikilambda-app-object-to-string__open-paren">{{ openParenToken }}</span><!--
 				--><template
 					v-for="( childKey, index ) in childKeys"
 					:key="childKey"
@@ -85,7 +83,7 @@
 						class="ext-wikilambda-app-object-to-string__comma-token"
 					>{{ commaSeparator }}</span>
 				</template><!--
-				--><span class="ext-wikilambda-app-object-to-string__close-paren">)</span>
+				--><span class="ext-wikilambda-app-object-to-string__close-paren">{{ closeParenToken }}</span>
 		</span>
 	</span>
 </template>
@@ -527,7 +525,10 @@ module.exports = exports = defineComponent( {
 		} );
 
 		// Display data
+		// Bind the tokens, because ResourceLoader trims spaces in template elements.
 		const commaSeparator = ', ';
+		const openParenToken = '\u00A0( ';
+		const closeParenToken = '\u00A0)';
 
 		/**
 		 * Whether a ZObject child needs a trailing comma given its index
@@ -762,6 +763,8 @@ module.exports = exports = defineComponent( {
 			labelData,
 			link,
 			commaSeparator,
+			openParenToken,
+			closeParenToken,
 			showLink,
 			textValue,
 			valueKey
