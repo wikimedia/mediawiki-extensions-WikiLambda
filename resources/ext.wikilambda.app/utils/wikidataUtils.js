@@ -7,6 +7,8 @@
  */
 'use strict';
 
+const Constants = require( '../Constants.js' );
+
 const wikidataUtils = {
 	/**
 	 * Extract Wikidata Lexeme IDs from a ZObject
@@ -117,6 +119,45 @@ const wikidataUtils = {
 		}
 		const match = ( langCodes || [] ).find( ( code ) => available.includes( code ) );
 		return terms[ match || available[ 0 ] ];
+	},
+	/**
+	 * Returns a copy of a ZObject, in canonical or hybrid form, in which every
+	 * Wikidata item reference (Z6091) to one item refers to another item instead.
+	 * Used when a new Abstract Article starts as a copy of another one (T442013).
+	 *
+	 * @param {Object|Array|string} zobject
+	 * @param {string} fromQid
+	 * @param {string} toQid
+	 * @return {Object|Array|string}
+	 */
+	replaceWikidataItemReferences: function ( zobject, fromQid, toQid ) {
+		if ( Array.isArray( zobject ) ) {
+			return zobject.map( ( item ) => wikidataUtils.replaceWikidataItemReferences( item, fromQid, toQid ) );
+		}
+		if ( !zobject || typeof zobject !== 'object' ) {
+			return zobject;
+		}
+
+		const copy = {};
+		for ( const [ key, value ] of Object.entries( zobject ) ) {
+			copy[ key ] = wikidataUtils.replaceWikidataItemReferences( value, fromQid, toQid );
+		}
+
+		// The type and the Qid are strings in canonical form, and objects in hybrid form
+		const type = copy[ Constants.Z_OBJECT_TYPE ];
+		const isItemReference = type === Constants.Z_WIKIDATA_REFERENCE_ITEM ||
+			( !!type && type[ Constants.Z_REFERENCE_ID ] === Constants.Z_WIKIDATA_REFERENCE_ITEM );
+		if ( isItemReference ) {
+			const id = copy[ Constants.Z_WIKIDATA_REFERENCE_ITEM_ID ];
+			if ( id === fromQid ) {
+				copy[ Constants.Z_WIKIDATA_REFERENCE_ITEM_ID ] = toQid;
+			} else if ( !!id && id[ Constants.Z_STRING_VALUE ] === fromQid ) {
+				copy[ Constants.Z_WIKIDATA_REFERENCE_ITEM_ID ] = Object.assign( {}, id, {
+					[ Constants.Z_STRING_VALUE ]: toQid
+				} );
+			}
+		}
+		return copy;
 	}
 };
 

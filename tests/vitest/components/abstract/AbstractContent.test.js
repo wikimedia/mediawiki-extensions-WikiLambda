@@ -30,6 +30,7 @@ describe( 'AbstractContent', () => {
 				stubs: {
 					'wl-widget-base': false,
 					'wl-abstract-content-section': true,
+					'wl-abstract-clone-notice': true,
 					'wl-abstract-publish': false,
 					'wl-publish-dialog': true,
 					'wl-leave-editor-dialog': true,
@@ -100,5 +101,17 @@ describe( 'AbstractContent', () => {
 		const wrapper = renderAbstractContent( { hidePublish: true } );
 
 		expect( wrapper.findComponent( { name: 'wl-abstract-publish' } ).exists() ).toBe( false );
+	} );
+
+	it( 'shows the copy notice when edit=true', () => {
+		const wrapper = renderAbstractContent();
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-clone-notice' } ).exists() ).toBe( true );
+	} );
+
+	it( 'does not show the copy notice when edit=false', () => {
+		const wrapper = renderAbstractContent( { edit: false } );
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-clone-notice' } ).exists() ).toBe( false );
 	} );
 } );

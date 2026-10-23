@@ -11,7 +11,7 @@ const eventLogUtils = require( '../../utils/eventLogUtils.js' );
 const { fetchAbstractWikiSection, saveAbstractWikiContent, runAbstractWikiFragment } = require( '../../utils/apiUtils.js' );
 const { extractZIDs } = require( '../../utils/schemata.js' );
 const { buildAbstractWikiTitle, generateViewUrl } = require( '../../utils/urlUtils.js' );
-const { extractWikidataItemIds, isWikidataQid } = require( '../../utils/wikidataUtils.js' );
+const { extractWikidataItemIds, isWikidataQid, replaceWikidataItemReferences } = require( '../../utils/wikidataUtils.js' );
 const { canonicalToHybrid, hybridToCanonical } = require( '../../utils/schemata.js' );
 const { isValidZidFormat } = require( '../../utils/typeUtils.js' );
 const { createParserCall, hasArgumentReference, walkAndTransformZObject } = require( '../../utils/zobjectUtils.js' );
@@ -80,6 +80,11 @@ const abstractWikiStore = {
 		sectionHashes: {},
 		qid: undefined,
 		/**
+		 * Wikidata Item Id of the existing Abstract Article that a new
+		 * article is a copy of, or undefined if the new article is not a copy.
+		 */
+		cloneSource: undefined,
+		/**
 		 * Revision ID of the displayed Abstract Wiki content, only set when it is
 		 * not the latest revision (e.g. ?oldid=X or a diff page). Lets view mode
 		 * fetch the persisted fragments of that revision (not default to latest one)
@@ -139,6 +144,49 @@ const abstractWikiStore = {
 		 */
 		getAbstractWikiRevisionId: function ( state ) {
 			return state.revisionId;
+		},
+		/**
+		 * Returns the Wikidata Item Id of the Abstract Article that the new
+		 * article is a copy of, or undefined if the new article is not a copy
+		 *
+		 * @param {Object} state
+		 * @return {string|undefined}
+		 */
+		getAbstractCloneSource: function ( state ) {
+			return state.cloneSource;
+		},
+		/**
+		 * (T442013) Returns the edit summary to publish with. If the new article is a
+		 * copy of another article, the summary always ends with a link to that article,
+		 * so that the page history says where the content comes from, for attribution.
+		 * The server gives this text in the content language, like core's automatic
+		 * summaries. A long summary of the user is shortened, so that the link is not cut.
+		 *
+		 * @param {Object} state
+		 * @return {Function}
+		 */
+		getAbstractEditSummary: function ( state ) {
+			/**
+			 * @param {string} summary The summary of the user
+			 * @return {string}
+			 */
+			return ( summary ) => {
+				const { cloneSummary, cloneSummaryWithComment } = this.getWikilambdaConfig;
+				if ( !state.cloneSource || !cloneSummary || !cloneSummaryWithComment ) {
+					return summary;
+				}
+				const comment = ( summary || '' ).trim();
+				if ( !comment ) {
+					return cloneSummary;
+				}
+				// $2 is the place of the summary of the user
+				const room = Constants.EDIT_SUMMARY_CHARS_MAX - cloneSummaryWithComment.replace( '$2', '' ).length;
+				const chars = Array.from( comment );
+				const shortComment = chars.length > room ?
+					chars.slice( 0, room - 1 ).join( '' ) + '…' :
+					comment;
+				return cloneSummaryWithComment.replace( '$2', () => shortComment );
+			};
 		},
 		/**
 		 * Returns the Abstract Wiki sections with UI metadata.
@@ -477,6 +525,37 @@ const abstractWikiStore = {
 			this.revisionId = revisionId;
 		},
 		/**
+		 * Sets the Wikidata Item Id of the Abstract Article that the new article is a copy of
+		 *
+		 * @param {string|undefined} qid
+		 */
+		setAbstractCloneSource: function ( qid ) {
+			this.cloneSource = qid;
+		},
+		/**
+		 * (T442013) Sets the topic of a new article that is a copy of another article,
+		 * when the user selects the topic after the content loaded. Fragments name the
+		 * topic with Wikidata item references (T435657), so the references to the topic
+		 * of the copied article now refer to the new topic. Other items do not change.
+		 * The hashes of the changed fragments are then rebuilt, for the preview.
+		 *
+		 * @param {string} qid
+		 * @return {Promise}
+		 */
+		setAbstractCloneTopic: function ( qid ) {
+			const content = replaceWikidataItemReferences(
+				this.getZObjectByKeyPath( [ Constants.STORED_OBJECTS.ABSTRACT ] ),
+				this.cloneSource,
+				qid
+			);
+			this.setJsonObject( {
+				namespace: Constants.STORED_OBJECTS.ABSTRACT,
+				zobject: content
+			} );
+			this.setDirty();
+			return this.initializeAbstractSectionHashes( content );
+		},
+		/**
 		 * @param {string} sectionQid
 		 * @param {Array} sectionHashes
 		 */
@@ -511,6 +590,7 @@ const abstractWikiStore = {
 		 * The config values we need are:
 		 * * Subpage or qid url param: this.getWikilambdaConfig.title
 		 * * String with Json content for the AW page: this.getWikilambdaConfig.content
+		 * * Qid of the article to copy, if the new page is a copy: this.getWikilambdaConfig.cloneFrom
 		 *
 		 * After storing the data, we gather all Wikifunctions and Wikidata object IDs
 		 * and we fetch them from their respective remote services so that we can:
@@ -520,8 +600,20 @@ const abstractWikiStore = {
 		 * @return {Promise}
 		 */
 		initializeAbstractWikiContent: function () {
-			const { content: wikilambdaContent, title } = this.getWikilambdaConfig;
-			const content = JSON.parse( wikilambdaContent );
+			const { content: wikilambdaContent, title, cloneFrom } = this.getWikilambdaConfig;
+			let content = JSON.parse( wikilambdaContent );
+
+			// (T442013) The new page is a copy of another article. If the new topic is
+			// already known, the references to the topic of the copied article now refer
+			// to the new topic, and the user can publish the copy as it is. Else, this
+			// happens when the user selects the topic (see setAbstractCloneTopic).
+			if ( isWikidataQid( cloneFrom ) ) {
+				this.setAbstractCloneSource( cloneFrom );
+				if ( isWikidataQid( title ) ) {
+					content = replaceWikidataItemReferences( content, cloneFrom, title );
+					this.setDirty();
+				}
+			}
 
 			// Transform ZObject fragments from canonical to hybrid
 			for ( const qid in content[ Constants.ABSTRACT_WIKI_SECTIONS ] ) {
@@ -544,17 +636,7 @@ const abstractWikiStore = {
 			);
 
 			// Initialize hashes for all fragments for all sections
-			const hashPromises = [];
-			for ( const qid in content[ Constants.ABSTRACT_WIKI_SECTIONS ] ) {
-				const section = content[ Constants.ABSTRACT_WIKI_SECTIONS ][ qid ];
-				const fragments = section[ Constants.ABSTRACT_WIKI_SECTION_FRAGMENTS ].slice( 1 );
-				const fragmentHashPromises = fragments.map( ( fragment ) => (
-					sha256( JSON.stringify( stabilize( fragment ) ) ) ) );
-				const sectionHashPromise = Promise.all( fragmentHashPromises ).then( ( hashes ) => {
-					this.setAbstractSectionHashes( qid, hashes );
-				} );
-				hashPromises.push( sectionHashPromise );
-			}
+			const hashesPromise = this.initializeAbstractSectionHashes( content );
 
 			// Initialize suggested fragment functions. Configured via CommunityConfiguration
 			// (see MediaWiki:AbstractWikiSuggestedWikifunctions.json; T394410) and exposed
@@ -569,17 +651,42 @@ const abstractWikiStore = {
 			this.fetchZids( { zids: [ ...zids, ...suggestedZids ] } );
 
 			// Prefetch mentioned qids in content (async);
-			// if creating a new Abstract Article, also the page title qid
+			// if creating a new Abstract Article, also the page title qid,
+			// and the topic of the copied article, if it is a copy
 			const qids = extractWikidataItemIds( content );
 			if ( isWikidataQid( title ) ) {
 				qids.push( title );
 			}
+			if ( this.cloneSource ) {
+				qids.push( this.cloneSource );
+			}
 			this.fetchItems( { ids: [ ... new Set( qids ) ] } );
 
 			// Set page as initialized when all the hashing is done
-			return Promise.all( hashPromises ).then( () => {
+			return hashesPromise.then( () => {
 				this.setInitialized( true );
 			} );
+		},
+		/**
+		 * Builds and stores the hashes of all the fragments of all the sections
+		 * of the given Abstract Wiki content, in hybrid form.
+		 *
+		 * @param {Object} content
+		 * @return {Promise}
+		 */
+		initializeAbstractSectionHashes: function ( content ) {
+			const hashPromises = [];
+			for ( const qid in content[ Constants.ABSTRACT_WIKI_SECTIONS ] ) {
+				const section = content[ Constants.ABSTRACT_WIKI_SECTIONS ][ qid ];
+				const fragments = section[ Constants.ABSTRACT_WIKI_SECTION_FRAGMENTS ].slice( 1 );
+				const fragmentHashPromises = fragments.map( ( fragment ) => (
+					sha256( JSON.stringify( stabilize( fragment ) ) ) ) );
+				const sectionHashPromise = Promise.all( fragmentHashPromises ).then( ( hashes ) => {
+					this.setAbstractSectionHashes( qid, hashes );
+				} );
+				hashPromises.push( sectionHashPromise );
+			}
+			return Promise.all( hashPromises );
 		},
 		/**
 		 * Validates the current Abstract Wiki content before submission.
@@ -637,7 +744,7 @@ const abstractWikiStore = {
 			return saveAbstractWikiContent( {
 				title,
 				content,
-				summary,
+				summary: this.getAbstractEditSummary( summary ),
 				undo: isUnchangedUndo ? undo : undefined
 			} );
 		},

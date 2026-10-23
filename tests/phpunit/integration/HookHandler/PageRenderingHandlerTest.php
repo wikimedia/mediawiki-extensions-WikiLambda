@@ -27,6 +27,7 @@ use MediaWiki\Output\OutputPage;
 use MediaWiki\Page\Article;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\ParserOutput;
+use MediaWiki\Permissions\Authority;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\ResourceLoader\Context as ResourceLoaderContext;
 use MediaWiki\Skin\Skin;
@@ -651,6 +652,59 @@ class PageRenderingHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 			'view', $links['views'],
 			'A missing view tab must stay missing rather than being auto-vivified into a malformed entry'
 		);
+	}
+
+	public static function provideOnSkinTemplateNavigation_cloneAction() {
+		return [
+			'user who can create Abstract Articles' => [ true ],
+			'user who cannot create Abstract Articles' => [ false ],
+		];
+	}
+
+	/**
+	 * (T442013) Users who can create Abstract Articles get a page action to copy the article
+	 * into a new one. Users who cannot create them do not see the action.
+	 *
+	 * @dataProvider provideOnSkinTemplateNavigation_cloneAction
+	 */
+	public function testOnSkinTemplateNavigation_cloneAction( bool $canCreate ) {
+		$title = Title::newFromText( 'Abstract_Wikipedia:Q1234' );
+		$content = new AbstractWikiContent(
+			'{ "qid": "Q1234", "sections": { "Q8776414": { "index": 0, "fragments": [ "Z89" ] } } }' );
+		$this->editPage( $title, $content, 'mock abstract', self::TEST_ABSTRACT_NS );
+
+		$mockAuthority = $this->createMock( Authority::class );
+		$mockAuthority->method( 'isAllowed' )->willReturnCallback(
+			static fn ( string $right ) => $canCreate && $right === 'wikilambda-abstract-create'
+		);
+
+		$mockSkinTemplate = $this->createMock( SkinTemplate::class );
+		$mockSkinTemplate->method( 'getRelevantTitle' )->willReturn( $title );
+		$mockSkinTemplate->method( 'getLanguage' )->willReturn( $this->makeLanguage( 'fr' ) );
+		$mockSkinTemplate->method( 'getAuthority' )->willReturn( $mockAuthority );
+		$mockSkinTemplate->method( 'msg' )->willReturnCallback( static fn ( $key ) => wfMessage( $key ) );
+
+		$links = [
+			'user-interface-preferences' => [],
+			'views' => [
+				'view' => [ 'href' => '/wiki/Abstract_Wikipedia:Q1234' ],
+			],
+			'actions' => [],
+		];
+
+		$this->pageRenderingHandlerAbstractMode->onSkinTemplateNavigation__Universal( $mockSkinTemplate, $links );
+
+		if ( !$canCreate ) {
+			$this->assertArrayNotHasKey( 'wikilambda-abstract-clone', $links['actions'] );
+			return;
+		}
+
+		$this->assertArrayHasKey( 'wikilambda-abstract-clone', $links['actions'] );
+		$cloneAction = $links['actions']['wikilambda-abstract-clone'];
+		$this->assertSame( wfMessage( 'wikilambda-abstract-action-clone' )->text(), $cloneAction['text'] );
+		$this->assertStringContainsString( 'Special:CreateAbstract', urldecode( $cloneAction['href'] ) );
+		$this->assertStringContainsString( 'clonefrom=Abstract_Wikipedia:Q1234', urldecode( $cloneAction['href'] ) );
+		$this->assertStringContainsString( 'uselang=fr', $cloneAction['href'] );
 	}
 
 	public function testOnHtmlPageLinkRendererEnd_notOnAWikitextPage() {

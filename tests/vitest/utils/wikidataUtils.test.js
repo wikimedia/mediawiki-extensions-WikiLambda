@@ -231,4 +231,62 @@ describe( 'wikidataUtils', () => {
 			expect( wikidataUtils.selectTermByLanguage( terms, undefined ) ).toEqual( terms.bn );
 		} );
 	} );
+
+	describe( 'replaceWikidataItemReferences', () => {
+		it( 'changes the item references to one item in canonical form, at any depth', () => {
+			const zobject = [ 'Z1', {
+				Z1K1: 'Z7',
+				Z7K1: 'Z445',
+				Z445K1: { Z1K1: 'Z6091', Z6091K1: 'Q90' },
+				Z445K2: {
+					Z1K1: 'Z7',
+					Z7K1: 'Z6821',
+					Z6821K1: { Z1K1: 'Z6091', Z6091K1: 'Q90' }
+				}
+			} ];
+
+			expect( wikidataUtils.replaceWikidataItemReferences( zobject, 'Q90', 'Q64' ) ).toEqual( [ 'Z1', {
+				Z1K1: 'Z7',
+				Z7K1: 'Z445',
+				Z445K1: { Z1K1: 'Z6091', Z6091K1: 'Q64' },
+				Z445K2: {
+					Z1K1: 'Z7',
+					Z7K1: 'Z6821',
+					Z6821K1: { Z1K1: 'Z6091', Z6091K1: 'Q64' }
+				}
+			} ] );
+		} );
+
+		it( 'changes the item references to one item in hybrid form', () => {
+			const zobject = {
+				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z6091' },
+				Z6091K1: { Z1K1: 'Z6', Z6K1: 'Q90' }
+			};
+
+			expect( wikidataUtils.replaceWikidataItemReferences( zobject, 'Q90', 'Q64' ) ).toEqual( {
+				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z6091' },
+				Z6091K1: { Z1K1: 'Z6', Z6K1: 'Q64' }
+			} );
+		} );
+
+		it( 'does not change references to other items, or the item as a string or a key', () => {
+			const zobject = {
+				Q90: { Z1K1: 'Z6091', Z6091K1: 'Q5' },
+				Z1K1: 'Z7',
+				Z7K1: 'Z446',
+				Z446K1: 'Q90',
+				Z446K2: { Z1K1: 'Z6095', Z6095K1: 'L90' },
+				Z446K3: { Z1K1: 'Z18', Z18K1: 'Z825K1' }
+			};
+
+			expect( wikidataUtils.replaceWikidataItemReferences( zobject, 'Q90', 'Q64' ) ).toEqual( zobject );
+		} );
+
+		it( 'does not change the given object', () => {
+			const zobject = { Z1K1: 'Z6091', Z6091K1: 'Q90' };
+
+			wikidataUtils.replaceWikidataItemReferences( zobject, 'Q90', 'Q64' );
+			expect( zobject.Z6091K1 ).toBe( 'Q90' );
+		} );
+	} );
 } );

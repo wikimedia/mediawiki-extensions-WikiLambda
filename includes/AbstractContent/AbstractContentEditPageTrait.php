@@ -32,6 +32,9 @@ trait AbstractContentEditPageTrait {
 	 * @param ContentHandlerFactory $contentHandlerFactory
 	 * @param OutputPage $output
 	 * @param Title $title
+	 * @param AbstractWikiContent|null $cloneSource (T442013) Content of an existing article
+	 *   to start a new page with, instead of empty content. Only used when the page does not exist.
+	 * @param Title|null $cloneSourceTitle (T442013) Title of that existing article
 	 * @return bool False if the requested revision is hidden from the viewer (a
 	 *   deleted-text message has been emitted); the caller should then render no
 	 *   editor. True otherwise.
@@ -41,7 +44,9 @@ trait AbstractContentEditPageTrait {
 		RevisionStore $revisionStore,
 		ContentHandlerFactory $contentHandlerFactory,
 		OutputPage $output,
-		Title $title
+		Title $title,
+		?AbstractWikiContent $cloneSource = null,
+		?Title $cloneSourceTitle = null
 	): bool {
 		$contentHandler = $contentHandlerFactory->getContentHandler( CONTENT_MODEL_ABSTRACT );
 		'@phan-var AbstractWikiContentHandler $contentHandler';
@@ -160,6 +165,11 @@ trait AbstractContentEditPageTrait {
 					$output->addHTML( Html::errorBox( $context->msg( $undoStatus->getMessages()[0] )->parse() ) );
 				}
 			}
+		} elseif ( $cloneSource ) {
+			// Content does not exist, and the new page starts as a copy of another
+			// article. The app changes the topic of that article in the fragments
+			// to the new topic.
+			$jsonContent = $cloneSource->getText();
 		} else {
 			// Content does not exist: generate empty content object
 			$jsonContent = $contentHandler->makeEmptyContent()->getText();
@@ -187,6 +197,23 @@ trait AbstractContentEditPageTrait {
 			// the provenance popover only offers it when this is true (T441584)
 			'freshResultEnabled' => (bool)$context->getConfig()->get( 'WikiLambdaAbstractEnableFreshResult' )
 		];
+		if ( $createNewPage && $cloneSource && $cloneSourceTitle ) {
+			$configVars['cloneFrom'] = $cloneSource->getTopicQid();
+
+			// The edit summary of a copy links to the copied article, for attribution.
+			// Like core's automatic summaries, it is in the content language, so that
+			// every reader of the page history sees the same text. The app adds it after
+			// the summary of the user, in place of $2, or uses it alone.
+			$sourcePage = $cloneSourceTitle->getPrefixedText();
+			$configVars['cloneSummary'] = $context->msg( 'wikilambda-abstract-clone-summary' )
+				->params( $sourcePage )
+				->inContentLanguage()
+				->text();
+			$configVars['cloneSummaryWithComment'] = $context->msg( 'wikilambda-abstract-clone-summary-comment' )
+				->params( $sourcePage )
+				->inContentLanguage()
+				->text();
+		}
 		$output->addJsConfigVars( 'wgWikiLambda', $configVars );
 
 		return true;

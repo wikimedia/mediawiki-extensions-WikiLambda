@@ -13,9 +13,12 @@ namespace MediaWiki\Extension\WikiLambda\Special;
 use MediaWiki\Content\ContentHandlerFactory;
 use MediaWiki\Exception\ErrorPageError;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractContentEditPageTrait;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiContent;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiContentHandler;
 use MediaWiki\Extension\WikiLambda\PageTitle\PageTitleBuilder;
 use MediaWiki\Extension\WikiLambda\WikidataEntityLookup;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
+use MediaWiki\Html\Html;
 use MediaWiki\Revision\RevisionStore;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\Title;
@@ -103,6 +106,17 @@ class SpecialCreateAbstract extends SpecialPage {
 		// Get qid, if any, either in subpage or as the url parameter 'qid'
 		$rawTitle = $subpage ?: $request->getVal( 'qid' ) ?: '';
 
+		return $this->newAbstractTitleFromText( $rawTitle );
+	}
+
+	/**
+	 * Make an Abstract Article title from a qid or a namespace:qid string.
+	 * If the namespace is not an Abstract namespace, use the primary Abstract namespace.
+	 *
+	 * @param string $rawTitle
+	 * @return Title The title, or an empty title in the primary namespace if $rawTitle is not valid
+	 */
+	private function newAbstractTitleFromText( string $rawTitle ): Title {
 		// Get primary namespace: first of WikiLambdaAbstractNamespaces or NS_MAIN
 		$namespaces = $this->getContext()->getConfig()->get( 'WikiLambdaAbstractNamespaces' );
 		$namespaceIds = is_array( $namespaces ) && ( count( $namespaces ) > 0 )
@@ -125,6 +139,37 @@ class SpecialCreateAbstract extends SpecialPage {
 		}
 
 		return $title;
+	}
+
+	/**
+	 * (T442013) Get the content of the Abstract Article that the user wants to copy
+	 * into the new article. The request parameter 'clonefrom' has a qid or namespace:qid,
+	 * as the target title does:
+	 *    * Special:CreateAbstract?clonefrom=Q42
+	 *    * Special:CreateAbstract/Q319?clonefrom=Abstract_Wikipedia:Q42
+	 *
+	 * @param Title $sourceTitle
+	 * @return AbstractWikiContent|null The content of the latest revision, or null if
+	 *   there is no valid Abstract Article that the user can read for that title
+	 */
+	private function getCloneSource( Title $sourceTitle ): ?AbstractWikiContent {
+		if (
+			!$sourceTitle->exists() ||
+			!$this->getAuthority()->probablyCan( 'read', $sourceTitle )
+		) {
+			return null;
+		}
+
+		$contentHandler = $this->contentHandlerFactory->getContentHandler( CONTENT_MODEL_ABSTRACT );
+		'@phan-var AbstractWikiContentHandler $contentHandler';
+		$content = $contentHandler->getAbstractContentForTitle(
+			$this->revisionStore,
+			$sourceTitle,
+			null,
+			$this->getAuthority()
+		);
+
+		return ( $content && $content->isValidForTitle( $sourceTitle ) ) ? $content : null;
 	}
 
 	/**
@@ -158,16 +203,37 @@ class SpecialCreateAbstract extends SpecialPage {
 			return;
 		}
 
-		// If a QID was supplied but it doesn't exist on Wikidata, redirect to a clean create page
+		// (T442013) The new article can start as a copy of an existing one
+		$rawCloneSource = $this->getRequest()->getText( 'clonefrom' );
+
+		// If a QID was supplied but it doesn't exist on Wikidata, redirect to a clean create page,
+		// but keep the article to copy, if any.
 		// If WikibaseClient is not loaded, we skip this check and let the create page proceed.
 		$qid = $title->getText();
 		if ( $qid !== '' && $this->entityLookup->wikidataItemExists( $qid ) === false ) {
-			$output->redirect( SpecialPage::getTitleFor( 'CreateAbstract' )->getFullURL() );
+			$redirectParams = $rawCloneSource !== '' ? [ 'clonefrom' => $rawCloneSource ] : [];
+			$output->redirect( SpecialPage::getTitleFor( 'CreateAbstract' )->getFullURL( $redirectParams ) );
 			return;
 		}
 
 		// If title doesn't exist, start building the page:
 		$this->setHeaders();
+
+		// If the article to copy is not available, tell the user and start with an empty article
+		$cloneSource = null;
+		$cloneSourceTitle = null;
+		if ( $rawCloneSource !== '' ) {
+			$cloneSourceTitle = $this->newAbstractTitleFromText( $rawCloneSource );
+			$cloneSource = $this->getCloneSource( $cloneSourceTitle );
+			if ( !$cloneSource ) {
+				$output->addHTML( Html::warningBox(
+					$this->msg( 'wikilambda-abstract-special-create-clone-missing' )
+						->plaintextParams( $rawCloneSource )
+						->parse(),
+					'ext-wikilambda-special-create-clone-missing'
+				) );
+			}
+		}
 
 		// Generate Abstract Content payload and pass data through JS config vars.
 		// At this point we know we are creating a new Abstract Content object,
@@ -177,7 +243,9 @@ class SpecialCreateAbstract extends SpecialPage {
 			$this->revisionStore,
 			$this->contentHandlerFactory,
 			$output,
-			$title
+			$title,
+			$cloneSource,
+			$cloneSourceTitle
 		);
 
 		// Always set the editpage-header wrapper structure so JS can later update

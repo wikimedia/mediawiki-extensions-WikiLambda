@@ -35,6 +35,7 @@ use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\PPFrame;
 use MediaWiki\ResourceLoader\Context as ResourceLoaderContext;
 use MediaWiki\Skin\Skin;
+use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\Title;
 use Wikimedia\HtmlArmor\HtmlArmor;
 
@@ -176,6 +177,22 @@ class PageRenderingHandler implements
 		// Append uselang to the 'talk' link (if its shape is sane; see comment above).
 		$talkPageKey = $isMain ? 'talk' : $viewPageKey . '_talk';
 		$this->rewriteHrefIfPresent( $links, 'associated-pages', $talkPageKey, $langParams );
+
+		// (T442013) Let users who can create Abstract Articles start a new one as a copy of this one.
+		// Users who cannot create them do not see the action.
+		if (
+			$isAbstractContent &&
+			$this->mode->isAbstract() &&
+			$skinTemplate->getAuthority()->isAllowed( 'wikilambda-abstract-create' )
+		) {
+			$links['actions']['wikilambda-abstract-clone'] = [
+				'class' => '',
+				'text' => $skinTemplate->msg( 'wikilambda-abstract-action-clone' )->text(),
+				'href' => SpecialPage::getTitleFor( 'CreateAbstract' )->getLocalURL(
+					[ 'clonefrom' => $prefixedTitle ] + $langParams
+				),
+			];
+		}
 	}
 
 	/**

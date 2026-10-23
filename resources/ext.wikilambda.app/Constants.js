@@ -479,6 +479,9 @@ Constants.LABEL_CHARS_MAX = 50;
 // lines longer than 8190 bytes with HTTP 414 (T439078). MediaWiki core uses
 // the same limit for long mw.Api GET requests.
 Constants.URL_CHARS_MAX = 7500;
+// Maximum length of an edit summary: MediaWiki cuts longer summaries
+// (CommentStore::COMMENT_CHARACTER_LIMIT).
+Constants.EDIT_SUMMARY_CHARS_MAX = 500;
 
 // Breakpoints: the minimum widths of the Codex @min-width-breakpoint-* tokens,
 // for use in JS. The Codex tokens are only available in Less.

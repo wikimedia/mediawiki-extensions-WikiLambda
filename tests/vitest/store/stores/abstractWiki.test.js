@@ -106,6 +106,53 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 		} );
 
+		describe( 'getAbstractCloneSource', () => {
+			it( 'returns undefined when the new article is not a copy', () => {
+				expect( store.getAbstractCloneSource ).toBeUndefined();
+			} );
+
+			it( 'returns the qid of the copied article when it is set', () => {
+				store.cloneSource = 'Q42';
+				expect( store.getAbstractCloneSource ).toBe( 'Q42' );
+			} );
+		} );
+
+		describe( 'getAbstractEditSummary', () => {
+			const cloneConfig = {
+				cloneSummary: 'Copied from [[Abstract Wikipedia:Q42]]',
+				cloneSummaryWithComment: '$2; copied from [[Abstract Wikipedia:Q42]]'
+			};
+
+			beforeEach( () => {
+				Object.defineProperty( store, 'getWikilambdaConfig', {
+					value: cloneConfig,
+					configurable: true
+				} );
+			} );
+
+			it( 'returns the summary of the user when the article is not a copy', () => {
+				expect( store.getAbstractEditSummary( 'Add the lede' ) ).toBe( 'Add the lede' );
+			} );
+
+			it( 'returns the link to the copied article, from the server, when the user gives no summary', () => {
+				store.cloneSource = 'Q42';
+				expect( store.getAbstractEditSummary( '  ' ) ).toBe( 'Copied from [[Abstract Wikipedia:Q42]]' );
+			} );
+
+			it( 'adds the link to the copied article after the summary of the user', () => {
+				store.cloneSource = 'Q42';
+				expect( store.getAbstractEditSummary( ' Add the $1 lede ' ) )
+					.toBe( 'Add the $1 lede; copied from [[Abstract Wikipedia:Q42]]' );
+			} );
+
+			it( 'shortens a long summary of the user, so that the link fits', () => {
+				store.cloneSource = 'Q42';
+				const summary = store.getAbstractEditSummary( 'a'.repeat( 600 ) );
+				expect( summary.length ).toBe( Constants.EDIT_SUMMARY_CHARS_MAX );
+				expect( summary.endsWith( 'a…; copied from [[Abstract Wikipedia:Q42]]' ) ).toBe( true );
+			} );
+		} );
+
 		describe( 'getAbstractContentSections', () => {
 			it( 'returns undefined if there is not abstract content', () => {
 				expect( store.getAbstractContentSections ).toBeUndefined();
@@ -841,6 +888,158 @@ describe( 'abstractWiki Pinia store', () => {
 
 				expect( setJsonObjectOrder ).toBeLessThan( setAbstractWikiIdOrder );
 			} );
+
+			describe( 'when the new article is a copy of another article', () => {
+				const sourceQid = 'Q42';
+				const otherQid = 'Q5';
+				const mockSourceContent = {
+					qid: sourceQid,
+					sections: {
+						Q8776414: {
+							index: 0,
+							fragments: [
+								'Z89',
+								{ Z1K1: 'Z7', Z7K1: 'Z444', Z444K1: { Z1K1: 'Z18', Z18K1: 'Z825K1' } },
+								{
+									Z1K1: 'Z7',
+									Z7K1: 'Z445',
+									Z445K1: { Z1K1: 'Z6091', Z6091K1: sourceQid },
+									Z445K2: { Z1K1: 'Z6091', Z6091K1: otherQid }
+								}
+							]
+						}
+					}
+				};
+
+				beforeEach( () => {
+					store.setDirty = vi.fn();
+				} );
+
+				it( 'sets the clone source when the new topic is not known yet', async () => {
+					Object.defineProperty( store, 'getWikilambdaConfig', {
+						value: {
+							title: '',
+							cloneFrom: sourceQid,
+							content: JSON.stringify( mockSourceContent )
+						}
+					} );
+
+					await store.initializeAbstractWikiContent();
+
+					expect( store.getAbstractCloneSource ).toBe( sourceQid );
+					expect( store.setDirty ).not.toHaveBeenCalled();
+				} );
+
+				it( 'changes the topic in the fragments and sets the page as changed when the new topic is known', async () => {
+					Object.defineProperty( store, 'getWikilambdaConfig', {
+						value: {
+							title: mockQid,
+							cloneFrom: sourceQid,
+							content: JSON.stringify( mockSourceContent )
+						}
+					} );
+
+					await store.initializeAbstractWikiContent();
+
+					expect( store.getAbstractCloneSource ).toBe( sourceQid );
+					const storedContent = store.setJsonObject.mock.calls[ 0 ][ 0 ].zobject;
+					// An argument reference to the topic does not change
+					expect( fragmentsOf( storedContent )[ 1 ].Z444K1 ).toEqual( {
+						Z1K1: { Z1K1: 'Z9', Z9K1: 'Z18' },
+						Z18K1: { Z1K1: 'Z6', Z6K1: 'Z825K1' }
+					} );
+					// The old topic changes to the new topic; other items do not change
+					expect( fragmentsOf( storedContent )[ 2 ].Z445K1 ).toEqual( {
+						Z1K1: { Z1K1: 'Z9', Z9K1: 'Z6091' },
+						Z6091K1: { Z1K1: 'Z6', Z6K1: mockQid }
+					} );
+					expect( fragmentsOf( storedContent )[ 2 ].Z445K2 ).toEqual( {
+						Z1K1: { Z1K1: 'Z9', Z9K1: 'Z6091' },
+						Z6091K1: { Z1K1: 'Z6', Z6K1: otherQid }
+					} );
+					expect( store.setAbstractWikiId ).toHaveBeenCalledWith( mockQid );
+					expect( store.setDirty ).toHaveBeenCalled();
+					// The labels of both topics are fetched
+					expect( store.fetchItems ).toHaveBeenCalledWith( {
+						ids: [ sourceQid, ledeQid, mockQid, otherQid ]
+					} );
+				} );
+
+				it( 'ignores a clone source that is not a valid qid', async () => {
+					Object.defineProperty( store, 'getWikilambdaConfig', {
+						value: {
+							title: mockQid,
+							cloneFrom: 'not a qid',
+							content: JSON.stringify( mockSourceContent )
+						}
+					} );
+
+					await store.initializeAbstractWikiContent();
+
+					expect( store.getAbstractCloneSource ).toBeUndefined();
+					expect( store.setDirty ).not.toHaveBeenCalled();
+				} );
+			} );
+		} );
+
+		describe( 'setAbstractCloneSource', () => {
+			it( 'sets the qid of the copied article in the state', () => {
+				store.setAbstractCloneSource( 'Q42' );
+				expect( store.cloneSource ).toBe( 'Q42' );
+			} );
+		} );
+
+		describe( 'setAbstractCloneTopic', () => {
+			const itemReference = ( qid ) => ( {
+				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z6091' },
+				Z6091K1: { Z1K1: 'Z6', Z6K1: qid }
+			} );
+
+			beforeEach( () => {
+				store.cloneSource = 'Q42';
+				store.jsonObject[ Constants.STORED_OBJECTS.ABSTRACT ] = {
+					qid: '',
+					sections: {
+						[ ledeQid ]: {
+							index: { Z1K1: 'Z6', Z6K1: '0' },
+							fragments: [
+								{ Z1K1: 'Z9', Z9K1: 'Z89' },
+								{
+									Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+									Z7K1: { Z1K1: 'Z9', Z9K1: 'Z445' },
+									Z445K1: itemReference( 'Q42' ),
+									Z445K2: itemReference( 'Q5' )
+								}
+							]
+						}
+					}
+				};
+				store.setDirty = vi.fn();
+			} );
+
+			it( 'changes the references to the old topic in the fragments to the new topic', async () => {
+				await store.setAbstractCloneTopic( mockQid );
+
+				const fragment = fragmentsOf( store.jsonObject[ Constants.STORED_OBJECTS.ABSTRACT ] )[ 1 ];
+				expect( fragment.Z445K1 ).toEqual( itemReference( mockQid ) );
+				expect( fragment.Z445K2 ).toEqual( itemReference( 'Q5' ) );
+			} );
+
+			it( 'sets the page as changed', async () => {
+				await store.setAbstractCloneTopic( mockQid );
+
+				expect( store.setDirty ).toHaveBeenCalled();
+			} );
+
+			it( 'rebuilds the hashes of the fragments', async () => {
+				store.setAbstractSectionHashes( ledeQid, [ 'old hash' ] );
+
+				await store.setAbstractCloneTopic( mockQid );
+
+				const hashes = store.sectionHashes[ ledeQid ];
+				expect( hashes.length ).toBe( 1 );
+				expect( hashes[ 0 ] ).not.toBe( 'old hash' );
+			} );
 		} );
 
 		describe( 'setPreviewLanguageZid', () => {
@@ -923,6 +1122,24 @@ describe( 'abstractWiki Pinia store', () => {
 					title: `Abstract_Wikipedia:${ mockQid }`,
 					text: JSON.stringify( mockAbstractContent, null, 4 )
 				}, { signal: undefined } );
+			} );
+
+			it( 'adds the link to the copied article to the summary of a copy', async () => {
+				store.cloneSource = 'Q42';
+				Object.defineProperty( store, 'getWikilambdaConfig', {
+					value: {
+						cloneSummary: 'Copied from [[Abstract Wikipedia:Q42]]',
+						cloneSummaryWithComment: '$2; copied from [[Abstract Wikipedia:Q42]]'
+					},
+					configurable: true
+				} );
+
+				await store.submitAbstractWikiContent( { summary: 'some summary' } );
+
+				expect( postWithEditTokenMock ).toHaveBeenCalledWith(
+					expect.objectContaining( { summary: 'some summary; copied from [[Abstract Wikipedia:Q42]]' } ),
+					{ signal: undefined }
+				);
 			} );
 
 			it( 'submits an unchanged undo as an undo', async () => {

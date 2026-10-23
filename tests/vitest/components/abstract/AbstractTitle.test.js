@@ -34,6 +34,7 @@ describe( 'AbstractTitle', () => {
 			global: {
 				stubs: {
 					'wl-widget-base': false,
+					'wl-abstract-clone-create-notice': true,
 					'wl-wikidata-entity-selector': true,
 					'cdx-button': false,
 					'cdx-field': false,
@@ -55,6 +56,7 @@ describe( 'AbstractTitle', () => {
 			zlang: 'Z1002',
 			action_source: 'abstractwiki'
 		};
+		store.getAbstractCloneSource = undefined;
 		store.getAbstractWikipediaNamespace = 'Abstract Wikipedia';
 
 		store.getItemLabelData = vi.fn().mockImplementation( ( qid ) => qid === 'Q2' ? { label: 'Douglas Adams' } : undefined );
@@ -195,6 +197,45 @@ describe( 'AbstractTitle', () => {
 		};
 		expect( mw.testKitchen.getInstrument().send )
 			.toHaveBeenCalledWith( 'create', interactionData );
+	} );
+
+	it( 'shows the copy notice of the create page', () => {
+		const wrapper = renderAbstractTitle();
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-clone-create-notice' } ).exists() ).toBe( true );
+	} );
+
+	describe( 'when the new article is a copy of another article', () => {
+		beforeEach( () => {
+			store.getAbstractCloneSource = 'Q2';
+		} );
+
+		it( 'changes the topic in the fragments, then sets the new topic, when clicking create', async () => {
+			getMock = vi.fn().mockResolvedValue( mockPageMissing );
+			let resolveCloneTopic;
+			store.setAbstractCloneTopic = vi.fn().mockReturnValue( new Promise( ( resolve ) => {
+				resolveCloneTopic = resolve;
+			} ) );
+
+			const wrapper = renderAbstractTitle();
+
+			const lookup = wrapper.findComponent( { name: 'wl-wikidata-entity-selector' } );
+			lookup.vm.$emit( 'select-wikidata-entity', 'Q42' );
+
+			// Wait till promises resolve and status is no longer loading
+			await Promise.resolve();
+			await waitFor( () => {
+				expect( wrapper.vm.isLoading ).toBe( false );
+			} );
+
+			wrapper.findComponent( { name: 'cdx-button' } ).trigger( 'click' );
+			expect( store.setAbstractCloneTopic ).toHaveBeenCalledWith( 'Q42' );
+			// The editor opens only after the fragments changed
+			expect( store.setAbstractWikiId ).not.toHaveBeenCalled();
+
+			resolveCloneTopic();
+			await waitFor( () => expect( store.setAbstractWikiId ).toHaveBeenCalledWith( 'Q42' ) );
+		} );
 	} );
 
 	it( 'does nothing when clicking create but creation is not allowed', async () => {

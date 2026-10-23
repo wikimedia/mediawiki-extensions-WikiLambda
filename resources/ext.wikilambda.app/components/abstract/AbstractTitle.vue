@@ -10,6 +10,8 @@
 			{{ i18n( 'wikilambda-abstract-special-create' ).text() }}
 		</template>
 		<template #main>
+			<!-- (T442013) The new article is a copy of an existing one -->
+			<wl-abstract-clone-create-notice></wl-abstract-clone-create-notice>
 			<cdx-field>
 				<template #label>
 					Wikidata item
@@ -60,6 +62,8 @@ const useMainStore = require( '../../store/index.js' );
 const { fetchPageInfo } = require( '../../utils/apiUtils.js' );
 const { buildAbstractWikiTitle } = require( '../../utils/urlUtils.js' );
 
+// Abstract components
+const AbstractCloneCreateNotice = require( './AbstractCloneCreateNotice.vue' );
 // Base components
 const WidgetBase = require( '../base/WidgetBase.vue' );
 // Wikidata components
@@ -70,6 +74,7 @@ const { CdxButton, CdxField, CdxMessage, CdxProgressIndicator } = require( '../.
 module.exports = exports = defineComponent( {
 	name: 'wl-abstract-title',
 	components: {
+		'wl-abstract-clone-create-notice': AbstractCloneCreateNotice,
 		'wl-widget-base': WidgetBase,
 		'wl-wikidata-entity-selector': WikidataEntitySelector,
 		'cdx-button': CdxButton,
@@ -89,6 +94,14 @@ module.exports = exports = defineComponent( {
 		const itemId = ref( null );
 		const itemPage = ref( null );
 		const isLoading = ref( false );
+
+		/**
+		 * Returns the Wikidata Item Id of the article that the new article
+		 * is a copy of, or undefined if it is not a copy.
+		 *
+		 * @return {string|undefined}
+		 */
+		const cloneSource = computed( () => store.getAbstractCloneSource );
 
 		/**
 		 * Returns the LabelData object for the selected Item.
@@ -164,19 +177,36 @@ module.exports = exports = defineComponent( {
 		}
 
 		/**
-		 * Proceeds to create an Abstract Wiki page for the selected
-		 * Wikidata Item ID, by setting the Id in the store.
+		 * Sets the given Wikidata Item ID as the topic of the new page,
+		 * which opens the editor.
+		 *
+		 * @param {string} qid
 		 */
-		function createAbstractForQid() {
-			if ( !canCreateNewPage.value ) {
-				return;
-			}
-			store.setAbstractWikiId( itemId.value );
+		function setTopic( qid ) {
+			store.setAbstractWikiId( qid );
 
 			// Record the topic selection, the first step of the creation journey
 			// that identifies the page. Set the Id first, so that the event
 			// carries the selected topic Qid.
 			submitInteraction( 'create', store.getInteractionData, 'topic_selected' );
+		}
+
+		/**
+		 * Proceeds to create an Abstract Wiki page for the selected
+		 * Wikidata Item ID, by setting the Id in the store. (T442013) If the
+		 * new page is a copy of another article, first change the topic in
+		 * the fragments, so that the editor opens with the changed fragments.
+		 */
+		function createAbstractForQid() {
+			if ( !canCreateNewPage.value ) {
+				return;
+			}
+			const qid = itemId.value;
+			if ( cloneSource.value ) {
+				store.setAbstractCloneTopic( qid ).then( () => setTopic( qid ) );
+				return;
+			}
+			setTopic( qid );
 		}
 
 		// Watch itemId changes, and fetch the data from AW and WD

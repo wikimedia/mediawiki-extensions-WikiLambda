@@ -13,6 +13,8 @@
 			<wl-abstract-publish v-if="edit"></wl-abstract-publish>
 		</template>
 		<template #main>
+			<!-- (T442013) The new article is a copy of another one -->
+			<wl-abstract-clone-notice v-if="edit"></wl-abstract-clone-notice>
 			<wl-abstract-content-section
 				v-for="section in sections"
 				:key="`${section.index}-${section.qid}`"
@@ -36,6 +38,7 @@ const { computed, defineComponent, inject } = require( 'vue' );
 const useMainStore = require( '../../store/index.js' );
 
 // Abstract components
+const AbstractCloneNotice = require( './AbstractCloneNotice.vue' );
 const AbstractContentSection = require( './AbstractContentSection.vue' );
 const AbstractPublish = require( './AbstractPublish.vue' );
 // Base components
@@ -44,6 +47,7 @@ const WidgetBase = require( '../base/WidgetBase.vue' );
 module.exports = exports = defineComponent( {
 	name: 'wl-abstract-content',
 	components: {
+		'wl-abstract-clone-notice': AbstractCloneNotice,
 		'wl-abstract-content-section': AbstractContentSection,
 		'wl-abstract-publish': AbstractPublish,
 		'wl-widget-base': WidgetBase

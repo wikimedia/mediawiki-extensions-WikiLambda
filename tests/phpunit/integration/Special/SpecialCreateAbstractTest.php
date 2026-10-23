@@ -17,6 +17,7 @@ use MediaWiki\Extension\WikiLambda\Special\SpecialCreateAbstract;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\AbstractModeTestConfigTrait;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\MockWikidataEntityLookupTrait;
 use MediaWiki\Permissions\Authority;
+use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use MediaWiki\Title\Title;
 
@@ -206,6 +207,105 @@ class SpecialCreateAbstractTest extends SpecialPageTestBase {
 			'Create a New Abstract Article',
 			$pageTitle
 		);
+	}
+
+	/**
+	 * Create an existing Abstract Article for Q42, to copy into new articles
+	 *
+	 * @return AbstractWikiContent
+	 */
+	private function createCloneSource(): AbstractWikiContent {
+		$content = new AbstractWikiContent( json_encode( [
+			'qid' => 'Q42',
+			'sections' => [
+				'Q8776414' => [
+					'index' => 0,
+					'fragments' => [ 'Z89' ]
+				]
+			]
+		] ) );
+		$this->editPage( Title::newFromText( 'Q42', self::TEST_ABSTRACT_NS ), $content, 'creating' );
+		return $content;
+	}
+
+	public function testCreateAbstractContent_clonesExistingArticle(): void {
+		$sourceContent = $this->createCloneSource();
+
+		$context = RequestContext::getMain();
+		$context->setUser( $this->performer );
+		// An interface language that is not the content language
+		$context->setLanguage( 'qqx' );
+		$context->setRequest( new FauxRequest( [ 'clonefrom' => 'Q42' ] ) );
+
+		[ $html, $response ] = $this->executeSpecialPage(
+			/* subpage */ 'Q319',
+			/* request */ $context->getRequest(),
+			/* language */ null,
+			/* performer */ null,
+			/* fullHtml */ false,
+			/* context */ $context
+		);
+
+		$this->assertNull( $response->getHeader( 'Location' ) );
+
+		// The new page starts with the content of the copied article,
+		// and the app knows the topic of that article
+		$wikiLambdaVars = $context->getOutput()->getJsConfigVars()['wgWikiLambda'];
+		$this->assertTrue( $wikiLambdaVars['createNewPage'] );
+		$this->assertSame( 'Q319', $wikiLambdaVars['title'] );
+		$this->assertSame( $sourceContent->getText(), $wikiLambdaVars['content'] );
+		$this->assertSame( 'Q42', $wikiLambdaVars['cloneFrom'] );
+		$this->assertStringNotContainsString( 'cdx-message--warning', $html );
+
+		// The edit summary of the copy links to the copied article, in the content language
+		$this->assertSame( 'Copied from [[Abstract Wikipedia:Q42]]', $wikiLambdaVars['cloneSummary'] );
+		$this->assertSame(
+			'$2; copied from [[Abstract Wikipedia:Q42]]',
+			$wikiLambdaVars['cloneSummaryWithComment']
+		);
+	}
+
+	public function testCreateAbstractContent_warnsIfCloneSourceIsMissing(): void {
+		$context = RequestContext::getMain();
+		$context->setUser( $this->performer );
+		$context->setLanguage( 'en' );
+		$context->setRequest( new FauxRequest( [ 'clonefrom' => 'Q12345' ] ) );
+
+		[ $html, $response ] = $this->executeSpecialPage(
+			/* subpage */ '',
+			/* request */ $context->getRequest(),
+			/* language */ null,
+			/* performer */ null,
+			/* fullHtml */ false,
+			/* context */ $context
+		);
+
+		$this->assertNull( $response->getHeader( 'Location' ) );
+
+		// The user sees a warning, and the new page starts empty
+		$this->assertStringContainsString( 'cdx-message--warning', $html );
+		$this->assertStringContainsString( 'ext-wikilambda-special-create-clone-missing', $html );
+		$this->assertStringContainsString( 'Q12345', $html );
+
+		$wikiLambdaVars = $context->getOutput()->getJsConfigVars()['wgWikiLambda'];
+		$this->assertSame( AbstractWikiContent::makeEmptyContent()->getText(), $wikiLambdaVars['content'] );
+		$this->assertArrayNotHasKey( 'cloneFrom', $wikiLambdaVars );
+		$this->assertArrayNotHasKey( 'cloneSummary', $wikiLambdaVars );
+	}
+
+	public function testRedirectsWhenQidNotOnWikidata_keepsCloneSource(): void {
+		[ , $response ] = $this->executeSpecialPage(
+			/* subpage */ 'Q999999',
+			/* request */ new FauxRequest( [ 'clonefrom' => 'Q42' ] ),
+			/* language */ null,
+			/* performer */ $this->performer
+		);
+
+		$location = $response->getHeader( 'Location' );
+		$this->assertNotNull( $location );
+		$this->assertStringContainsString( 'Special:CreateAbstract', $location );
+		$this->assertStringContainsString( 'clonefrom=Q42', $location );
+		$this->assertStringNotContainsString( 'Q999999', $location );
 	}
 
 	public function testRedirectsWhenQidNotOnWikidata(): void {
