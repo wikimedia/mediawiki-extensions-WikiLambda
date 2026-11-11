@@ -120,6 +120,18 @@
 			"description": "If true, users with the wikilambda-abstract-request-fresh-result right can ask for an Abstract Wikipedia fragment to be rendered again with the latest data, bypassing the stored fragment and the caches on Wikifunctions (abstractwiki_run_fragment with fresh=1). Leave false until Wikifunctions accepts fresh-result requests from this wiki.",
 			"value": false
 		},
+		"WikiLambdaAbstractServiceClientId": {
+			"description": "Client ID of the OAuth 2 client with which this wiki calls Wikifunctions as its service account, for fresh results. A confidential client that uses the client credentials grant, owned by the service account. If this or the secret is not set, the calls stay anonymous, and Wikifunctions refuses fresh results.",
+			"value": null
+		},
+		"WikiLambdaAbstractServiceClientSecret": {
+			"description": "Client secret of the OAuth 2 client of WikiLambdaAbstractServiceClientId. Set it in private settings only.",
+			"value": null
+		},
+		"WikiLambdaAbstractServiceTokenUrl": {
+			"description": "URL of the OAuth 2 token endpoint for WikiLambdaAbstractServiceClientId. If null, the endpoint of WikiLambdaClientTargetAPI (/w/rest.php/oauth2/access_token).",
+			"value": null
+		},
 		"WikiLambdaAbstractNamespaces": {
 			"description": "Map of namespaces to Wikidata concept types to use for Abstract Wiki content.",
 			"merge_strategy": "provide_default",

@@ -13,6 +13,7 @@ namespace MediaWiki\Extension\WikiLambda;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiConfigProvider;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiIntegrationStore;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
+use MediaWiki\Extension\WikiLambda\AbstractContent\OAuthClientTokenProvider;
 use MediaWiki\Extension\WikiLambda\Authorization\ZObjectAuthorization;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWArticleStore;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
@@ -98,6 +99,13 @@ class WikiLambdaServices {
 	 */
 	public static function getAbstractWikiRequest(): AbstractWikiRequest {
 		return MediaWikiServices::getInstance()->getService( 'AbstractWikiRequest' );
+	}
+
+	/**
+	 * @return OAuthClientTokenProvider
+	 */
+	public static function getAbstractWikiOAuthClientTokenProvider(): OAuthClientTokenProvider {
+		return MediaWikiServices::getInstance()->getService( 'AbstractWikiOAuthClientTokenProvider' );
 	}
 
 	/**

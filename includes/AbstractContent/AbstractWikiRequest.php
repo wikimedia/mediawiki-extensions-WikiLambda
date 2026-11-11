@@ -20,9 +20,11 @@ use MediaWiki\Extension\WikiLambda\Renderer\WikifunctionsFragmentRenderer;
 use MediaWiki\Extension\WikiLambda\WikifunctionCallException;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Http\HttpRequestFactory;
+use MediaWiki\Http\MWHttpRequest;
 use MediaWiki\Logger\LoggerFactory;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use StatusValue;
 use stdClass;
 use Wikimedia\Stats\StatsFactory;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -80,6 +82,7 @@ class AbstractWikiRequest {
 		private readonly HttpRequestFactory $httpRequestFactory,
 		private readonly AWFragmentStore $fragmentStore,
 		private readonly WikifunctionsFragmentRenderer $fragmentRenderer,
+		private readonly OAuthClientTokenProvider $tokenProvider,
 		StatsFactory $statsFactory
 	) {
 		// Non-injected items
@@ -168,6 +171,10 @@ class AbstractWikiRequest {
 
 			$httpStatusCode = $e->getHttpStatusCode();
 
+			// (T444403) Wikifunctions' own error code, to tell apart failures that we report
+			// with the same message, e.g. a blocked service account and a refused token
+			$apiErrorContext = $e->getApiErrorCode() !== null ? [ 'apiErrorCode' => $e->getApiErrorCode() ] : [];
+
 			if ( in_array( $httpStatusCode, HttpStatus::CONTENT_ERROR_CODES, true ) ) {
 				// The content caused the error, and an editor must correct it. Log it with the
 				// extra data, but do not make noise.
@@ -181,7 +188,7 @@ class AbstractWikiRequest {
 						'error' => $e->getMessage(),
 						'fragmentKey' => $fragmentKey,
 						'httpStatusCode' => (string)$httpStatusCode,
-					] + $logContext
+					] + $logContext + $apiErrorContext
 				);
 			} elseif ( $httpStatusCode === HttpStatus::TOO_MANY_REQUESTS ) {
 				// e.g. Z570/Orchestrator rate limit, or the Wikifunctions API limits. The job
@@ -192,7 +199,7 @@ class AbstractWikiRequest {
 						'error' => $e->getMessage(),
 						'fragmentKey' => $fragmentKey,
 						'httpStatusCode' => (string)$httpStatusCode,
-					]
+					] + $apiErrorContext
 				);
 			} elseif ( in_array( $httpStatusCode, self::WARNING_STATUS_CODES, true ) ) {
 				$this->logger->warning(
@@ -202,7 +209,7 @@ class AbstractWikiRequest {
 						'exception' => $e,
 						'fragmentKey' => $fragmentKey,
 						'httpStatusCode' => (string)$httpStatusCode,
-					]
+					] + $apiErrorContext
 				);
 			} else {
 				// We do not know this status code, so we cannot tell who caused the failure.
@@ -214,7 +221,7 @@ class AbstractWikiRequest {
 						'exception' => $e,
 						'fragmentKey' => $fragmentKey,
 						'httpStatusCode' => (string)$httpStatusCode,
-					]
+					] + $apiErrorContext
 				);
 			}
 		}
@@ -328,14 +335,70 @@ class AbstractWikiRequest {
 	 * Returns the HTTP headers that authenticate a fresh-result request to Wikifunctions.
 	 *
 	 * Wikifunctions only gives a fresh result to a caller with wikilambda-request-fresh-result,
-	 * and our requests are anonymous, so until this returns credentials, Wikifunctions refuses
-	 * fresh-result requests with a permission error. How this wiki should authenticate is still
-	 * being decided; that decision will be captured here. (T441586)
+	 * so these requests are made as this wiki's service account, with its OAuth access token.
+	 * Without an OAuth client for the account, they stay anonymous, and Wikifunctions refuses
+	 * them with a permission error. (T441586, T444403)
 	 *
 	 * @return array<string,string> Header name => value
+	 * @throws WikifunctionCallException if the token endpoint gives no token
 	 */
 	private function getServiceAuthHeaders(): array {
-		return [];
+		$token = $this->tokenProvider->getToken();
+		return $token === null ? [] : [ 'Authorization' => 'Bearer ' . $token ];
+	}
+
+	/**
+	 * Whether Wikifunctions refused the access token of the request, e.g. because it expired
+	 * early or its signing key changed. A new token can then succeed. (T444403)
+	 *
+	 * The OAuth extension refuses a token with this API error, and HTTP status 200.
+	 *
+	 * @param MWHttpRequest $request
+	 * @return bool
+	 */
+	private static function isRefusedToken( MWHttpRequest $request ): bool {
+		$responseData = json_decode( $request->getContent(), true );
+		return is_array( $responseData ) &&
+			( $responseData[ 'error' ][ 'code' ] ?? null ) === 'mwoauth-invalid-authorization';
+	}
+
+	/**
+	 * Sends a wikilambda_function_call request to Wikifunctions.
+	 *
+	 * @param string $apiUrl
+	 * @param array $params POST parameters
+	 * @param bool $freshResult Whether the request asks for a fresh result
+	 * @return array{0:StatusValue,1:MWHttpRequest} The status of the request, and the request
+	 * @throws WikifunctionCallException if the token endpoint gives no token
+	 */
+	private function sendFunctionCallRequest( string $apiUrl, array $params, bool $freshResult ): array {
+		// A fresh result needs this wiki to authenticate with Wikifunctions (T441586)
+		$authHeaders = $freshResult ? $this->getServiceAuthHeaders() : [];
+
+		$request = $this->httpRequestFactory->create(
+			$apiUrl,
+			[
+				'method' => 'POST',
+				'postData' => $params
+			],
+			__METHOD__
+		);
+
+		// Set request origin header
+		$request->setHeader( 'X-WikiLambda-Request-Origin', OrchestratorRequest::AW_FRAGMENT_ORIGIN_HEADER );
+
+		foreach ( $authHeaders as $name => $value ) {
+			$request->setHeader( $name, $value );
+		}
+
+		// How long does the orchestrator take to respond per fragment?
+		// Grafana: mediawiki.WikiLambda.aw_orchestrator_call_seconds{}
+		$orchestratorCallStart = microtime( true );
+		$status = $request->execute();
+		$this->statsFactory->getTiming( 'aw_orchestrator_call_seconds' )
+			->observeSeconds( microtime( true ) - $orchestratorCallStart );
+
+		return [ $status, $request ];
 	}
 
 	/**
@@ -386,32 +449,16 @@ class AbstractWikiRequest {
 			$params[ 'wikilambda_function_call_fresh-result' ] = '1';
 		}
 
-		// Create and execute request
-		$request = $this->httpRequestFactory->create(
-			$apiUrl,
-			[
-				'method' => 'POST',
-				'postData' => $params
-			],
-			__METHOD__
-		);
+		[ $status, $request ] = $this->sendFunctionCallRequest( $apiUrl, $params, $freshResult );
 
-		// Set request origin header
-		$request->setHeader( 'X-WikiLambda-Request-Origin', OrchestratorRequest::AW_FRAGMENT_ORIGIN_HEADER );
-
-		// A fresh result needs this wiki to authenticate with Wikifunctions (T441586)
-		if ( $freshResult ) {
-			foreach ( $this->getServiceAuthHeaders() as $name => $value ) {
-				$request->setHeader( $name, $value );
-			}
+		// (T444403) If Wikifunctions refused the cached access token, try once with a new one
+		if ( $freshResult && self::isRefusedToken( $request ) ) {
+			$this->logger->info(
+				__METHOD__ . ': Wikifunctions refused the service token; trying once more with a new one'
+			);
+			$this->tokenProvider->forgetToken();
+			[ $status, $request ] = $this->sendFunctionCallRequest( $apiUrl, $params, $freshResult );
 		}
-
-		// How long does the orchestrator take to respond per fragment?
-		// Grafana: mediawiki.WikiLambda.aw_orchestrator_call_seconds{}
-		$orchestratorCallStart = microtime( true );
-		$status = $request->execute();
-		$this->statsFactory->getTiming( 'aw_orchestrator_call_seconds' )
-			->observeSeconds( microtime( true ) - $orchestratorCallStart );
 		$apiHttpStatusCode = $request->getStatus();
 
 		// HTTP 503
@@ -445,7 +492,7 @@ class AbstractWikiRequest {
 		//   * 400/Z501 - JSON styntax error
 		//   * 400/Z518 - ZObject type mismatch
 		if ( array_key_exists( 'error', $responseData ) ) {
-			$errorCode = $responseData[ 'error' ][ 'code' ];
+			$errorCode = (string)( $responseData[ 'error' ][ 'code' ] ?? '' );
 			// For 503 and 429, currently unavailable, try again later. Keep the code, so that
 			// we can tell a rate limit from an outage.
 			if (
@@ -454,15 +501,21 @@ class AbstractWikiRequest {
 			) {
 				throw new WikifunctionCallException(
 					'apierror-abstractwiki_run_fragment-service-unavailable',
-					$apiHttpStatusCode
+					$apiHttpStatusCode,
+					apiErrorCode: $errorCode
 				);
 			}
 
-			// For 403, permissions error, return forbidden:
-			if ( $apiHttpStatusCode === HttpStatus::FORBIDDEN ) {
+			// For 403, permissions error, return forbidden. So too if Wikifunctions refused our
+			// OAuth credentials (T444403), which it does with HTTP status 200.
+			if (
+				$apiHttpStatusCode === HttpStatus::FORBIDDEN ||
+				str_starts_with( $errorCode, 'mwoauth-' )
+			) {
 				throw new WikifunctionCallException(
 					'apierror-abstractwiki_run_fragment-forbidden',
-					HttpStatus::FORBIDDEN
+					HttpStatus::FORBIDDEN,
+					apiErrorCode: $errorCode
 				);
 			}
 
@@ -470,14 +523,16 @@ class AbstractWikiRequest {
 			if ( $apiHttpStatusCode === HttpStatus::BAD_REQUEST ) {
 				throw new WikifunctionCallException(
 					'apierror-abstractwiki_run_fragment-bad-fragment',
-					HttpStatus::BAD_REQUEST
+					HttpStatus::BAD_REQUEST,
+					apiErrorCode: $errorCode
 				);
 			}
 
 			// Else, return unknown issue:
 			throw new WikifunctionCallException(
 				'apierror-abstractwiki_run_fragment-unknown-error',
-				HttpStatus::INTERNAL_SERVER_ERROR
+				HttpStatus::INTERNAL_SERVER_ERROR,
+				apiErrorCode: $errorCode
 			);
 		}
 

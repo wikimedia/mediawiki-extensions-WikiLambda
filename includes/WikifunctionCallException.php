@@ -32,13 +32,17 @@ class WikifunctionCallException extends Exception {
 	 * @param array $freshnessMetadata Freshness metadata of the failed response, if
 	 *  Wikifunctions answered with one; see AbstractWikiRequest::getFreshnessMetadata().
 	 *  Not part of toArray(), so the serialized error keeps its shape. (T441561)
+	 * @param ?string $apiErrorCode Code of the API error that Wikifunctions answered with, if
+	 *  any, e.g. a refusal of our OAuth credentials, for the logs. Not part of toArray(),
+	 *  for the same reason. (T444403)
 	 */
 	public function __construct(
 		private readonly string $msg,
 		private readonly int $httpStatusCode = HttpStatus::BAD_REQUEST,
 		private readonly ?stdClass $zerror = null,
 		private readonly array $params = [],
-		private readonly array $freshnessMetadata = []
+		private readonly array $freshnessMetadata = [],
+		private readonly ?string $apiErrorCode = null
 	) {
 		parent::__construct( $this->getMessageObject()->text() );
 	}
@@ -79,6 +83,15 @@ class WikifunctionCallException extends Exception {
 	 */
 	public function getFreshnessMetadata(): array {
 		return $this->freshnessMetadata;
+	}
+
+	/**
+	 * Code of the API error that Wikifunctions answered with, if any. (T444403)
+	 *
+	 * @return string|null
+	 */
+	public function getApiErrorCode(): ?string {
+		return $this->apiErrorCode;
 	}
 
 	/**

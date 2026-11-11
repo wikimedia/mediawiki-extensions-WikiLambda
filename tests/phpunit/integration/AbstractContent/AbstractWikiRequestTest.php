@@ -10,6 +10,7 @@
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration;
 
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
+use MediaWiki\Extension\WikiLambda\AbstractContent\OAuthClientTokenProvider;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\WikifunctionCallException;
@@ -437,6 +438,128 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 		];
 	}
 
+	/**
+	 * (T444403) A fresh-result request carries the service account's access token; any other
+	 * request stays anonymous, and does not even ask for a token.
+	 *
+	 * @dataProvider provideFreshResult
+	 */
+	public function testCallRenderFunctionCall_serviceToken( bool $freshResult ) {
+		$headers = [];
+		$factory = $this->getMockHttpFactoryWithResponses( [ self::getSuccessResponse() ], $headers );
+		$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+		$tokenProvider->expects( $freshResult ? $this->once() : $this->never() )
+			->method( 'getToken' )
+			->willReturn( 'service-token' );
+		$request = $this->buildAbstractWikiRequest( $factory, null, $tokenProvider );
+
+		$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], $freshResult );
+
+		$this->assertCount( 1, $headers );
+		$this->assertSame( 'aw-fragment', $headers[ 0 ][ 'X-WikiLambda-Request-Origin' ] );
+		if ( $freshResult ) {
+			$this->assertSame( 'Bearer service-token', $headers[ 0 ][ 'Authorization' ] );
+		} else {
+			$this->assertArrayNotHasKey( 'Authorization', $headers[ 0 ] );
+		}
+	}
+
+	/**
+	 * (T444403) When Wikifunctions refuses the cached token, the request is sent once more,
+	 * with a new token.
+	 */
+	public function testCallRenderFunctionCall_refusedTokenIsRenewedOnce() {
+		$headers = [];
+		$factory = $this->getMockHttpFactoryWithResponses(
+			[ self::getRefusedTokenResponse(), self::getSuccessResponse() ],
+			$headers
+		);
+		$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+		$tokenProvider->method( 'getToken' )->willReturnOnConsecutiveCalls( 'old-token', 'new-token' );
+		$tokenProvider->expects( $this->once() )->method( 'forgetToken' );
+		$logger = new TestLogger( true );
+		$this->setLogger( 'WikiLambdaAbstract', $logger );
+		$request = $this->buildAbstractWikiRequest( $factory, null, $tokenProvider );
+
+		$response = $request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], true );
+
+		// The logs show that the token was renewed
+		$this->assertSame( [ LogLevel::INFO ], array_column( $logger->getBuffer(), 0 ) );
+		$this->assertStringContainsString( 'refused the service token', $logger->getBuffer()[ 0 ][ 1 ] );
+
+		$this->assertSame( '<b>Hello World</b>', $response[ 'htmlFragment' ][ 'Z89K1' ] );
+		$this->assertCount( 2, $headers );
+		$this->assertSame( 'Bearer old-token', $headers[ 0 ][ 'Authorization' ] );
+		$this->assertSame( 'Bearer new-token', $headers[ 1 ][ 'Authorization' ] );
+	}
+
+	/**
+	 * (T444403) A token that Wikifunctions refuses again is not renewed a second time, and
+	 * the request fails as a permission error.
+	 */
+	public function testCallRenderFunctionCall_refusedTokenTwice() {
+		$headers = [];
+		$factory = $this->getMockHttpFactoryWithResponses(
+			[ self::getRefusedTokenResponse(), self::getRefusedTokenResponse() ],
+			$headers
+		);
+		$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+		$tokenProvider->method( 'getToken' )->willReturn( 'service-token' );
+		$tokenProvider->expects( $this->once() )->method( 'forgetToken' );
+		$request = $this->buildAbstractWikiRequest( $factory, null, $tokenProvider );
+
+		try {
+			$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], true );
+			$this->fail( 'Expected WikifunctionCallException for a refused token' );
+		} catch ( WikifunctionCallException $e ) {
+			$this->assertSame( 'apierror-abstractwiki_run_fragment-forbidden', $e->getMessageKey() );
+			$this->assertSame( HttpStatus::FORBIDDEN, $e->getHttpStatusCode() );
+			$this->assertSame( 'mwoauth-invalid-authorization', $e->getApiErrorCode() );
+		}
+		$this->assertCount( 2, $headers );
+	}
+
+	/**
+	 * (T444403) Other refusals of our OAuth credentials, e.g. for a blocked service account,
+	 * are permission errors, and a new token would not help.
+	 */
+	public function testCallRenderFunctionCall_otherOAuthRefusal() {
+		$headers = [];
+		$factory = $this->getMockHttpFactoryWithResponses( [ json_encode( [
+			'error' => [ 'code' => 'mwoauth-invalid-authorization-blocked-user' ]
+		] ) ], $headers );
+		$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+		$tokenProvider->method( 'getToken' )->willReturn( 'service-token' );
+		$tokenProvider->expects( $this->never() )->method( 'forgetToken' );
+		$request = $this->buildAbstractWikiRequest( $factory, null, $tokenProvider );
+
+		try {
+			$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], true );
+			$this->fail( 'Expected WikifunctionCallException for a refused account' );
+		} catch ( WikifunctionCallException $e ) {
+			$this->assertSame( HttpStatus::FORBIDDEN, $e->getHttpStatusCode() );
+			$this->assertSame( 'mwoauth-invalid-authorization-blocked-user', $e->getApiErrorCode() );
+		}
+		$this->assertCount( 1, $headers );
+	}
+
+	/**
+	 * (T444403) Without a token, a fresh-result request is not sent at all.
+	 */
+	public function testCallRenderFunctionCall_noTokenFromEndpoint() {
+		$factory = $this->createMock( HttpRequestFactory::class );
+		$factory->expects( $this->never() )->method( 'create' );
+		$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+		$tokenProvider->method( 'getToken' )->willThrowException( new WikifunctionCallException(
+			'apierror-abstractwiki_run_fragment-service-unavailable',
+			HttpStatus::SERVICE_UNAVAILABLE
+		) );
+		$request = $this->buildAbstractWikiRequest( $factory, null, $tokenProvider );
+
+		$this->expectException( WikifunctionCallException::class );
+		$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], true );
+	}
+
 	// fetchRenderedAWFragment
 	// =======================
 
@@ -661,6 +784,49 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 	}
 
 	/**
+	 * (T444403) A failed render that Wikifunctions answered with an API error logs that error's
+	 * code, so that e.g. a blocked service account can be told from a refused token, but the
+	 * stored failure keeps its usual shape.
+	 */
+	public function testFetchRenderedAWFragment_logsApiErrorCode() {
+		$logger = new TestLogger( true, null, true );
+		$this->setLogger( 'WikiLambdaAbstract', $logger );
+
+		$headers = [];
+		$factory = $this->getMockHttpFactoryWithResponses( [ json_encode( [
+			'error' => [ 'code' => 'mwoauth-invalid-authorization-blocked-user' ]
+		] ) ], $headers );
+		$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+		$tokenProvider->method( 'getToken' )->willReturn( 'service-token' );
+		$storedValue = null;
+		$fragmentStore = $this->createMock( AWFragmentStore::class );
+		$fragmentStore->method( 'setRenderedAWFragment' )
+			->willReturnCallback( static function ( $qid, $language, $datetime, $key, $value ) use ( &$storedValue ) {
+				$storedValue = $value;
+				return true;
+			} );
+		$request = $this->buildAbstractWikiRequest( $factory, $fragmentStore, $tokenProvider );
+
+		$request->fetchRenderedAWFragment(
+			/* fragment= */ [ 'Z1K1' => 'Z7' ],
+			/* topicQid= */ 'Q42',
+			/* languageZid= */ 'Z1002',
+			/* datetime= */ '20260514040500',
+			/* fragmentKey= */ 'hashed-fragment',
+			/* freshResult= */ true
+		);
+
+		$warnings = array_values( array_filter(
+			$logger->getBuffer(),
+			static fn ( $entry ) => $entry[ 0 ] === LogLevel::WARNING
+		) );
+		$this->assertCount( 1, $warnings );
+		$this->assertSame( 'mwoauth-invalid-authorization-blocked-user', $warnings[ 0 ][ 2 ][ 'apiErrorCode' ] );
+		$this->assertSame( 'apierror-abstractwiki_run_fragment-forbidden', $storedValue[ 'value' ][ 'msg' ] );
+		$this->assertArrayNotHasKey( 'apiErrorCode', $storedValue[ 'value' ] );
+	}
+
+	/**
 	 * The log level of a failed render depends on who is at fault: the fragment (quiet),
 	 * our services (noisy), or nobody we know of (an error, so that we triage it).
 	 *
@@ -800,11 +966,13 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 	 *
 	 * @param HttpRequestFactory|null $factory
 	 * @param AWFragmentStore|null $fragmentStore
+	 * @param OAuthClientTokenProvider|null $tokenProvider Default: no OAuth client
 	 * @return AbstractWikiRequest
 	 */
 	private function buildAbstractWikiRequest(
 		?HttpRequestFactory $factory = null,
-		?AWFragmentStore $fragmentStore = null
+		?AWFragmentStore $fragmentStore = null,
+		?OAuthClientTokenProvider $tokenProvider = null
 	): AbstractWikiRequest {
 		// If no input, Create a basic mock for HttpRequestFactory
 		if ( $factory === null ) {
@@ -813,6 +981,12 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 		// If no input, create a basic mock for AWFragmentStore
 		if ( $fragmentStore === null ) {
 			$fragmentStore = $this->createMock( AWFragmentStore::class );
+		}
+
+		// If no input, this wiki has no OAuth client, so its requests stay anonymous
+		if ( $tokenProvider === null ) {
+			$tokenProvider = $this->createMock( OAuthClientTokenProvider::class );
+			$tokenProvider->method( 'getToken' )->willReturn( null );
 		}
 
 		$config = $this->getServiceContainer()->getMainConfig();
@@ -824,6 +998,7 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 			$factory,
 			$fragmentStore,
 			$fragmentRenderer,
+			$tokenProvider,
 			$statsFactory
 		);
 	}
@@ -864,6 +1039,54 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 			} );
 
 		return $factory;
+	}
+
+	/**
+	 * Build a mock HttpRequestFactory whose requests answer with the given contents, one per
+	 * request, with HTTP status 200, and record the headers of each request.
+	 *
+	 * @param string[] $contents
+	 * @param array &$headers Set to one array of header name => value per request
+	 * @return HttpRequestFactory
+	 */
+	private function getMockHttpFactoryWithResponses( array $contents, array &$headers ): HttpRequestFactory {
+		$factory = $this->createMock( HttpRequestFactory::class );
+		$factory->expects( $this->exactly( count( $contents ) ) )
+			->method( 'create' )
+			->willReturnCallback( function () use ( &$contents, &$headers ) {
+				$index = count( $headers );
+				$headers[ $index ] = [];
+				$httpRequest = $this->createMock( MWHttpRequest::class );
+				$httpRequest->method( 'execute' )->willReturn( StatusValue::newGood() );
+				$httpRequest->method( 'getContent' )->willReturn( array_shift( $contents ) );
+				$httpRequest->method( 'getStatus' )->willReturn( 200 );
+				$httpRequest->method( 'setHeader' )
+					->willReturnCallback( static function ( $name, $value ) use ( &$headers, $index ) {
+						$headers[ $index ][ $name ] = $value;
+					} );
+				return $httpRequest;
+			} );
+		return $factory;
+	}
+
+	private static function getSuccessResponse(): string {
+		return json_encode( [
+			'wikilambda_function_call' => [
+				'data' => json_encode( [
+					'Z22K1' => (object)[ 'Z1K1' => 'Z89', 'Z89K1' => '<b>Hello World</b>' ],
+					'Z22K2' => (object)[]
+				] )
+			]
+		] );
+	}
+
+	/**
+	 * The answer of the OAuth extension to a token that it does not accept
+	 *
+	 * @return string
+	 */
+	private static function getRefusedTokenResponse(): string {
+		return json_encode( [ 'error' => [ 'code' => 'mwoauth-invalid-authorization' ] ] );
 	}
 
 	/**

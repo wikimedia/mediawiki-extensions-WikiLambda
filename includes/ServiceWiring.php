@@ -14,6 +14,7 @@ use GuzzleHttp\Client;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiConfigProvider;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiIntegrationStore;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
+use MediaWiki\Extension\WikiLambda\AbstractContent\OAuthClientTokenProvider;
 use MediaWiki\Extension\WikiLambda\Authorization\ZObjectAuthorization;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWArticleStore;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
@@ -104,7 +105,19 @@ return [
 			$services->getHttpRequestFactory(),
 			WikiLambdaServices::getAWFragmentStore(),
 			WikiLambdaServices::getPFragmentRenderer(),
+			WikiLambdaServices::getAbstractWikiOAuthClientTokenProvider(),
 			$services->getStatsFactory()
+		);
+	},
+
+	'AbstractWikiOAuthClientTokenProvider' => static function (
+		MediaWikiServices $services
+	): OAuthClientTokenProvider {
+		return new OAuthClientTokenProvider(
+			$services->getMainConfig(),
+			$services->getHttpRequestFactory(),
+			$services->getMainWANObjectCache(),
+			LoggerFactory::getInstance( 'WikiLambdaAbstract' )
 		);
 	},
 
