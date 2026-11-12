@@ -17,6 +17,7 @@ use MediaWiki\Extension\WikiLambda\HookHandler\PageEditingHandler;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\WikiLambdaRepoModeIntegrationTestCase;
 use MediaWiki\Extension\WikiLambda\Tests\ZTestType;
 use MediaWiki\Extension\WikiLambda\WikiLambdaMode;
+use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContent;
 use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContentHandler;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZMultiLingualString;
@@ -209,6 +210,44 @@ class PageEditingHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 			$mockRenderedRevision, User::newFromName( 'Test user' ), '', 0, new Status()
 		);
 		$this->assertTrue( $response, 'Handler allows the edit for ZObject when in repo mode' );
+	}
+
+	public function testOnMultiContentSave_mocked_unauthorized() {
+		$title = Title::newFromText( 'Z400', NS_MAIN );
+
+		$mockRevisionSlots = $this->createMock( RevisionSlots::class );
+		$mockRevisionSlots->method( 'getContent' )
+			->willReturn( ZObjectContentHandler::makeContent( ZTestType::TEST_ENCODING, $title ) );
+
+		$mockRevision = $this->createMock( RevisionRecord::class );
+		$mockRevision->method( 'getPageAsLinkTarget' )->willReturn( $title );
+		$mockRevision->method( 'getSlots' )->willReturn( $mockRevisionSlots );
+
+		$mockRenderedRevision = $this->createMock( RenderedRevision::class );
+		$mockRenderedRevision->method( 'getRevision' )->willReturn( $mockRevision );
+
+		$unauthorizedStatus = new AuthorizationStatus();
+		$unauthorizedStatus->setUnauthorized(
+			'wikilambda-edit', ZErrorFactory::createAuthorizationZError( 'wikilambda-edit', EDIT_NEW )
+		);
+		$mockAuthorization = $this->createMock( ZObjectAuthorization::class );
+		$mockAuthorization->method( 'authorize' )->willReturn( $unauthorizedStatus );
+
+		$pageEditingHandler = new PageEditingHandler(
+			$this->mockHashConfigRepoMode,
+			$this->createNoOpMock( ZObjectStore::class ),
+			new WikiLambdaMode( $this->mockHashConfigRepoMode ),
+			$this->createMock( RevisionLookup::class ),
+			$this->getServiceContainer()->getUserFactory(),
+			$mockAuthorization
+		);
+
+		$status = new Status();
+		$response = $pageEditingHandler->onMultiContentSave(
+			$mockRenderedRevision, User::newFromName( 'Test user' ), '', 0, $status
+		);
+		$this->assertFalse( $response, 'Handler prevents the edit when the user lacks the rights' );
+		$this->assertSame( 'badaccess-group0', $status->getMessages( 'error' )[0]->getKey() );
 	}
 
 	public function testOnMultiContentSave_mocked_unlabelled() {
