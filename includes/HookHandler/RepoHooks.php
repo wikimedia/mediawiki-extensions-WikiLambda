@@ -39,11 +39,15 @@ class RepoHooks implements
 		require_once __DIR__ . '/../defines.php';
 
 		// Can't use MediaWikiServices or config objects yet, so use globals
-		global $wgWikiLambdaEnableRepoMode, $wgWikiLambdaEnableAbstractMode,
+		global $wgWikiLambdaEnableRepoMode, $wgWikiLambdaEnableClientMode, $wgWikiLambdaEnableAbstractMode,
 			$wgWikiLambdaEnableAbstractClientMode;
 
 		if ( $wgWikiLambdaEnableRepoMode ) {
 			self::registerRepoModeConfig();
+		}
+
+		if ( $wgWikiLambdaEnableClientMode ) {
+			self::registerClientModeConfig();
 		}
 
 		if ( $wgWikiLambdaEnableAbstractMode ) {
@@ -373,6 +377,18 @@ class RepoHooks implements
 			[],
 			[]
 		);
+	}
+
+	/**
+	 * Add the VisualEditor plugin only where ClientHooks registers its module. Some VE
+	 * loaders (e.g. ContentTranslation) fail on a plugin module that is not registered.
+	 */
+	private static function registerClientModeConfig(): void {
+		global $wgVisualEditorPluginModules;
+		$module = 'ext.wikilambda.visualeditor';
+		if ( !in_array( $module, $wgVisualEditorPluginModules ?? [], true ) ) {
+			$wgVisualEditorPluginModules[] = $module;
+		}
 	}
 
 	/**

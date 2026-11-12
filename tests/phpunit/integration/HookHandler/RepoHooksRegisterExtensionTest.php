@@ -79,6 +79,8 @@ class RepoHooksRegisterExtensionTest extends MediaWikiIntegrationTestCase {
 			'wgWikiLambdaEnableRepoMode' => $enableRepoMode,
 			'wgWikiLambdaEnableAbstractMode' => $enableAbstractMode,
 			'wgWikiLambdaEnableAbstractClientMode' => $enableAbstractClientMode,
+			'wgWikiLambdaEnableClientMode' => false,
+			'wgVisualEditorPluginModules' => [],
 			'wgNamespaceContentModels' => [],
 			'wgNamespaceProtection' => [],
 			'wgNonincludableNamespaces' => [],
@@ -292,6 +294,31 @@ class RepoHooksRegisterExtensionTest extends MediaWikiIntegrationTestCase {
 				'Abstract-client-mode rights must NOT leak into wikis without abstract-client mode (T407066)'
 			);
 		}
+	}
+
+	public static function provideVisualEditorPluginModule(): array {
+		return [
+			'Client mode on' => [ true, [ 'ext.wikilambda.visualeditor' ] ],
+			// Abstract-client-only wikis (e.g. igwiki) do not register the module.
+			'Client mode off' => [ false, [] ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideVisualEditorPluginModule
+	 */
+	public function testRegisterExtensionGatesVisualEditorPluginByClientMode(
+		bool $enableClientMode,
+		array $expectedPluginModules
+	): void {
+		$this->primeGlobals( false, false, true );
+		$this->setMwGlobals( 'wgWikiLambdaEnableClientMode', $enableClientMode );
+
+		RepoHooks::registerExtension();
+		RepoHooks::registerExtension();
+
+		global $wgVisualEditorPluginModules;
+		$this->assertSame( $expectedPluginModules, $wgVisualEditorPluginModules );
 	}
 
 	/**

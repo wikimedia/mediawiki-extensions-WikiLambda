@@ -1459,11 +1459,6 @@
 		"includes/ServiceWiring.php"
 	],
 	"attributes": {
-		"VisualEditor": {
-			"PluginModules": [
-				"ext.wikilambda.visualeditor"
-			]
-		},
 		"CommunityConfiguration": {
 			"Controls": {
 				"WikiLambda.FunctionLookup": {
