@@ -2,7 +2,8 @@
 	WikiLambda Vue component for a fragment in the reorder mode of an Abstract
 	Content section: a compact card with the generated text or the state of its
 	render, the function call of the fragment on one line, and a large drag
-	handle. A long press on the card also starts a drag, so that a swipe on it
+	handle. A tap on the card selects it, so that the section can move it with
+	buttons. A long press on the card also starts a drag, so that a swipe on it
 	still scrolls the page.
 
 	@copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
@@ -11,10 +12,17 @@
 <template>
 	<div
 		class="ext-wikilambda-app-abstract-content-reorder-card"
-		:class="{ 'ext-wikilambda-app-abstract-content-reorder-card--dragged': dragged }"
+		:class="{
+			'ext-wikilambda-app-abstract-content-reorder-card--dragged': dragged,
+			'ext-wikilambda-app-abstract-content-reorder-card--selected': selected
+		}"
 	>
-		<div
-			class="ext-wikilambda-app-abstract-content-reorder-card__summary"
+		<button
+			type="button"
+			class="ext-wikilambda-app-button-reset
+				ext-wikilambda-app-abstract-content-reorder-card__summary"
+			:aria-pressed="selected ? 'true' : 'false'"
+			@click="$emit( 'select' )"
 			@pointerdown="$emit( 'holdstart', $event )"
 		>
 			<img
@@ -63,11 +71,10 @@
 					></wl-z-object-to-string>
 				</span>
 			</div>
-		</div>
-		<!-- The handle needs no accessible name: outside the reorder mode, the
-		actions menu of each fragment gives the same moves to the keyboard.
-		Safari on iOS starts a text selection on a long press, unless the
-		touch start stops it. -->
+		</button>
+		<!-- The handle needs no accessible name: the move buttons of the
+		section give the same moves to the keyboard. Safari on iOS starts a
+		text selection on a long press, unless the touch start stops it. -->
 		<span
 			class="ext-wikilambda-app-abstract-content-reorder-card__handle"
 			aria-hidden="true"
@@ -117,9 +124,14 @@ module.exports = exports = defineComponent( {
 			type: Boolean,
 			required: false,
 			default: false
+		},
+		selected: {
+			type: Boolean,
+			required: false,
+			default: false
 		}
 	},
-	emits: [ 'dragstart', 'holdstart' ],
+	emits: [ 'dragstart', 'holdstart', 'select' ],
 	setup( props ) {
 		const i18n = inject( 'i18n' );
 		const store = useMainStore();
@@ -223,6 +235,12 @@ module.exports = exports = defineComponent( {
 		box-shadow: @box-shadow-large;
 	}
 
+	&.ext-wikilambda-app-abstract-content-reorder-card--selected {
+		background-color: @background-color-progressive-subtle;
+		border-color: @border-color-progressive;
+		box-shadow: inset 0 0 0 @border-width-base @border-color-progressive;
+	}
+
 	.ext-wikilambda-app-abstract-content-reorder-card__summary {
 		display: flex;
 		flex: 1;
@@ -230,6 +248,9 @@ module.exports = exports = defineComponent( {
 		gap: @spacing-75;
 		min-width: 0;
 		padding: @spacing-50 @spacing-50 @spacing-50 @spacing-75;
+		color: @color-base;
+		text-align: left;
+		cursor: @cursor-base--hover;
 
 		// The function call stays on one line. Its own styles let its tokens
 		// wrap, with selectors that need the summary to beat them.

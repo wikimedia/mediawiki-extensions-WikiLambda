@@ -23,7 +23,7 @@ const ErrorData = require( '../store/classes/ErrorData.js' );
  * @return {{
  *   status: Object,
  *   fragmentPreview: Object,
- *   missingCanRetry: Object,
+ *   canRetry: Object,
  *   missingLabel: Object,
  *   fragmentError: Object
  * }}
@@ -111,10 +111,18 @@ module.exports = function useFragmentPreview( getKeyPath, getFragmentHash ) {
 		return 'html';
 	} );
 
+	// The fragment can be requested again, show retry button. A busy rendering
+	// service gets no retry, because the fragment requests it again after a
+	// delay.
+	const canRetry = computed( () => (
+		( status.value === 'missing' && missingCanRetry.value ) ||
+		( status.value === 'error' && !!fragmentError.value.retry )
+	) );
+
 	return {
 		status,
 		fragmentPreview,
-		missingCanRetry,
+		canRetry,
 		missingLabel,
 		fragmentError
 	};

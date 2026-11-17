@@ -257,7 +257,7 @@ module.exports = exports = defineComponent( {
 				} ]
 			};
 			return [
-				moveActionsGroup,
+				...( props.hideMoveControls ? [] : [ moveActionsGroup ] ),
 				insertActionsGroup,
 				clipboardActionGroup,
 				provenanceActionGroup,

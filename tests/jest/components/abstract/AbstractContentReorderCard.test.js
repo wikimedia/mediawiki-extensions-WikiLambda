@@ -201,6 +201,22 @@ describe( 'AbstractContentReorderCard', () => {
 		expect( event.defaultPrevented ).toBe( true );
 	} );
 
+	it( 'asks to be selected when the user taps it', async () => {
+		const wrapper = renderCard();
+
+		await wrapper.find( '.ext-wikilambda-app-abstract-content-reorder-card__summary' ).trigger( 'click' );
+
+		expect( wrapper.emitted( 'select' ) ).toHaveLength( 1 );
+	} );
+
+	it( 'shows that it is selected, also to screen readers', () => {
+		const wrapper = renderCard( { selected: true } );
+
+		expect( wrapper.classes() ).toContain( 'ext-wikilambda-app-abstract-content-reorder-card--selected' );
+		expect( wrapper.find( '.ext-wikilambda-app-abstract-content-reorder-card__summary' ).attributes( 'aria-pressed' ) )
+			.toBe( 'true' );
+	} );
+
 	it( 'lifts while the user drags it', () => {
 		const wrapper = renderCard( { dragged: true } );
 

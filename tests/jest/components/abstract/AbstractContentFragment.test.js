@@ -174,6 +174,15 @@ describe( 'AbstractContentFragment', () => {
 			expect( moveBeforeItem.disabled ).toBe( true );
 		} );
 
+		it( 'leaves out the move actions when the section hides the move controls', () => {
+			const wrapper = renderFragment( { hideMoveControls: true } );
+
+			const values = wrapper.vm.menuItems.flatMap( ( group ) => group.items.map( ( item ) => item.value ) );
+			expect( values ).not.toContain( Constants.LIST_MENU_OPTIONS.MOVE_BEFORE );
+			expect( values ).not.toContain( Constants.LIST_MENU_OPTIONS.MOVE_AFTER );
+			expect( values ).toContain( Constants.LIST_MENU_OPTIONS.ADD_BEFORE );
+		} );
+
 		it( 'disables move-after when fragment is last', () => {
 			const wrapper = renderFragment( {
 				keyPath: 'abstractwiki.sections.Q8776414.fragments.3'

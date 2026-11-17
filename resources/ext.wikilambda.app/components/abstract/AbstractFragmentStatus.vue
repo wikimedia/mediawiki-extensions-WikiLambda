@@ -15,7 +15,7 @@
 		<div class="ext-wikilambda-app-abstract-fragment-status-blank">
 			{{ missingLabel }}
 			<button
-				v-if="missingCanRetry"
+				v-if="canRetry"
 				type="button"
 				class="ext-wikilambda-app-button-reset
 					ext-wikilambda-app-abstract-fragment-status-retry"
@@ -44,7 +44,7 @@
 		>
 			<wl-safe-message :error="fragmentError.message"></wl-safe-message>
 			<button
-				v-if="fragmentError.retry"
+				v-if="canRetry"
 				type="button"
 				class="ext-wikilambda-app-button-reset
 					ext-wikilambda-app-abstract-fragment-status-retry"
@@ -101,16 +101,16 @@ module.exports = exports = defineComponent( {
 
 		const {
 			status,
-			missingCanRetry,
+			canRetry,
 			missingLabel,
 			fragmentError
 		} = useFragmentPreview( () => props.keyPath, () => props.fragmentHash );
 
 		return {
+			canRetry,
 			fragmentError,
 			i18n,
 			iconRetry: icons.cdxIconReload,
-			missingCanRetry,
 			missingLabel,
 			status
 		};
