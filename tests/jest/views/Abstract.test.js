@@ -25,8 +25,7 @@ describe( 'Abstract view', () => {
 			global: {
 				stubs: {
 					'wl-abstract-title': true,
-					'wl-abstract-content': true,
-					'wl-abstract-preview': true
+					'wl-abstract-layout-columns': true
 				}
 			},
 			...options
@@ -139,18 +138,16 @@ describe( 'Abstract view', () => {
 		const wrapper = renderAbstractView();
 
 		expect( wrapper.findComponent( { name: 'wl-abstract-title' } ).exists() ).toBe( true );
-		expect( wrapper.findComponent( { name: 'wl-abstract-content' } ).exists() ).toBe( false );
-		expect( wrapper.findComponent( { name: 'wl-abstract-preview' } ).exists() ).toBe( false );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).exists() ).toBe( false );
 	} );
 
-	it( 'shows content and preview components when qid is set', () => {
+	it( 'shows the column layout when qid is set', () => {
 		store.getAbstractWikiId = 'Q42';
 
 		const wrapper = renderAbstractView();
 
 		expect( wrapper.findComponent( { name: 'wl-abstract-title' } ).exists() ).toBe( false );
-		expect( wrapper.findComponent( { name: 'wl-abstract-content' } ).exists() ).toBe( true );
-		expect( wrapper.findComponent( { name: 'wl-abstract-preview' } ).exists() ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).exists() ).toBe( true );
 	} );
 
 	it( 'passes edit=true when not in view mode', () => {
@@ -159,7 +156,7 @@ describe( 'Abstract view', () => {
 
 		const wrapper = renderAbstractView();
 
-		expect( wrapper.findComponent( { name: 'wl-abstract-content' } ).props( 'edit' ) ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).props( 'edit' ) ).toBe( true );
 	} );
 
 	it( 'passes edit=false when in view mode', () => {
@@ -168,7 +165,7 @@ describe( 'Abstract view', () => {
 
 		const wrapper = renderAbstractView();
 
-		expect( wrapper.findComponent( { name: 'wl-abstract-content' } ).props( 'edit' ) ).toBe( false );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).props( 'edit' ) ).toBe( false );
 	} );
 
 	it( 'emits mounted event on mount', () => {

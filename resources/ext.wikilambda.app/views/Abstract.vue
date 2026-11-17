@@ -6,23 +6,14 @@
 -->
 <template>
 	<div class="ext-wikilambda-app-abstract-view">
-		<div class="ext-wikilambda-app-row">
-			<template v-if="!qid">
-				<!-- No selected title -->
-				<div class="ext-wikilambda-app-col ext-wikilambda-app-col-24">
-					<wl-abstract-title :edit="edit"></wl-abstract-title>
-				</div>
-			</template>
-			<template v-else>
-				<!-- Selected title -->
-				<div class="ext-wikilambda-app-col ext-wikilambda-app-col-12 ext-wikilambda-app-col-tablet-24">
-					<wl-abstract-content :edit="edit"></wl-abstract-content>
-				</div>
-				<div class="ext-wikilambda-app-col ext-wikilambda-app-col-12 ext-wikilambda-app-col-tablet-24">
-					<wl-abstract-preview></wl-abstract-preview>
-				</div>
-			</template>
+		<!-- No selected title -->
+		<div v-if="!qid" class="ext-wikilambda-app-row">
+			<div class="ext-wikilambda-app-col ext-wikilambda-app-col-24">
+				<wl-abstract-title :edit="edit"></wl-abstract-title>
+			</div>
 		</div>
+		<!-- Selected title -->
+		<wl-abstract-layout-columns v-else :edit="edit"></wl-abstract-layout-columns>
 	</div>
 </template>
 
@@ -34,15 +25,13 @@ const useMainStore = require( '../store/index.js' );
 const usePageTitle = require( '../composables/usePageTitle.js' );
 
 // Abstract components
-const AbstractContent = require( '../components/abstract/AbstractContent.vue' );
-const AbstractPreview = require( '../components/abstract/AbstractPreview.vue' );
+const AbstractLayoutColumns = require( '../components/abstract/AbstractLayoutColumns.vue' );
 const AbstractTitle = require( '../components/abstract/AbstractTitle.vue' );
 
 module.exports = exports = defineComponent( {
 	name: 'wl-abstract-view',
 	components: {
-		'wl-abstract-content': AbstractContent,
-		'wl-abstract-preview': AbstractPreview,
+		'wl-abstract-layout-columns': AbstractLayoutColumns,
 		'wl-abstract-title': AbstractTitle
 	},
 	emits: [ 'mounted' ],

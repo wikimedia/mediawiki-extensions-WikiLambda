@@ -610,6 +610,7 @@
 				"ext.wikilambda.app/components/abstract/AbstractContentFragmentOutput.vue",
 				"ext.wikilambda.app/components/abstract/AbstractContentSection.vue",
 				"ext.wikilambda.app/components/abstract/AbstractFragmentStatus.vue",
+				"ext.wikilambda.app/components/abstract/AbstractLayoutColumns.vue",
 				"ext.wikilambda.app/components/abstract/AbstractPreview.vue",
 				"ext.wikilambda.app/components/abstract/AbstractPreviewFragment.vue",
 				"ext.wikilambda.app/components/abstract/AbstractPreviewProvenance.vue",
