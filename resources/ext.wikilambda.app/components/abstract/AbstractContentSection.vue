@@ -7,13 +7,58 @@
 <template>
 	<div class="ext-wikilambda-app-abstract-content-section">
 		<!-- Section title: label of section Qid in the user language -->
-		<div class="ext-wikilambda-app-abstract-content-section-title">
+		<div
+			class="ext-wikilambda-app-abstract-content-section-title"
+			:class="{
+				'ext-wikilambda-app-abstract-content-section-title--reorder': canReorder,
+				'ext-wikilambda-app-abstract-content-section-title--reordering': isReordering
+			}"
+		>
 			<h2>
 				{{ section.labelData.label }} <span>({{ section.qid }})</span>
 			</h2>
+			<!-- Reorder mode, on narrow screens only -->
+			<cdx-button
+				v-if="canStartReorder"
+				ref="reorderButtonRef"
+				class="ext-wikilambda-app-abstract-content-section-reorder"
+				action="progressive"
+				weight="quiet"
+				@click="startReorder"
+			>
+				<cdx-icon :icon="iconReorder"></cdx-icon>
+				{{ i18n( 'wikilambda-abstract-reorder' ).text() }}
+			</cdx-button>
+			<div
+				v-if="isReordering"
+				class="ext-wikilambda-app-abstract-content-section-reorder-actions"
+			>
+				<cdx-button weight="quiet" @click="cancelReorder">
+					{{ i18n( 'wikilambda-cancel' ).text() }}
+				</cdx-button>
+				<cdx-button
+					ref="doneButtonRef"
+					action="progressive"
+					weight="primary"
+					@click="finishReorder"
+				>
+					{{ i18n( 'wikilambda-abstract-reorder-done' ).text() }}
+				</cdx-button>
+			</div>
 		</div>
-		<!-- Section fragments -->
+		<!-- In reorder mode, the store keeps the old order until the user
+		finishes, so the cards have an order of their own -->
+		<wl-abstract-content-reorder-list
+			v-if="isReordering"
+			:section="section"
+			:fragment-hashes="fragmentHashes"
+			:card-order="cardOrder"
+			@update:card-order="cardOrder = $event"
+		></wl-abstract-content-reorder-list>
+		<!-- Section fragments. In reorder mode, they only hide, so that they
+		keep their state, for example a rehash that waits. -->
 		<div
+			v-show="!isReordering"
 			ref="listRef"
 			class="ext-wikilambda-app-abstract-content-section-fragments"
 			:class="{ 'ext-wikilambda-app-abstract-content-section-fragments__dragging': isDragging }"
@@ -36,6 +81,7 @@
 					:fragment="fragment"
 					:fragment-hash="fragmentHashes[ index - 1 ]"
 					:show-output="isStacked"
+					:hide-move-controls="isStacked"
 					:style="getFragmentStyle( index )"
 					:dragging="isDragging"
 					:dragged="draggedIndex === index"
@@ -62,7 +108,7 @@
 			></div>
 		</div>
 		<!-- Add content button and dialog in edit mode -->
-		<template v-if="edit">
+		<template v-if="edit && !isReordering">
 			<cdx-button
 				class="ext-wikilambda-app-abstract-content-section-add-content"
 				@click="openAddContentDialog"
@@ -92,6 +138,7 @@ const Constants = require( '../../Constants.js' );
 const useEventLog = require( '../../composables/useEventLog.js' );
 const useFragmentDrag = require( '../../composables/useFragmentDrag.js' );
 const useMenuAction = require( '../../composables/useMenuAction.js' );
+const useReorderMode = require( '../../composables/useReorderMode.js' );
 const useStackedColumns = require( '../../composables/useStackedColumns.js' );
 const useMainStore = require( '../../store/index.js' );
 const icons = require( '../../../lib/icons.json' );
@@ -101,6 +148,7 @@ const { getListItemKey } = require( '../../utils/zobjectUtils.js' );
 // Abstract components
 const AbstractAddContentDialog = require( './AbstractAddContentDialog.vue' );
 const AbstractContentFragment = require( './AbstractContentFragment.vue' );
+const AbstractContentReorderList = require( './AbstractContentReorderList.vue' );
 // Base components
 const ClipboardDialog = require( '../base/ClipboardDialog.vue' );
 // Codex components
@@ -125,6 +173,7 @@ module.exports = exports = defineComponent( {
 	components: {
 		'wl-abstract-add-content-dialog': AbstractAddContentDialog,
 		'wl-abstract-content-fragment': AbstractContentFragment,
+		'wl-abstract-content-reorder-list': AbstractContentReorderList,
 		'wl-clipboard-dialog': ClipboardDialog,
 		'cdx-button': CdxButton,
 		'cdx-icon': CdxIcon
@@ -156,6 +205,7 @@ module.exports = exports = defineComponent( {
 		} = menuActions();
 
 		const iconAdd = icons.cdxIconAdd;
+		const iconReorder = icons.cdxIconDraggable;
 
 		// Hashes of the fragments, without the benjamin item
 		const fragmentHashes = computed( () => store.getAbstractSectionHashes( props.section.qid ) );
@@ -342,6 +392,38 @@ module.exports = exports = defineComponent( {
 			}
 		}
 
+		// Reorder mode
+		// ============
+		// Below desktop width, the user moves the fragments in a reorder mode,
+		// as compact cards. The focus goes to the button that takes the place
+		// of the button that the user pressed, and not back to the start of
+		// the page.
+
+		const {
+			canReorder,
+			canStartReorder,
+			cardOrder,
+			isReordering,
+			startReorder,
+			cancelReorder,
+			finishReorder
+		} = useReorderMode( {
+			getSection: () => props.section,
+			isAvailable: () => props.edit && isStacked.value,
+			moveTo
+		} );
+
+		const reorderButtonRef = ref( null );
+		const doneButtonRef = ref( null );
+
+		watch( isReordering, ( reordering ) => {
+			const button = reordering ? doneButtonRef.value : reorderButtonRef.value;
+			const element = button && button.$el;
+			if ( element ) {
+				element.focus();
+			}
+		}, { flush: 'post' } );
+
 		// Fragment dragging
 		// =================
 		// The fragments carry a drag handle, but this component owns the drag:
@@ -361,10 +443,10 @@ module.exports = exports = defineComponent( {
 		}
 
 		/**
-		 * Returns the elements of the fragments, in list order.
-		 * The list holds no element for the benjamin item, so the first
-		 * element belongs to the fragment in position 1. Only the direct
-		 * children count, so the copy in the ghost is not a fragment.
+		 * Returns the elements of the fragments, in list order. The list holds
+		 * no element for the benjamin item, so the first element belongs to the
+		 * fragment in position 1. Only the direct children count, so the copy
+		 * in the ghost is not a fragment.
 		 *
 		 * @return {Array<HTMLElement>}
 		 */
@@ -541,6 +623,16 @@ module.exports = exports = defineComponent( {
 		}
 
 		return {
+			canReorder,
+			canStartReorder,
+			doneButtonRef,
+			reorderButtonRef,
+			cancelReorder,
+			finishReorder,
+			iconReorder,
+			isReordering,
+			cardOrder,
+			startReorder,
 			closeClipboard,
 			draggedIndex,
 			fragmentHashes,
@@ -571,9 +663,45 @@ module.exports = exports = defineComponent( {
 
 <style lang="less">
 @import '../../ext.wikilambda.app.variables.less';
+@import 'mediawiki.mixins.less';
 
 .ext-wikilambda-app-abstract-content-section {
 	margin-bottom: @spacing-150;
+
+	// The reorder actions sit next to the heading, or under it at the end
+	// of the line when the heading needs more than half of the line. The
+	// line under the heading goes under the actions too.
+	.ext-wikilambda-app-abstract-content-section-title--reorder {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: @spacing-50;
+		margin-bottom: @spacing-25;
+		padding: @spacing-50 0 @spacing-25;
+		border-bottom: @border-width-base @border-style-base @border-color-base;
+
+		> h2 {
+			flex: 1 1 0;
+			min-width: 50%;
+			padding-top: 0;
+			border-bottom: 0;
+		}
+	}
+
+	// In reorder mode, the heading stays at the top of the screen while the
+	// user moves through the cards, so that Cancel and Done stay in reach
+	.ext-wikilambda-app-abstract-content-section-title--reordering {
+		position: sticky;
+		top: 0;
+		z-index: @z-index-sticky;
+		background-color: @background-color-base;
+	}
+
+	.ext-wikilambda-app-abstract-content-section-reorder-actions {
+		display: flex;
+		gap: @spacing-50;
+		margin-left: auto;
+	}
 
 	.ext-wikilambda-app-abstract-content-section-fragments {
 		position: relative;
@@ -583,6 +711,7 @@ module.exports = exports = defineComponent( {
 	// react to it, and the whole list shows the grabbing cursor
 	.ext-wikilambda-app-abstract-content-section-fragments__dragging {
 		cursor: @cursor-grabbing;
+		.user-select( none );
 
 		> .ext-wikilambda-app-abstract-content-section-fragment {
 			pointer-events: none;

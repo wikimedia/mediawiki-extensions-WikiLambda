@@ -148,6 +148,20 @@ describe( 'AbstractLayoutTabs', () => {
 		expect( wrapper.findComponent( { name: 'wl-abstract-publish' } ).exists() ).toBe( false );
 	} );
 
+	it( 'lets the toolbar and the tab bar scroll away in reorder mode', async () => {
+		const wrapper = renderAbstractLayoutTabs();
+		const reordering = 'ext-wikilambda-app-abstract-layout-tabs--reordering';
+		expect( wrapper.classes() ).not.toContain( reordering );
+
+		store.getReorderingSection = 'abstractwiki.sections.Q8776414.fragments';
+		await nextTick();
+		expect( wrapper.classes() ).toContain( reordering );
+
+		store.getReorderingSection = undefined;
+		await nextTick();
+		expect( wrapper.classes() ).not.toContain( reordering );
+	} );
+
 	it( 'opens on the fragments in edit mode', () => {
 		const wrapper = renderAbstractLayoutTabs( { edit: true } );
 

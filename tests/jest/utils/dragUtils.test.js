@@ -14,9 +14,14 @@ const {
 	changesOrder,
 	getInsertionOffset,
 	placeRects,
+	clampFollowOffset,
+	getFollowTarget,
+	getRoomShift,
+	getScrollEdge,
 	getScrollStep,
 	SCROLL_EDGE,
-	SCROLL_STEP_MAX
+	SCROLL_STEP_MAX,
+	TOUCH_SCROLL_EDGE_SHARE
 } = require( '../../../resources/ext.wikilambda.app/utils/dragUtils.js' );
 
 describe( 'dragUtils', () => {
@@ -171,6 +176,93 @@ describe( 'dragUtils', () => {
 		} );
 	} );
 
+	describe( 'clampFollowOffset', () => {
+		const layout = [
+			{ top: 0, height: 20 },
+			{ top: 30, height: 20 },
+			{ top: 60, height: 20 }
+		];
+
+		it( 'follows the pointer inside the list', () => {
+			expect( clampFollowOffset( layout, 2, 25 ) ).toBe( 25 );
+			expect( clampFollowOffset( layout, 2, -25 ) ).toBe( -25 );
+		} );
+
+		it( 'stops the fragment at the top and the bottom of the list', () => {
+			expect( clampFollowOffset( layout, 2, 100 ) ).toBe( 30 );
+			expect( clampFollowOffset( layout, 2, -100 ) ).toBe( -30 );
+			expect( clampFollowOffset( layout, 3, 10 ) ).toBe( 0 );
+		} );
+	} );
+
+	describe( 'getFollowTarget', () => {
+		// Three fragments of 20px with 10px between them, from the top of the list
+		const layout = [
+			{ top: 0, height: 20 },
+			{ top: 30, height: 20 },
+			{ top: 60, height: 20 }
+		];
+
+		it( 'keeps the place while the edge passes no other middle', () => {
+			expect( getFollowTarget( layout, 2, 0 ) ).toBe( 2 );
+			expect( getFollowTarget( layout, 2, 20 ) ).toBe( 2 );
+			expect( getFollowTarget( layout, 2, -20 ) ).toBe( 2 );
+		} );
+
+		it( 'takes the place of a fragment whose middle its edge passes', () => {
+			expect( getFollowTarget( layout, 2, 21 ) ).toBe( 3 );
+			expect( getFollowTarget( layout, 2, -21 ) ).toBe( 1 );
+		} );
+
+		it( 'passes more than one fragment', () => {
+			expect( getFollowTarget( layout, 1, 51 ) ).toBe( 3 );
+			expect( getFollowTarget( layout, 3, -51 ) ).toBe( 1 );
+		} );
+
+		it( 'reaches the last place with a fragment that is taller than the last', () => {
+			const tall = [ { top: 0, height: 60 }, { top: 70, height: 20 } ];
+			expect( getFollowTarget( tall, 1, 30 ) ).toBe( 2 );
+		} );
+	} );
+
+	describe( 'getRoomShift', () => {
+		const layout = [
+			{ top: 0, height: 20 },
+			{ top: 30, height: 20 },
+			{ top: 60, height: 20 }
+		];
+
+		it( 'moves up the fragments that the dragged fragment passes down', () => {
+			expect( getRoomShift( layout, 1, 3, 2 ) ).toBe( -30 );
+			expect( getRoomShift( layout, 1, 3, 3 ) ).toBe( -30 );
+		} );
+
+		it( 'moves down the fragments that the dragged fragment passes up', () => {
+			expect( getRoomShift( layout, 3, 2, 2 ) ).toBe( 30 );
+			expect( getRoomShift( layout, 3, 2, 1 ) ).toBe( 0 );
+		} );
+
+		it( 'does not move the fragments outside the move', () => {
+			expect( getRoomShift( layout, 1, 2, 3 ) ).toBe( 0 );
+			expect( getRoomShift( layout, 2, 2, 1 ) ).toBe( 0 );
+		} );
+	} );
+
+	describe( 'getScrollEdge', () => {
+		it( 'keeps the fixed band for a mouse or a pen', () => {
+			expect( getScrollEdge( 'mouse', 800 ) ).toBe( SCROLL_EDGE );
+			expect( getScrollEdge( 'pen', 800 ) ).toBe( SCROLL_EDGE );
+		} );
+
+		it( 'gives a touch a band of a part of the viewport', () => {
+			expect( getScrollEdge( 'touch', 800 ) ).toBe( 800 * TOUCH_SCROLL_EDGE_SHARE );
+		} );
+
+		it( 'gives a touch at least the fixed band on a short viewport', () => {
+			expect( getScrollEdge( 'touch', 100 ) ).toBe( SCROLL_EDGE );
+		} );
+	} );
+
 	describe( 'getScrollStep', () => {
 		const viewportHeight = 600;
 
@@ -191,6 +283,12 @@ describe( 'dragUtils', () => {
 		it( 'scrolls faster nearer to the edge', () => {
 			expect( getScrollStep( 10, viewportHeight ) ).toBeLessThan( getScrollStep( 40, viewportHeight ) );
 			expect( getScrollStep( 590, viewportHeight ) ).toBeGreaterThan( getScrollStep( 560, viewportHeight ) );
+		} );
+
+		it( 'scrolls in a band of the given height', () => {
+			expect( getScrollStep( 100, viewportHeight, 120 ) ).toBeLessThan( 0 );
+			expect( getScrollStep( 500, viewportHeight, 120 ) ).toBeGreaterThan( 0 );
+			expect( getScrollStep( 130, viewportHeight, 120 ) ).toBe( 0 );
 		} );
 
 		it( 'scrolls at most the largest step, also past the edge', () => {

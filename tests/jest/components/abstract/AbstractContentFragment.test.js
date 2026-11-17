@@ -99,12 +99,6 @@ describe( 'AbstractContentFragment', () => {
 
 			expect( output.props( 'selected' ) ).toBe( true );
 		} );
-
-		it( 'does not show the generated text while the user drags the fragment', () => {
-			const wrapper = renderFragment( { showOutput: true, dragging: true, dragged: true } );
-
-			expect( wrapper.findComponent( { name: 'wl-abstract-content-fragment-output' } ).exists() ).toBe( false );
-		} );
 	} );
 
 	describe( 'fragment actions', () => {
@@ -548,6 +542,12 @@ describe( 'AbstractContentFragment', () => {
 			const wrapper = renderFragment();
 
 			expect( wrapper.find( dragSelector ).exists() ).toBe( true );
+		} );
+
+		it( 'does not render the drag handle when the section hides the move controls', () => {
+			const wrapper = renderFragment( { hideMoveControls: true } );
+
+			expect( wrapper.find( dragSelector ).exists() ).toBe( false );
 		} );
 
 		it( 'does not render the drag handle in read mode', () => {

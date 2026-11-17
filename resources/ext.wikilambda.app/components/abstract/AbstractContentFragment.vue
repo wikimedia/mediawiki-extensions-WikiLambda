@@ -24,7 +24,7 @@
 		<!-- The drag handle needs no accessible name: the actions menu gives the
 		same moves to the keyboard, and a second control adds no function -->
 		<span
-			v-if="edit"
+			v-if="edit && !hideMoveControls"
 			class="ext-wikilambda-app-abstract-content-fragment-drag"
 			aria-hidden="true"
 			@pointerdown="$emit( 'dragstart', $event )"
@@ -59,7 +59,7 @@
 				:collapsed="dragging && dragged"
 			></wl-z-object-key-value>
 			<wl-abstract-content-fragment-output
-				v-if="showOutput && !dragged"
+				v-if="showOutput"
 				:key-path="keyPath"
 				:fragment="fragment"
 				:fragment-hash="fragmentHash"
@@ -111,6 +111,10 @@ module.exports = exports = defineComponent( {
 			default: null
 		},
 		showOutput: {
+			type: Boolean,
+			default: false
+		},
+		hideMoveControls: {
 			type: Boolean,
 			default: false
 		},

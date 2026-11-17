@@ -22,11 +22,19 @@ const DRAG_THRESHOLD = 5;
 const SCROLL_EDGE = 48;
 // Largest scroll in pixels for each animation frame
 const SCROLL_STEP_MAX = 16;
+// Part of the viewport height at the top and at the bottom where a touch drag
+// scrolls the page. A finger is wide, and sticky bars can cover the edges.
+const TOUCH_SCROLL_EDGE_SHARE = 0.2;
+// Time in milliseconds that a touch must hold still to start a drag where a
+// swipe also scrolls the page
+const HOLD_DELAY = 300;
 
 const dragUtils = {
 	DRAG_THRESHOLD,
+	HOLD_DELAY,
 	SCROLL_EDGE,
 	SCROLL_STEP_MAX,
+	TOUCH_SCROLL_EDGE_SHARE,
 
 	/**
 	 * Returns whether the pointer moved far enough to start a drag.
@@ -154,6 +162,103 @@ const dragUtils = {
 	},
 
 	/**
+	 * Returns the distance in pixels that the dragged fragment moves down
+	 * when it follows the pointer. The fragment stays inside the list, so
+	 * that it cannot go under the content after the list.
+	 *
+	 * @param {Array<Object>} layout - Places of the fragments, with top from the top of the list
+	 * @param {number} draggedIndex - Position of the dragged fragment
+	 * @param {number} offset - Distance in pixels that the pointer moved down
+	 * @return {number}
+	 */
+	clampFollowOffset: function ( layout, draggedIndex, offset ) {
+		const dragged = layout[ draggedIndex - 1 ];
+		const first = layout[ 0 ];
+		const last = layout[ layout.length - 1 ];
+		const min = first.top - dragged.top;
+		const max = last.top + last.height - dragged.top - dragged.height;
+		return Math.min( Math.max( offset, min ), max );
+	},
+
+	/**
+	 * Returns the position that the dragged fragment takes when it follows
+	 * the pointer and the other fragments make room for it. The dragged
+	 * fragment takes the place of each fragment whose middle its leading
+	 * edge passes. The dragged fragment stays inside the list, so its edge
+	 * can always pass the middle of the first and the last fragment.
+	 *
+	 * @param {Array<Object>} layout - Places of the fragments, with top from the top of the list
+	 * @param {number} draggedIndex - Position of the dragged fragment
+	 * @param {number} offset - Distance in pixels that the dragged fragment moved down
+	 * @return {number}
+	 */
+	getFollowTarget: function ( layout, draggedIndex, offset ) {
+		const dragged = layout[ draggedIndex - 1 ];
+		const top = dragged.top + offset;
+		const bottom = top + dragged.height;
+		let target = draggedIndex;
+		layout.forEach( ( place, position ) => {
+			// The layout holds no benjamin item, so position 0 is fragment 1
+			const index = position + 1;
+			const placeMiddle = place.top + place.height / 2;
+			if ( index < draggedIndex && top < placeMiddle ) {
+				target = Math.min( target, index );
+			}
+			if ( index > draggedIndex && bottom > placeMiddle ) {
+				target = Math.max( target, index );
+			}
+		} );
+		return target;
+	},
+
+	/**
+	 * Returns the distance in pixels that a fragment moves down to make room
+	 * for the dragged fragment at the target. The fragments between the old
+	 * place and the target move by the height of the dragged fragment and the
+	 * space between two fragments.
+	 *
+	 * @param {Array<Object>} layout - Places of the fragments, with top from the top of the list
+	 * @param {number} draggedIndex - Position of the dragged fragment
+	 * @param {number} targetIndex - Position that the dragged fragment takes
+	 * @param {number} index - Position of the fragment that moves
+	 * @return {number}
+	 */
+	getRoomShift: function ( layout, draggedIndex, targetIndex, index ) {
+		const dragged = layout[ draggedIndex - 1 ];
+		const next = layout[ draggedIndex ];
+		const previous = layout[ draggedIndex - 2 ];
+		let space = 0;
+		if ( next ) {
+			space = next.top - dragged.top - dragged.height;
+		} else if ( previous ) {
+			space = dragged.top - previous.top - previous.height;
+		}
+		const step = dragged.height + space;
+		if ( index > draggedIndex && index <= targetIndex ) {
+			return -step;
+		}
+		if ( index < draggedIndex && index >= targetIndex ) {
+			return step;
+		}
+		return 0;
+	},
+
+	/**
+	 * Returns the height in pixels of the band at the top and at the bottom
+	 * of the viewport where a drag scrolls the page.
+	 *
+	 * @param {string} pointerType - 'mouse', 'pen' or 'touch'
+	 * @param {number} viewportHeight
+	 * @return {number}
+	 */
+	getScrollEdge: function ( pointerType, viewportHeight ) {
+		if ( pointerType !== 'touch' ) {
+			return SCROLL_EDGE;
+		}
+		return Math.max( SCROLL_EDGE, Math.round( viewportHeight * TOUCH_SCROLL_EDGE_SHARE ) );
+	},
+
+	/**
 	 * Returns the distance in pixels to scroll the page in one animation
 	 * frame of a drag. A pointer near the top or the bottom edge of the
 	 * viewport scrolls the page, faster as it gets nearer to the edge, so that
@@ -161,16 +266,17 @@ const dragUtils = {
 	 *
 	 * @param {number} pointerY - Vertical position of the pointer in the viewport
 	 * @param {number} viewportHeight
+	 * @param {number} [edge] - Height of the band at each edge, see getScrollEdge
 	 * @return {number} Negative to scroll up, positive to scroll down, 0 to stay
 	 */
-	getScrollStep: function ( pointerY, viewportHeight ) {
-		const intoTop = SCROLL_EDGE - pointerY;
+	getScrollStep: function ( pointerY, viewportHeight, edge = SCROLL_EDGE ) {
+		const intoTop = edge - pointerY;
 		if ( intoTop > 0 ) {
-			return -Math.ceil( SCROLL_STEP_MAX * Math.min( 1, intoTop / SCROLL_EDGE ) );
+			return -Math.ceil( SCROLL_STEP_MAX * Math.min( 1, intoTop / edge ) );
 		}
-		const intoBottom = pointerY - ( viewportHeight - SCROLL_EDGE );
+		const intoBottom = pointerY - ( viewportHeight - edge );
 		if ( intoBottom > 0 ) {
-			return Math.ceil( SCROLL_STEP_MAX * Math.min( 1, intoBottom / SCROLL_EDGE ) );
+			return Math.ceil( SCROLL_STEP_MAX * Math.min( 1, intoBottom / edge ) );
 		}
 		return 0;
 	}

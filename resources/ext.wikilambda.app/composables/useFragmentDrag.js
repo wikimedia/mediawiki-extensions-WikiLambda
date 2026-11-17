@@ -13,12 +13,15 @@
  * control.
  *
  * The drag starts only after the pointer moves a short distance. A pointer
- * down and up in the same place stays a click.
+ * down and up in the same place stays a click. Where a swipe must still
+ * scroll the page, a touch starts the drag only when it holds still.
  *
- * During the drag, the list opens a gap at the target for the dragged
- * fragment. The gap moves the fragments after it, so the composable keeps
- * the places of the fragments from the start of the drag, and it adds the
- * gap itself to find the target.
+ * In the follow mode, the dragged fragment follows the pointer and the
+ * other fragments make room for it, as in the lists of a phone. Else, the
+ * list opens a gap at the target for the dragged fragment.
+ *
+ * The fragments move during the drag, so the composable keeps the places
+ * of the fragments from the start of the drag to find the target.
  *
  * @module ext.wikilambda.app.composables.useFragmentDrag
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
@@ -29,9 +32,14 @@
 const { computed, nextTick, onUnmounted, ref } = require( 'vue' );
 
 const {
+	HOLD_DELAY,
 	changesOrder,
+	clampFollowOffset,
+	getFollowTarget,
 	getInsertionOffset,
 	getInsertionPoint,
+	getRoomShift,
+	getScrollEdge,
 	getScrollStep,
 	placeRects,
 	getTargetIndex,
@@ -46,6 +54,7 @@ const {
  * @param {Function} options.getFragmentRects - () => Array<Object>, rectangles of the fragments
  * @param {Function} options.onDrop - ( fragmentIndex, targetIndex ) => undefined
  * @param {Function} [options.getGapHeight] - () => number, height of the gap at the target
+ * @param {boolean} [options.followsPointer] - Whether the dragged fragment follows the pointer
  * @return {{
  *   isDragging: Object,
  *   draggedIndex: Object,
@@ -54,6 +63,7 @@ const {
  *   gapPoint: Object,
  *   gapShift: Object,
  *   insertionOffset: Object,
+ *   getFollowShift: function(number): number,
  *   startDrag: function(PointerEvent, number): undefined,
  *   cancelDrag: function(): undefined
  * }}
@@ -61,12 +71,15 @@ const {
 module.exports = function useFragmentDrag( options ) {
 	const { getListRect, getFragmentRects, onDrop } = options;
 	const getGapHeight = options.getGapHeight || ( () => 0 );
+	const followsPointer = Boolean( options.followsPointer );
 
 	// Position of the fragment that the user drags, or null outside a drag
 	const draggedIndex = ref( null );
 	// Position that the fragment goes before, or null when there is no target
 	const insertionPoint = ref( null );
 	const isDragging = ref( false );
+	// In the follow mode, distance that the dragged fragment moved down
+	const followOffset = ref( 0 );
 
 	// Position of the pointer down, to measure the distance for the threshold
 	let origin = null;
@@ -75,6 +88,12 @@ module.exports = function useFragmentDrag( options ) {
 	let pointer = null;
 	// Animation frame that scrolls the page, or null when the page stays
 	let scrollFrame = null;
+	// Type of the pointer that drags: a touch gets larger scroll bands
+	let pointerType = 'mouse';
+	// Distance from the top of the list to the pointer down, for the follow mode
+	let grabTop = 0;
+	// Timer of a touch that must hold still to start the drag, or null
+	let holdTimer = null;
 	// Places of the fragments when the drag started, from the top of the list
 	let layout = [];
 
@@ -142,8 +161,49 @@ module.exports = function useFragmentDrag( options ) {
 			insertionPoint.value = null;
 			return;
 		}
+		if ( followsPointer ) {
+			updateFollow( listRect );
+			return;
+		}
 		const rects = placeRects( layout, listRect.top, gapPoint.value, gapShift.value );
 		insertionPoint.value = getInsertionPoint( pointer, listRect, rects );
+	}
+
+	/**
+	 * Update the follow mode: move the dragged fragment with the pointer, and
+	 * take the place that its middle passes.
+	 *
+	 * @param {Object} listRect
+	 * @return {undefined}
+	 */
+	function updateFollow( listRect ) {
+		if ( !layout[ draggedIndex.value - 1 ] ) {
+			insertionPoint.value = null;
+			return;
+		}
+		followOffset.value = clampFollowOffset(
+			layout, draggedIndex.value, pointer.y - listRect.top - grabTop
+		);
+		const target = getFollowTarget( layout, draggedIndex.value, followOffset.value );
+		insertionPoint.value = target > draggedIndex.value ? target + 1 : target;
+	}
+
+	/**
+	 * Returns the distance that a fragment moves down in the follow mode: the
+	 * dragged fragment with the pointer, and the others to make room for it.
+	 *
+	 * @param {number} index - Position of the fragment
+	 * @return {number}
+	 */
+	function getFollowShift( index ) {
+		if ( !isDragging.value || insertionPoint.value === null ) {
+			return 0;
+		}
+		if ( index === draggedIndex.value ) {
+			return followOffset.value;
+		}
+		const target = getTargetIndex( insertionPoint.value, draggedIndex.value );
+		return getRoomShift( layout, draggedIndex.value, target, index );
 	}
 
 	/**
@@ -157,7 +217,11 @@ module.exports = function useFragmentDrag( options ) {
 		if ( !isDragging.value || !pointer ) {
 			return;
 		}
-		const step = getScrollStep( pointer.y, window.innerHeight );
+		const step = getScrollStep(
+			pointer.y,
+			window.innerHeight,
+			getScrollEdge( pointerType, window.innerHeight )
+		);
 		if ( step === 0 ) {
 			return;
 		}
@@ -207,7 +271,11 @@ module.exports = function useFragmentDrag( options ) {
 		window.removeEventListener( 'keydown', onKeyDown, { capture: true } );
 		window.removeEventListener( 'scroll', onScroll );
 		window.removeEventListener( 'selectstart', onSelectStart );
+		window.removeEventListener( 'contextmenu', onContextMenu );
+		window.removeEventListener( 'touchmove', onTouchMove );
 
+		clearTimeout( holdTimer );
+		holdTimer = null;
 		if ( scrollFrame !== null ) {
 			window.cancelAnimationFrame( scrollFrame );
 			scrollFrame = null;
@@ -215,9 +283,11 @@ module.exports = function useFragmentDrag( options ) {
 
 		draggedIndex.value = null;
 		insertionPoint.value = null;
+		followOffset.value = 0;
 		isDragging.value = false;
 		origin = null;
 		pointerId = null;
+		pointerType = 'mouse';
 		pointer = null;
 		layout = [];
 	}
@@ -232,8 +302,41 @@ module.exports = function useFragmentDrag( options ) {
 	}
 
 	/**
+	 * Start the drag of the fragment that the pointer holds.
+	 *
+	 * @return {undefined}
+	 */
+	function beginDrag() {
+		measureLayout();
+		const listRect = getListRect();
+		grabTop = listRect ? origin.y - listRect.top : 0;
+		isDragging.value = true;
+		// The start of the drag collapses the dragged fragment, so measure
+		// the places again when the page shows that
+		nextTick( () => {
+			if ( isDragging.value ) {
+				measureLayout();
+				update();
+			}
+		} );
+	}
+
+	/**
+	 * Start the drag when the touch held still long enough.
+	 *
+	 * @return {undefined}
+	 */
+	function onHold() {
+		holdTimer = null;
+		beginDrag();
+		pointer = origin;
+		update();
+	}
+
+	/**
 	 * Update the target position for the current pointer position.
 	 * The drag starts when the pointer moves far enough from the pointer down.
+	 * A touch that must hold still and moves first is a scroll, not a drag.
 	 *
 	 * @param {PointerEvent} event
 	 * @return {undefined}
@@ -249,16 +352,11 @@ module.exports = function useFragmentDrag( options ) {
 			if ( !passesDragThreshold( origin, position ) ) {
 				return;
 			}
-			measureLayout();
-			isDragging.value = true;
-			// The start of the drag collapses the dragged fragment, so measure
-			// the places again when the page shows that
-			nextTick( () => {
-				if ( isDragging.value ) {
-					measureLayout();
-					update();
-				}
-			} );
+			if ( holdTimer !== null ) {
+				endDrag();
+				return;
+			}
+			beginDrag();
 		}
 
 		// The pointer must not select the text of the fragments during a drag
@@ -339,6 +437,32 @@ module.exports = function useFragmentDrag( options ) {
 	}
 
 	/**
+	 * Stop the menu of a long press. On a touch screen, the user often holds
+	 * the handle before the drag, and the menu or a text selection then takes
+	 * the touch away from the drag.
+	 *
+	 * @param {Event} event
+	 * @return {undefined}
+	 */
+	function onContextMenu( event ) {
+		event.preventDefault();
+	}
+
+	/**
+	 * Stop the touch from scrolling the page or growing a text selection.
+	 * Safari on iOS ignores this on pointer events, so it needs the touch
+	 * event.
+	 *
+	 * @param {Event} event
+	 * @return {undefined}
+	 */
+	function onTouchMove( event ) {
+		if ( holdTimer === null ) {
+			event.preventDefault();
+		}
+	}
+
+	/**
 	 * Follow the page when it scrolls during a drag, by the wheel or by the
 	 * edge of the viewport.
 	 *
@@ -356,9 +480,12 @@ module.exports = function useFragmentDrag( options ) {
 	 *
 	 * @param {PointerEvent} event
 	 * @param {number} fragmentIndex
+	 * @param {Object} [dragOptions]
+	 * @param {boolean} [dragOptions.hold] - A touch must hold still to start
+	 *  the drag, so that a swipe scrolls the page and a tap stays a tap
 	 * @return {undefined}
 	 */
-	function startDrag( event, fragmentIndex ) {
+	function startDrag( event, fragmentIndex, dragOptions = {} ) {
 		// Only the primary button starts a drag
 		if ( event.button !== undefined && event.button !== 0 ) {
 			return;
@@ -368,13 +495,19 @@ module.exports = function useFragmentDrag( options ) {
 
 		// The pointer down on the drag handle must not start a text selection
 		// that grows as the pointer moves. A click on the handle stays a click.
-		if ( typeof event.preventDefault === 'function' ) {
+		// Outside the handle, the pointer down keeps its action, for example
+		// the focus of a button.
+		if ( !dragOptions.hold && typeof event.preventDefault === 'function' ) {
 			event.preventDefault();
 		}
 
 		origin = { x: event.clientX, y: event.clientY };
 		pointerId = event.pointerId === undefined ? null : event.pointerId;
+		pointerType = event.pointerType || 'mouse';
 		draggedIndex.value = fragmentIndex;
+		if ( dragOptions.hold && pointerType !== 'mouse' ) {
+			holdTimer = setTimeout( onHold, HOLD_DELAY );
+		}
 
 		window.addEventListener( 'pointermove', onPointerMove );
 		window.addEventListener( 'pointerup', onPointerUp );
@@ -382,6 +515,8 @@ module.exports = function useFragmentDrag( options ) {
 		window.addEventListener( 'keydown', onKeyDown, { capture: true } );
 		window.addEventListener( 'scroll', onScroll, { passive: true } );
 		window.addEventListener( 'selectstart', onSelectStart );
+		window.addEventListener( 'contextmenu', onContextMenu );
+		window.addEventListener( 'touchmove', onTouchMove, { passive: false } );
 	}
 
 	// A component that goes away during a drag must not leave the listeners
@@ -397,6 +532,7 @@ module.exports = function useFragmentDrag( options ) {
 		gapPoint,
 		gapShift,
 		insertionOffset,
+		getFollowShift,
 		startDrag,
 		cancelDrag
 	};

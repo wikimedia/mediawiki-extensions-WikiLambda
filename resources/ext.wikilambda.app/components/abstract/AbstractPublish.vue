@@ -11,7 +11,7 @@
 			class="ext-wikilambda-app-abstract-publish__publish"
 			action="progressive"
 			weight="primary"
-			:disabled="!isDirty && !revertToEdit"
+			:disabled="( !isDirty && !revertToEdit ) || isReordering"
 			@click.stop="waitAndHandlePublish"
 		>
 			{{ i18n( 'wikilambda-publishnew' ).text() }}
@@ -36,7 +36,7 @@
 </template>
 
 <script>
-const { defineComponent, inject } = require( 'vue' );
+const { computed, defineComponent, inject } = require( 'vue' );
 const { storeToRefs } = require( 'pinia' );
 
 const Constants = require( '../../Constants.js' );
@@ -82,6 +82,10 @@ module.exports = exports = defineComponent( {
 		function submitCancelInteraction() {
 			submitInteraction( 'cancel', store.getInteractionData );
 		}
+
+		// In reorder mode, the new order is not in the store yet, so a publish
+		// would save the old order
+		const isReordering = computed( () => !!store.getReorderingSection );
 
 		// Publish button and dialog state
 		const {
@@ -134,6 +138,7 @@ module.exports = exports = defineComponent( {
 			closePublishDialog,
 			initialSummary,
 			isDirty,
+			isReordering,
 			leaveEditorCallback,
 			removeListeners,
 			revertToEdit,

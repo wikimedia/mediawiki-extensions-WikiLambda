@@ -458,6 +458,17 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 		} );
 
+		describe( 'getReorderingSection', () => {
+			it( 'returns undefined if no section is in reorder mode', () => {
+				expect( store.getReorderingSection ).toBeUndefined();
+			} );
+
+			it( 'returns the path of the fragments of the section in reorder mode', () => {
+				store.reorderingSection = 'abstractwiki.sections.Q8776414.fragments';
+				expect( store.getReorderingSection ).toBe( 'abstractwiki.sections.Q8776414.fragments' );
+			} );
+		} );
+
 		describe( 'getFreshRequest', () => {
 			it( 'returns a request that is not running and has no error, by default', () => {
 				expect( store.getFreshRequest( 'suchgood#', 'Z1002' ) ).toEqual( { isLoading: false, error: null } );
@@ -2571,6 +2582,22 @@ describe( 'abstractWiki Pinia store', () => {
 				store.setSelectedFragment( undefined );
 
 				expect( store.selection ).toBeUndefined();
+			} );
+		} );
+
+		describe( 'setReorderingSection', () => {
+			it( 'puts a section in reorder mode', () => {
+				store.setReorderingSection( 'abstractwiki.sections.Q8776414.fragments' );
+
+				expect( store.reorderingSection ).toBe( 'abstractwiki.sections.Q8776414.fragments' );
+			} );
+
+			it( 'ends the reorder mode', () => {
+				store.reorderingSection = 'abstractwiki.sections.Q8776414.fragments';
+
+				store.setReorderingSection( undefined );
+
+				expect( store.reorderingSection ).toBeUndefined();
 			} );
 		} );
 

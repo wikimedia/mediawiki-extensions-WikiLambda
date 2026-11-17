@@ -56,6 +56,36 @@ describe( 'AbstractContentSection', () => {
 		} );
 	}
 
+	/**
+	 * Give the list and the fragments a layout, because jsdom draws nothing.
+	 * Three fragments, each 20px high, from y=100 to y=160.
+	 *
+	 * @param {Object} wrapper
+	 */
+	function setLayout( wrapper ) {
+		const list = wrapper.vm.listRef;
+		list.getBoundingClientRect = () => ( { top: 100, left: 0, right: 200, height: 60 } );
+		const rows = list.querySelectorAll( ':scope > .ext-wikilambda-app-abstract-content-section-fragment' );
+		expect( rows.length ).toBe( 3 );
+		rows.forEach( ( row, position ) => {
+			row.getBoundingClientRect = () => (
+				{ top: 100 + ( position * 20 ), left: 0, right: 200, height: 20 }
+			);
+		} );
+	}
+
+	/**
+	 * Dispatch a pointer event on the window, as the browser does during a drag.
+	 *
+	 * @param {string} type
+	 * @param {Object} properties
+	 */
+	function firePointer( type, properties = {} ) {
+		const event = new Event( type, { bubbles: true, cancelable: true } );
+		Object.assign( event, { pointerId: 1, clientX: 0, clientY: 0 }, properties );
+		window.dispatchEvent( event );
+	}
+
 	beforeEach( () => {
 		mockMenuActions = {
 			addAfter: jest.fn(),
@@ -78,6 +108,10 @@ describe( 'AbstractContentSection', () => {
 			Z10002: 'paragraph'
 		} );
 		store.copyToClipboard = jest.fn();
+		store.reorderingSection = undefined;
+		store.setReorderingSection.mockImplementation( ( fragmentsPath ) => {
+			store.reorderingSection = fragmentsPath;
+		} );
 		store.getInteractionData = {
 			zobjectid: 'Q42',
 			zobjecttype: 'abstractwiki',
@@ -398,36 +432,6 @@ describe( 'AbstractContentSection', () => {
 			fragments: [ benjaminType, fragmentCall, fragmentCall, fragmentCall ]
 		} );
 
-		/**
-		 * Give the list and the fragments a layout, because jsdom draws nothing.
-		 * Three fragments, each 20px high, from y=100 to y=160.
-		 *
-		 * @param {Object} wrapper
-		 */
-		function setLayout( wrapper ) {
-			const list = wrapper.vm.listRef;
-			list.getBoundingClientRect = () => ( { top: 100, left: 0, right: 200, height: 60 } );
-			const rows = list.querySelectorAll( '.ext-wikilambda-app-abstract-content-section-fragment' );
-			expect( rows.length ).toBe( 3 );
-			rows.forEach( ( row, position ) => {
-				row.getBoundingClientRect = () => (
-					{ top: 100 + ( position * 20 ), left: 0, right: 200, height: 20 }
-				);
-			} );
-		}
-
-		/**
-		 * Dispatch a pointer event on the window, as the browser does during a drag.
-		 *
-		 * @param {string} type
-		 * @param {Object} properties
-		 */
-		function firePointer( type, properties = {} ) {
-			const event = new Event( type, { bubbles: true, cancelable: true } );
-			Object.assign( event, { pointerId: 1, clientX: 0, clientY: 0 }, properties );
-			window.dispatchEvent( event );
-		}
-
 		it( 'passes the drag state to the fragments', () => {
 			const wrapper = renderSection( { section: threeFragments } );
 
@@ -710,4 +714,162 @@ describe( 'AbstractContentSection', () => {
 		} );
 	} );
 
+	describe( 'reorder mode', () => {
+		const originalWidth = window.innerWidth;
+		const threeFragments = Object.assign( {}, section, {
+			fragments: [ benjaminType, fragmentCall, fragmentCall, fragmentCall ]
+		} );
+		const reorderButton = '.ext-wikilambda-app-abstract-content-section-reorder';
+
+		/**
+		 * @param {Object} wrapper
+		 * @param {number} position - 0 for Cancel, 1 for Done
+		 */
+		function clickReorderAction( wrapper, position ) {
+			wrapper.find( '.ext-wikilambda-app-abstract-content-section-reorder-actions' )
+				.findAllComponents( { name: 'CdxButton' } )[ position ].vm.$emit( 'click' );
+		}
+
+		beforeEach( () => {
+			window.innerWidth = Constants.BREAKPOINTS.DESKTOP - 1;
+		} );
+
+		afterEach( () => {
+			window.innerWidth = originalWidth;
+		} );
+
+		it( 'offers the reorder mode on narrow screens, and leaves out the drag handles', () => {
+			const wrapper = renderSection( { section: threeFragments } );
+
+			expect( wrapper.find( reorderButton ).exists() ).toBe( true );
+			const fragments = wrapper.findAllComponents( { name: 'wl-abstract-content-fragment' } );
+			expect( fragments[ 0 ].props( 'hideMoveControls' ) ).toBe( true );
+		} );
+
+		it( 'does not offer the reorder mode at desktop width, where the fragments have drag handles', () => {
+			window.innerWidth = Constants.BREAKPOINTS.DESKTOP;
+			const wrapper = renderSection( { section: threeFragments } );
+
+			expect( wrapper.find( reorderButton ).exists() ).toBe( false );
+			const fragments = wrapper.findAllComponents( { name: 'wl-abstract-content-fragment' } );
+			expect( fragments[ 0 ].props( 'hideMoveControls' ) ).toBe( false );
+		} );
+
+		it( 'does not offer the reorder mode in view mode', () => {
+			const wrapper = renderSection( { section: threeFragments, edit: false } );
+
+			expect( wrapper.find( reorderButton ).exists() ).toBe( false );
+		} );
+
+		/**
+		 * @param {Object} wrapper
+		 * @return {Promise<Object>} the list of the cards
+		 */
+		async function startReorder( wrapper ) {
+			wrapper.findComponent( reorderButton ).vm.$emit( 'click' );
+			await wrapper.vm.$nextTick();
+			return wrapper.findComponent( { name: 'wl-abstract-content-reorder-list' } );
+		}
+
+		it( 'shows the cards of the fragments, in order, instead of the fragments', async () => {
+			const wrapper = renderSection( { section: threeFragments } );
+
+			const list = await startReorder( wrapper );
+
+			expect( store.setReorderingSection ).toHaveBeenCalledWith( section.fragmentsPath );
+			expect( list.props( 'cardOrder' ) ).toEqual( [ 1, 2, 3 ] );
+			expect( list.props( 'section' ) ).toEqual( threeFragments );
+			// The fragments only hide, so that they keep their state
+			expect( wrapper.findAllComponents( { name: 'wl-abstract-content-fragment' } ) ).toHaveLength( 3 );
+			expect( wrapper.find( '.ext-wikilambda-app-abstract-content-section-fragments' ).attributes( 'style' ) )
+				.toContain( 'display: none' );
+			expect( wrapper.find( reorderButton ).exists() ).toBe( false );
+			expect( wrapper.find( '.ext-wikilambda-app-abstract-content-section-add-content' ).exists() ).toBe( false );
+		} );
+
+		it( 'keeps the heading with Cancel and Done at the top of the screen in reorder mode', async () => {
+			const wrapper = renderSection( { section: threeFragments } );
+			const heading = () => wrapper.find( '.ext-wikilambda-app-abstract-content-section-title' );
+			const reordering = 'ext-wikilambda-app-abstract-content-section-title--reordering';
+			expect( heading().classes() ).not.toContain( reordering );
+
+			await startReorder( wrapper );
+			expect( heading().classes() ).toContain( reordering );
+
+			clickReorderAction( wrapper, 0 );
+			await wrapper.vm.$nextTick();
+			expect( heading().classes() ).not.toContain( reordering );
+		} );
+
+		it( 'changes the order of the cards, but not the order of the fragments yet', async () => {
+			const wrapper = renderSection( { section: threeFragments } );
+			const list = await startReorder( wrapper );
+
+			list.vm.$emit( 'update:cardOrder', [ 3, 1, 2 ] );
+			await wrapper.vm.$nextTick();
+
+			expect( list.props( 'cardOrder' ) ).toEqual( [ 3, 1, 2 ] );
+			expect( mockMenuActions.moveTo ).not.toHaveBeenCalled();
+		} );
+
+		it( 'moves the fragments to the order of the cards when the user finishes', async () => {
+			const wrapper = renderSection( { section: threeFragments } );
+			const list = await startReorder( wrapper );
+
+			list.vm.$emit( 'update:cardOrder', [ 3, 1, 2 ] );
+			clickReorderAction( wrapper, 1 );
+			await wrapper.vm.$nextTick();
+
+			expect( mockMenuActions.moveTo ).toHaveBeenCalledTimes( 1 );
+			expect( mockMenuActions.moveTo ).toHaveBeenCalledWith( `${ section.fragmentsPath }.3`, 1 );
+			expect( wrapper.findComponent( { name: 'wl-abstract-content-reorder-list' } ).exists() ).toBe( false );
+		} );
+
+		it( 'keeps a rehash of a fragment that the user changed just before the reorder mode', async () => {
+			store.setAbstractFragmentHash = jest.fn();
+			const wrapper = renderSection( { section: threeFragments } );
+			await startReorder( wrapper );
+
+			wrapper.findAllComponents( { name: 'wl-abstract-content-fragment' } )[ 1 ].vm.$emit( 'rehash' );
+
+			await waitFor( () => expect( store.setAbstractFragmentHash ).toHaveBeenCalledTimes( 1 ) );
+			expect( store.setAbstractFragmentHash.mock.calls[ 0 ][ 1 ] ).toBe( 1 );
+		} );
+
+		it( 'gives the focus to Done when the mode starts, and to Reorder when it ends', async () => {
+			const wrapper = renderSection( { section: threeFragments }, {
+				attachTo: document.body,
+				global: {
+					provide: { useMenuAction: () => mockMenuActions },
+					stubs: { 'wl-abstract-content-fragment': true, 'cdx-button': false, 'cdx-icon': true }
+				}
+			} );
+
+			await wrapper.find( reorderButton ).trigger( 'click' );
+			await wrapper.vm.$nextTick();
+			const actions = wrapper.findAll( '.ext-wikilambda-app-abstract-content-section-reorder-actions button' );
+			expect( document.activeElement ).toBe( actions[ 1 ].element );
+
+			await actions[ 0 ].trigger( 'click' );
+			await wrapper.vm.$nextTick();
+			expect( document.activeElement ).toBe( wrapper.find( reorderButton ).element );
+
+			wrapper.unmount();
+		} );
+
+		it( 'keeps the old order when the user cancels', async () => {
+			const wrapper = renderSection( { section: threeFragments } );
+			const list = await startReorder( wrapper );
+
+			list.vm.$emit( 'update:cardOrder', [ 3, 1, 2 ] );
+			clickReorderAction( wrapper, 0 );
+			await wrapper.vm.$nextTick();
+
+			expect( mockMenuActions.moveTo ).not.toHaveBeenCalled();
+			expect( store.setReorderingSection ).toHaveBeenLastCalledWith( undefined );
+			expect( wrapper.findComponent( { name: 'wl-abstract-content-reorder-list' } ).exists() ).toBe( false );
+			expect( wrapper.find( '.ext-wikilambda-app-abstract-content-section-fragments' ).attributes( 'style' ) )
+				.not.toContain( 'display: none' );
+		} );
+	} );
 } );

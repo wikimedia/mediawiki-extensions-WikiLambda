@@ -32,6 +32,9 @@
 @wl-abstract-toolbar-height: ( @min-size-interactive-pointer + 2 * @spacing-50 );
 // The toolbar and the tab bar stay at the top of the screen
 @wl-abstract-sticky-bars-height: ( @wl-abstract-toolbar-height + @min-size-interactive-touch );
+// In reorder mode, the heading of the section stays at the top of the screen
+// instead. It has two rows when the actions go under the title.
+@wl-abstract-reorder-heading-height: ( 2 * @min-size-interactive-pointer + 2 * @spacing-50 + @spacing-25 );
 
 // Colorblind friendly palette:
 @wl-color-indigo: #332288; // indigo

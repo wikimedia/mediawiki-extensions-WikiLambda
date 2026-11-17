@@ -17,6 +17,7 @@ describe( 'AbstractPublish', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.isDirty = true;
+		store.getReorderingSection = undefined;
 		store.validateAbstractWikiContent = jest.fn().mockReturnValue( true );
 		store.submitAbstractWikiContent = jest.fn();
 		store.waitForRunningParsers = Promise.resolve();
@@ -92,6 +93,16 @@ describe( 'AbstractPublish', () => {
 		const publishButton = wrapper.find( '.ext-wikilambda-app-abstract-publish__publish' );
 		expect( publishButton.exists() ).toBe( true );
 		expect( publishButton.attributes( 'disabled' ) ).not.toBe( 'true' );
+	} );
+
+	it( 'disables publish button while a section is in reorder mode', () => {
+		store.isDirty = true;
+		store.getReorderingSection = 'abstractwiki.sections.Q8776414.fragments';
+
+		const wrapper = renderAbstractPublish();
+
+		const publishButton = wrapper.find( '.ext-wikilambda-app-abstract-publish__publish' );
+		expect( publishButton.attributes( 'disabled' ) ).toBe( 'true' );
 	} );
 
 	it( 'enables publish button if oldid', () => {

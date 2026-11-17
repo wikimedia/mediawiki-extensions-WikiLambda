@@ -129,6 +129,44 @@ describe( 'useFragmentDrag', () => {
 			expect( event.defaultPrevented ).toBe( true );
 		} );
 
+		it( 'stops the menu of a long press while the user holds the handle', () => {
+			drag.startDrag( pointerDown( { pointerType: 'touch' } ), 1 );
+
+			const event = new Event( 'contextmenu', { bubbles: true, cancelable: true } );
+			document.body.dispatchEvent( event );
+
+			expect( event.defaultPrevented ).toBe( true );
+		} );
+
+		it( 'allows the menu after the drag', () => {
+			drag.startDrag( pointerDown( { pointerType: 'touch' } ), 1 );
+			firePointer( 'pointerup', { clientX: 50, clientY: 110 } );
+
+			const event = new Event( 'contextmenu', { bubbles: true, cancelable: true } );
+			document.body.dispatchEvent( event );
+
+			expect( event.defaultPrevented ).toBe( false );
+		} );
+
+		it( 'stops a touch from scrolling the page or selecting text during the drag', () => {
+			drag.startDrag( pointerDown( { pointerType: 'touch' } ), 1 );
+
+			const event = new Event( 'touchmove', { bubbles: true, cancelable: true } );
+			document.body.dispatchEvent( event );
+
+			expect( event.defaultPrevented ).toBe( true );
+		} );
+
+		it( 'allows a touch to scroll the page after the drag', () => {
+			drag.startDrag( pointerDown( { pointerType: 'touch' } ), 1 );
+			firePointer( 'pointerup', { clientX: 50, clientY: 110 } );
+
+			const event = new Event( 'touchmove', { bubbles: true, cancelable: true } );
+			document.body.dispatchEvent( event );
+
+			expect( event.defaultPrevented ).toBe( false );
+		} );
+
 		it( 'allows a text selection after the drag', () => {
 			drag.startDrag( pointerDown(), 1 );
 			firePointer( 'pointermove', { clientX: 50, clientY: 155 } );
@@ -233,6 +271,144 @@ describe( 'useFragmentDrag', () => {
 
 			expect( drag.insertionPoint.value ).toBeNull();
 			expect( onDrop ).toHaveBeenCalledTimes( 1 );
+		} );
+	} );
+
+	describe( 'the follow mode', () => {
+		let follow;
+
+		beforeEach( () => {
+			const [ result, testWrapper ] = loadComposable( () => useFragmentDrag( {
+				getListRect: () => shift( listRect ),
+				getFragmentRects: () => fragmentRects.map( shift ),
+				followsPointer: true,
+				onDrop
+			} ) );
+			follow = result;
+			follow.wrapper = testWrapper;
+		} );
+
+		afterEach( () => {
+			follow.cancelDrag();
+			follow.wrapper.unmount();
+		} );
+
+		it( 'moves the dragged fragment with the pointer', () => {
+			follow.startDrag( pointerDown( { clientY: 110 } ), 1 );
+			firePointer( 'pointermove', { clientX: 50, clientY: 118 } );
+
+			expect( follow.getFollowShift( 1 ) ).toBe( 8 );
+			expect( follow.getFollowShift( 2 ) ).toBe( 0 );
+		} );
+
+		it( 'moves the other fragments to make room for the dragged fragment', () => {
+			follow.startDrag( pointerDown( { clientY: 110 } ), 1 );
+			// The bottom of the first fragment passes the middle of the second
+			firePointer( 'pointermove', { clientX: 50, clientY: 131 } );
+
+			expect( follow.getFollowShift( 2 ) ).toBe( -20 );
+			expect( follow.getFollowShift( 3 ) ).toBe( 0 );
+		} );
+
+		it( 'drops the fragment at the place that it took', () => {
+			follow.startDrag( pointerDown( { clientY: 110 } ), 1 );
+			firePointer( 'pointermove', { clientX: 50, clientY: 151 } );
+			firePointer( 'pointerup', { clientX: 50, clientY: 151 } );
+
+			expect( onDrop ).toHaveBeenCalledWith( 1, 3 );
+		} );
+
+		it( 'keeps the dragged fragment inside the list', () => {
+			follow.startDrag( pointerDown( { clientY: 110 } ), 1 );
+			firePointer( 'pointermove', { clientX: 50, clientY: 300 } );
+
+			expect( follow.getFollowShift( 1 ) ).toBe( 40 );
+		} );
+
+		it( 'follows the pointer when the page scrolls', () => {
+			follow.startDrag( pointerDown( { clientY: 110 } ), 1 );
+			firePointer( 'pointermove', { clientX: 50, clientY: 118 } );
+
+			scrolled = 10;
+			window.dispatchEvent( new Event( 'scroll' ) );
+
+			expect( follow.getFollowShift( 1 ) ).toBe( 18 );
+		} );
+
+		it( 'moves nothing outside a drag', () => {
+			expect( follow.getFollowShift( 1 ) ).toBe( 0 );
+		} );
+	} );
+
+	describe( 'a touch that must hold still', () => {
+		const holdDown = ( properties = {} ) => pointerDown( Object.assign( { pointerType: 'touch' }, properties ) );
+		const startHold = ( properties ) => drag.startDrag( holdDown( properties ), 1, { hold: true } );
+
+		beforeEach( () => {
+			jest.useFakeTimers();
+		} );
+
+		afterEach( () => {
+			jest.useRealTimers();
+		} );
+
+		it( 'starts the drag when the touch holds still', () => {
+			startHold();
+			expect( drag.isDragging.value ).toBe( false );
+
+			jest.advanceTimersByTime( 300 );
+
+			expect( drag.isDragging.value ).toBe( true );
+		} );
+
+		it( 'follows the touch after the hold', () => {
+			startHold();
+			jest.advanceTimersByTime( 300 );
+			firePointer( 'pointermove', { clientX: 50, clientY: 155 } );
+			firePointer( 'pointerup', { clientX: 50, clientY: 155 } );
+
+			expect( onDrop ).toHaveBeenCalledWith( 1, 3 );
+		} );
+
+		it( 'does not start a drag when the touch moves first, because it scrolls the page', () => {
+			startHold();
+			firePointer( 'pointermove', { clientX: 50, clientY: 130 } );
+			jest.advanceTimersByTime( 300 );
+
+			expect( drag.isDragging.value ).toBe( false );
+			expect( drag.draggedIndex.value ).toBeNull();
+		} );
+
+		it( 'lets the touch scroll the page before the hold', () => {
+			startHold();
+
+			const event = new Event( 'touchmove', { bubbles: true, cancelable: true } );
+			document.body.dispatchEvent( event );
+
+			expect( event.defaultPrevented ).toBe( false );
+		} );
+
+		it( 'keeps a short tap a tap', () => {
+			startHold();
+			firePointer( 'pointerup', { clientX: 50, clientY: 110 } );
+			jest.advanceTimersByTime( 300 );
+
+			expect( drag.isDragging.value ).toBe( false );
+			expect( onDrop ).not.toHaveBeenCalled();
+		} );
+
+		it( 'keeps the action of the pointer down', () => {
+			const event = holdDown( { preventDefault: jest.fn() } );
+			drag.startDrag( event, 1, { hold: true } );
+
+			expect( event.preventDefault ).not.toHaveBeenCalled();
+		} );
+
+		it( 'starts the drag of a mouse when it moves, with no hold', () => {
+			drag.startDrag( pointerDown( { pointerType: 'mouse' } ), 1, { hold: true } );
+			firePointer( 'pointermove', { clientX: 50, clientY: 130 } );
+
+			expect( drag.isDragging.value ).toBe( true );
 		} );
 	} );
 
@@ -443,6 +619,22 @@ describe( 'useFragmentDrag', () => {
 			runFrames();
 
 			expect( window.scrollBy.mock.calls[ 0 ][ 1 ] ).toBeLessThan( 0 );
+		} );
+
+		it( 'scrolls the page for a touch further from the edge than for a mouse', () => {
+			// Outside the band of a mouse, inside the band of a finger
+			const pointerY = window.innerHeight - 100;
+
+			drag.startDrag( pointerDown(), 1 );
+			firePointer( 'pointermove', { clientX: 50, clientY: pointerY } );
+			runFrames();
+			expect( window.scrollBy ).not.toHaveBeenCalled();
+			firePointer( 'pointerup', { clientX: 50, clientY: pointerY } );
+
+			drag.startDrag( pointerDown( { pointerType: 'touch' } ), 1 );
+			firePointer( 'pointermove', { clientX: 50, clientY: pointerY } );
+			runFrames();
+			expect( window.scrollBy ).toHaveBeenCalledTimes( 1 );
 		} );
 
 		it( 'does not scroll the page when the pointer is away from the edges', () => {

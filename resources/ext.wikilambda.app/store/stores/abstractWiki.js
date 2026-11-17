@@ -95,6 +95,12 @@ const abstractWikiStore = {
 		 */
 		provenance: undefined,
 		/**
+		 * Path of the fragments of the section in reorder mode, or undefined
+		 * when no section is in reorder mode. Only one section at a time can
+		 * be in reorder mode.
+		 */
+		reorderingSection: undefined,
+		/**
 		 * State of the fresh-result requests ("Run with latest data", from
 		 * the provenance popover), indexed like `fragments`. Kept apart from the
 		 * fragment preview, so that the current render stays shown while a request
@@ -328,6 +334,15 @@ const abstractWikiStore = {
 		 */
 		getProvenanceFragment: function ( state ) {
 			return state.provenance;
+		},
+		/**
+		 * Returns the path of the fragments of the section in reorder mode
+		 *
+		 * @param {Object} state
+		 * @return {string|undefined}
+		 */
+		getReorderingSection: function ( state ) {
+			return state.reorderingSection;
 		},
 		/**
 		 * Returns whether the provenance popover has anything to show for the
@@ -1349,6 +1364,15 @@ const abstractWikiStore = {
 		 */
 		setProvenanceFragment: function ( keyPath ) {
 			this.provenance = keyPath;
+		},
+		/**
+		 * Put the section with the given path of fragments in reorder mode.
+		 * Pass undefined to end the reorder mode.
+		 *
+		 * @param {string|undefined} fragmentsPath
+		 */
+		setReorderingSection: function ( fragmentsPath ) {
+			this.reorderingSection = fragmentsPath;
 		},
 		/**
 		 * Sets a list of zids as suggested functions that return HTML fragments

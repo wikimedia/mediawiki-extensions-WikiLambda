@@ -6,7 +6,11 @@
 	@license MIT
 -->
 <template>
-	<div ref="rootRef" class="ext-wikilambda-app-abstract-layout-tabs">
+	<div
+		ref="rootRef"
+		class="ext-wikilambda-app-abstract-layout-tabs"
+		:class="{ 'ext-wikilambda-app-abstract-layout-tabs--reordering': isReordering }"
+	>
 		<!-- The language applies to the generated text in both tabs -->
 		<div ref="toolbarRef" class="ext-wikilambda-app-abstract-layout-tabs__toolbar">
 			<wl-abstract-preview-language
@@ -45,7 +49,7 @@
 </template>
 
 <script>
-const { defineComponent, inject, nextTick, ref } = require( 'vue' );
+const { computed, defineComponent, inject, nextTick, ref } = require( 'vue' );
 
 const Constants = require( '../../Constants.js' );
 const useFragmentLocator = require( '../../composables/useFragmentLocator.js' );
@@ -85,6 +89,10 @@ module.exports = exports = defineComponent( {
 		const rootRef = ref( null );
 		const toolbarRef = ref( null );
 		const activeTab = ref( props.edit ? TABS.CONTENT : TABS.PREVIEW );
+
+		// In reorder mode, the heading of the section stays at the top of the
+		// screen in place of the toolbar and the tab bar
+		const isReordering = computed( () => !!store.getReorderingSection );
 
 		// The tab bar stays at the top of the screen and the page scrolls. So,
 		// for each tab, keep where the user left it: the scroll position and
@@ -159,6 +167,7 @@ module.exports = exports = defineComponent( {
 		return {
 			activeTab,
 			i18n,
+			isReordering,
 			rootRef,
 			toolbarRef,
 			selectTab,
@@ -231,6 +240,39 @@ module.exports = exports = defineComponent( {
 		textarea,
 		[ tabindex ] {
 			scroll-margin-top: ( @wl-abstract-sticky-bars-height + @spacing-50 );
+		}
+	}
+
+	// In reorder mode, the language, the publish button and the tabs do not
+	// apply, so they scroll away with the page. The toolbar keeps its layer,
+	// so that the menu of the language selector opens over the heading of
+	// the section.
+	&--reordering {
+		.ext-wikilambda-app-abstract-layout-tabs__toolbar {
+			position: relative;
+		}
+
+		.ext-wikilambda-app-abstract-layout-tabs__tabs.cdx-tabs > .cdx-tabs__header {
+			position: static;
+		}
+
+		// The tabs show their scroll buttons when a tab is not fully in the
+		// viewport, also when the tab bar scrolls off the screen. The two
+		// tabs fit, so they do not need the buttons.
+		.cdx-tabs__prev-scroller,
+		.cdx-tabs__next-scroller {
+			display: none;
+		}
+
+		.ext-wikilambda-app-abstract-layout-tabs__panel {
+			a,
+			button,
+			input,
+			select,
+			textarea,
+			[ tabindex ] {
+				scroll-margin-top: ( @wl-abstract-reorder-heading-height + @spacing-50 );
+			}
 		}
 	}
 }
