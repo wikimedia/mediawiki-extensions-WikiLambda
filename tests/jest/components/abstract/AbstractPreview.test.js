@@ -74,21 +74,6 @@ describe( 'AbstractPreview', () => {
 		};
 	} );
 
-	it( 'emits preview event when the preview language changes', () => {
-		const wrapper = renderPreview();
-
-		wrapper.findComponent( { name: 'wl-z-object-selector' } ).vm.$emit( 'select-item', 'Z1003' );
-
-		expect( store.setPreviewLanguageZid ).toHaveBeenCalledWith( 'Z1003' );
-		expect( mw.testKitchen.getInstrument().send ).toHaveBeenCalledWith( 'preview', {
-			zobjectid: 'Q42',
-			zobjecttype: 'abstractwiki',
-			zlang: 'Z1002',
-			action_source: 'abstractwiki',
-			action_subtype: 'language_selected'
-		} );
-	} );
-
 	afterEach( () => {
 		if ( mountedWrapper ) {
 			mountedWrapper.unmount();
@@ -108,11 +93,23 @@ describe( 'AbstractPreview', () => {
 		expect( wrapper.text() ).toContain( 'Generated text' );
 	} );
 
+	it( 'shows the language selector in its header', () => {
+		const wrapper = renderPreview();
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-preview-language' } ).exists() ).toBe( true );
+	} );
+
+	it( 'does not show the language selector when the layout shows it', () => {
+		const wrapper = renderPreview( { hideLanguage: true } );
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-preview-language' } ).exists() ).toBe( false );
+	} );
+
 	it( 'hides the header title when the layout shows it', () => {
 		const wrapper = renderPreview( { hideTitle: true } );
 
 		expect( wrapper.find( '.ext-wikilambda-app-widget-base__header-title' ).exists() ).toBe( false );
-		expect( wrapper.findComponent( { name: 'wl-z-object-selector' } ).exists() ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-preview-language' } ).exists() ).toBe( true );
 	} );
 
 	it( 'renders abstract title', () => {
@@ -239,14 +236,5 @@ describe( 'AbstractPreview', () => {
 
 		expect( store.fetchItemLabelInLanguage ).toHaveBeenCalledTimes( 1 );
 		expect( store.fetchItemLabelInLanguage ).toHaveBeenCalledWith( { id: 'Q42', langCode: 'ja' } );
-	} );
-
-	it( 'fetches the selected ZLanguage object and sets it as the preview language', () => {
-		const wrapper = renderPreview();
-
-		wrapper.findComponent( { name: 'wl-z-object-selector' } ).vm.$emit( 'select-item', 'Z1830' );
-
-		expect( store.fetchZids ).toHaveBeenCalledWith( { zids: [ 'Z1830' ] } );
-		expect( store.setPreviewLanguageZid ).toHaveBeenCalledWith( 'Z1830' );
 	} );
 } );

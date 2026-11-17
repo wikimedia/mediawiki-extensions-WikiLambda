@@ -9,14 +9,10 @@
 		<template v-if="!hideTitle" #header>
 			{{ i18n( 'wikilambda-abstract-preview-in-language' ).text() }}
 		</template>
-		<template #header-action>
-			<wl-z-object-selector
+		<template v-if="!hideLanguage" #header-action>
+			<wl-abstract-preview-language
 				class="ext-wikilambda-app-abstract-preview__language-selector"
-				:selected-zid="previewLanguageZid"
-				:exclude-zids="excludedLanguageZids"
-				:type="naturalLanguageType"
-				@select-item="onPreviewLanguageSelect"
-			></wl-z-object-selector>
+			></wl-abstract-preview-language>
 		</template>
 		<template #main>
 			<!-- The scroller gets its own scrollbar, so it needs the keyboard
@@ -50,28 +46,31 @@
 <script>
 const { computed, defineComponent, inject, provide, ref, watch } = require( 'vue' );
 
-const Constants = require( '../../Constants.js' );
-const useEventLog = require( '../../composables/useEventLog.js' );
 const useFragmentHighlightRegistry = require( '../../composables/useFragmentHighlightRegistry.js' );
 const useMainStore = require( '../../store/index.js' );
 
 // Abstract components
+const AbstractPreviewLanguage = require( './AbstractPreviewLanguage.vue' );
 const AbstractPreviewSection = require( './AbstractPreviewSection.vue' );
 const AbstractPreviewHighlightLayer = require( './AbstractPreviewHighlightLayer.vue' );
 // Base components
 const WidgetBase = require( '../base/WidgetBase.vue' );
-const ZObjectSelector = require( '../base/ZObjectSelector.vue' );
 
 module.exports = exports = defineComponent( {
 	name: 'wl-abstract-preview',
 	components: {
 		'wl-widget-base': WidgetBase,
+		'wl-abstract-preview-language': AbstractPreviewLanguage,
 		'wl-abstract-preview-section': AbstractPreviewSection,
-		'wl-abstract-preview-highlight-layer': AbstractPreviewHighlightLayer,
-		'wl-z-object-selector': ZObjectSelector
+		'wl-abstract-preview-highlight-layer': AbstractPreviewHighlightLayer
 	},
 	props: {
 		hideTitle: {
+			type: Boolean,
+			required: false,
+			default: false
+		},
+		hideLanguage: {
 			type: Boolean,
 			required: false,
 			default: false
@@ -80,7 +79,6 @@ module.exports = exports = defineComponent( {
 	setup() {
 		const i18n = inject( 'i18n' );
 		const store = useMainStore();
-		const { submitInteraction } = useEventLog();
 
 		const bodyRef = ref( null );
 		const fragmentHighlightRegistry = useFragmentHighlightRegistry();
@@ -103,24 +101,6 @@ module.exports = exports = defineComponent( {
 		 * @return {LabelData}
 		 */
 		const previewLanguageLabelData = computed( () => store.getLabelDataForLangCode( previewLanguageZid.value ) );
-		/**
-		 * Exclude the currently selected preview language from the selector.
-		 *
-		 * @return {Array<string>}
-		 */
-		const excludedLanguageZids = computed( () => [ store.getPreviewLanguageZid ] );
-
-		/**
-		 * Handle the selection of a new preview language.
-		 *
-		 * @param {string} zid
-		 */
-		function onPreviewLanguageSelect( zid ) {
-			store.fetchZids( { zids: [ zid ] } );
-			store.setPreviewLanguageZid( zid );
-			submitInteraction( 'preview', store.getInteractionData, 'language_selected' );
-		}
-
 		/**
 		 * ISO code of the selected preview language, or its ZID if the
 		 * ZLanguage object hasn't been fetched yet.
@@ -149,13 +129,10 @@ module.exports = exports = defineComponent( {
 
 		return {
 			i18n,
-			excludedLanguageZids,
-			naturalLanguageType: Constants.Z_NATURAL_LANGUAGE,
 			previewLanguageZid,
 			previewLanguageLabelData,
 			sections,
-			bodyRef,
-			onPreviewLanguageSelect
+			bodyRef
 		};
 	}
 } );

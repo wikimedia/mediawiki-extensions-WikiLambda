@@ -9,7 +9,7 @@
 		<template v-if="!hideTitle" #header>
 			{{ i18n( 'wikilambda-abstract-content-object' ).text() }}
 		</template>
-		<template #header-action>
+		<template v-if="!hidePublish" #header-action>
 			<wl-abstract-publish v-if="edit"></wl-abstract-publish>
 		</template>
 		<template #main>
@@ -54,6 +54,11 @@ module.exports = exports = defineComponent( {
 			required: true
 		},
 		hideTitle: {
+			type: Boolean,
+			required: false,
+			default: false
+		},
+		hidePublish: {
 			type: Boolean,
 			required: false,
 			default: false

@@ -90,4 +90,17 @@ describe( 'AbstractContent', () => {
 
 		expect( wrapper.find( '.ext-wikilambda-app-widget-base__header-title' ).exists() ).toBe( false );
 	} );
+
+	it( 'keeps the header layout of a widget with an action in view mode', () => {
+		const wrapper = renderAbstractContent( { edit: false } );
+
+		expect( wrapper.find( '.ext-wikilambda-app-widget-base__header' ).classes() )
+			.toContain( 'ext-wikilambda-app-widget-base__header--with-action' );
+	} );
+
+	it( 'does not show publish widget when the layout shows it', () => {
+		const wrapper = renderAbstractContent( { hidePublish: true } );
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-publish' } ).exists() ).toBe( false );
+	} );
 } );

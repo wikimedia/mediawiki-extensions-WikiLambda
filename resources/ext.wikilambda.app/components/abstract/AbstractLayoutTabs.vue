@@ -7,6 +7,13 @@
 -->
 <template>
 	<div ref="rootRef" class="ext-wikilambda-app-abstract-layout-tabs">
+		<!-- The language applies to the generated text in both tabs -->
+		<div class="ext-wikilambda-app-abstract-layout-tabs__toolbar">
+			<wl-abstract-preview-language
+				class="ext-wikilambda-app-abstract-layout-tabs__language"
+			></wl-abstract-preview-language>
+			<wl-abstract-publish v-if="edit"></wl-abstract-publish>
+		</div>
 		<cdx-tabs
 			class="ext-wikilambda-app-abstract-layout-tabs__tabs"
 			:active="activeTab"
@@ -20,6 +27,7 @@
 					class="ext-wikilambda-app-abstract-layout-tabs__panel"
 					:edit="edit"
 					hide-title
+					hide-publish
 				></wl-abstract-content>
 			</cdx-tab>
 			<cdx-tab
@@ -29,6 +37,7 @@
 				<wl-abstract-preview
 					class="ext-wikilambda-app-abstract-layout-tabs__panel"
 					hide-title
+					hide-language
 				></wl-abstract-preview>
 			</cdx-tab>
 		</cdx-tabs>
@@ -41,6 +50,8 @@ const { defineComponent, inject, nextTick, ref } = require( 'vue' );
 // Abstract components
 const AbstractContent = require( './AbstractContent.vue' );
 const AbstractPreview = require( './AbstractPreview.vue' );
+const AbstractPreviewLanguage = require( './AbstractPreviewLanguage.vue' );
+const AbstractPublish = require( './AbstractPublish.vue' );
 // Codex components
 const { CdxTab, CdxTabs } = require( '../../../codex.js' );
 
@@ -54,6 +65,8 @@ module.exports = exports = defineComponent( {
 	components: {
 		'wl-abstract-content': AbstractContent,
 		'wl-abstract-preview': AbstractPreview,
+		'wl-abstract-preview-language': AbstractPreviewLanguage,
+		'wl-abstract-publish': AbstractPublish,
 		'cdx-tab': CdxTab,
 		'cdx-tabs': CdxTabs
 	},
@@ -109,10 +122,11 @@ module.exports = exports = defineComponent( {
 @import '../../ext.wikilambda.app.variables.less';
 
 .ext-wikilambda-app-abstract-layout-tabs {
-	// The tab bar stays at the top of the screen, from edge to edge
+	// The tab bar stays at the top of the screen, from edge to edge, under
+	// the toolbar
 	.ext-wikilambda-app-abstract-layout-tabs__tabs.cdx-tabs > .cdx-tabs__header {
 		position: sticky;
-		top: 0;
+		top: @wl-abstract-toolbar-height;
 		z-index: @z-index-sticky;
 		margin: 0;
 		background-color: @background-color-base;
@@ -125,20 +139,48 @@ module.exports = exports = defineComponent( {
 		line-height: @min-size-interactive-touch;
 	}
 
+	// The toolbar also stays at the top of the screen, so that the user can
+	// publish from any position. It is above the tab bar, so that the menu
+	// of the language selector opens over the tabs.
+	.ext-wikilambda-app-abstract-layout-tabs__toolbar {
+		position: sticky;
+		top: 0;
+		z-index: ( @z-index-sticky + 1 );
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: @spacing-50;
+		height: @wl-abstract-toolbar-height;
+		background-color: @background-color-base;
+	}
+
+	// The input has its usual width, but gets narrower on a small screen.
+	// Its minimum width would push it over the gap to the button.
+	.ext-wikilambda-app-abstract-layout-tabs__language {
+		min-width: 0;
+
+		.cdx-text-input {
+			width: @size-1600;
+			min-width: 0;
+			max-width: 100%;
+		}
+	}
+
 	// The tab panel is the box, so the widget in it has no border of its own
 	.ext-wikilambda-app-abstract-layout-tabs__panel {
 		border: 0;
 		border-radius: 0;
 		padding: @spacing-75 0 0;
 
-		// A control that gets the focus must not stay under the tab bar
+		// A control that gets the focus must not stay under the toolbar and
+		// the tab bar
 		a,
 		button,
 		input,
 		select,
 		textarea,
 		[ tabindex ] {
-			scroll-margin-top: ( @min-size-interactive-touch + @spacing-50 );
+			scroll-margin-top: ( @wl-abstract-sticky-bars-height + @spacing-50 );
 		}
 	}
 }

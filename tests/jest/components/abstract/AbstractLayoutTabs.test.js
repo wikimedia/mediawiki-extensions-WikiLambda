@@ -76,6 +76,24 @@ describe( 'AbstractLayoutTabs', () => {
 		expect( wrapper.findComponent( { name: 'wl-abstract-content' } ).props( 'edit' ) ).toBe( false );
 	} );
 
+	it( 'shows the language and the publish button above the tabs in edit mode', () => {
+		const wrapper = renderAbstractLayoutTabs( { edit: true } );
+
+		const toolbar = wrapper.find( '.ext-wikilambda-app-abstract-layout-tabs__toolbar' );
+		expect( toolbar.findComponent( { name: 'wl-abstract-preview-language' } ).exists() ).toBe( true );
+		expect( toolbar.findComponent( { name: 'wl-abstract-publish' } ).exists() ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-content' } ).props( 'hidePublish' ) ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-preview' } ).props( 'hideLanguage' ) ).toBe( true );
+	} );
+
+	it( 'shows only the language above the tabs in view mode', () => {
+		const wrapper = renderAbstractLayoutTabs( { edit: false } );
+
+		const toolbar = wrapper.find( '.ext-wikilambda-app-abstract-layout-tabs__toolbar' );
+		expect( toolbar.findComponent( { name: 'wl-abstract-preview-language' } ).exists() ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-publish' } ).exists() ).toBe( false );
+	} );
+
 	it( 'opens on the fragments in edit mode', () => {
 		const wrapper = renderAbstractLayoutTabs( { edit: true } );
 

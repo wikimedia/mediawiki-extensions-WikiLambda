@@ -25,6 +25,14 @@
 @wl-key-value-set-margin-bottom: @spacing-75;
 @wl-key-value-set-margin-left: 9px;
 
+// Abstract Article Tabs Variables
+// -------------------------------
+
+// The toolbar has one row of controls, with space above and below
+@wl-abstract-toolbar-height: ( @min-size-interactive-pointer + 2 * @spacing-50 );
+// The toolbar and the tab bar stay at the top of the screen
+@wl-abstract-sticky-bars-height: ( @wl-abstract-toolbar-height + @min-size-interactive-touch );
+
 // Colorblind friendly palette:
 @wl-color-indigo: #332288; // indigo
 @wl-color-cyan: #88CCEE; // cyan
