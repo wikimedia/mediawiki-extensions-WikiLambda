@@ -7,10 +7,10 @@
 -->
 <template>
 	<div class="ext-wikilambda-app-row ext-wikilambda-app-abstract-layout-columns">
-		<div class="ext-wikilambda-app-col ext-wikilambda-app-col-12 ext-wikilambda-app-col-tablet-24">
+		<div class="ext-wikilambda-app-col ext-wikilambda-app-col-12">
 			<wl-abstract-content :edit="edit"></wl-abstract-content>
 		</div>
-		<div class="ext-wikilambda-app-col ext-wikilambda-app-col-12 ext-wikilambda-app-col-tablet-24">
+		<div class="ext-wikilambda-app-col ext-wikilambda-app-col-12">
 			<wl-abstract-preview></wl-abstract-preview>
 		</div>
 	</div>

@@ -6,7 +6,7 @@
 -->
 <template>
 	<wl-widget-base class="ext-wikilambda-app-abstract-preview">
-		<template #header>
+		<template v-if="!hideTitle" #header>
 			{{ i18n( 'wikilambda-abstract-preview-in-language' ).text() }}
 		</template>
 		<template #header-action>
@@ -69,6 +69,13 @@ module.exports = exports = defineComponent( {
 		'wl-abstract-preview-section': AbstractPreviewSection,
 		'wl-abstract-preview-highlight-layer': AbstractPreviewHighlightLayer,
 		'wl-z-object-selector': ZObjectSelector
+	},
+	props: {
+		hideTitle: {
+			type: Boolean,
+			required: false,
+			default: false
+		}
 	},
 	setup() {
 		const i18n = inject( 'i18n' );
@@ -194,9 +201,8 @@ module.exports = exports = defineComponent( {
 		overflow-y: auto;
 	}
 
-	// The grid stacks the two columns below the desktop breakpoint. The
-	// preview is then a full-width block below the content, so it must scroll
-	// with the page and must not have a scrollbar of its own.
+	// Below the desktop breakpoint, the preview is a tab panel. It scrolls
+	// with the page, so it must not have a scrollbar of its own.
 	@media screen and ( max-width: @max-width-breakpoint-tablet ) {
 		position: static;
 		top: 0;

@@ -160,8 +160,8 @@ module.exports = exports = defineComponent( {
 		// Hashes of the fragments, without the benjamin item
 		const fragmentHashes = computed( () => store.getAbstractSectionHashes( props.section.qid ) );
 
-		// When the columns are stacked, the generated text column is far from
-		// the fragments, so each fragment shows its generated text
+		// When the columns are stacked, the generated text is in another tab,
+		// so each fragment shows its generated text
 		const { isStacked } = useStackedColumns();
 
 		// Clipboard vars
@@ -334,8 +334,8 @@ module.exports = exports = defineComponent( {
 			}
 
 			if ( payload.action === Constants.LIST_MENU_OPTIONS.SHOW_PROVENANCE ) {
-				// Selecting the fragment moves its generated text into view, and the
-				// popover opens on the generated text (T441583)
+				// The popover opens on the generated text of the selected
+				// fragment (T441583)
 				store.setSelectedFragment( itemKeyPath );
 				store.setProvenanceFragment( itemKeyPath );
 				return;

@@ -8,12 +8,14 @@
 
 const { shallowMount } = require( '@vue/test-utils' );
 const { nextTick } = require( 'vue' );
+const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
 const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
 const AbstractView = require( '../../../resources/ext.wikilambda.app/views/Abstract.vue' );
 const { createJQueryAbstractCreateTitleMocks } = require( '../helpers/jqueryHelpers.js' );
 
 describe( 'Abstract view', () => {
 	let store;
+	const originalWidth = window.innerWidth;
 
 	// The view attaches a listener to the document, so every mounted view must
 	// be taken down again. Otherwise a view from an earlier test still answers
@@ -25,7 +27,8 @@ describe( 'Abstract view', () => {
 			global: {
 				stubs: {
 					'wl-abstract-title': true,
-					'wl-abstract-layout-columns': true
+					'wl-abstract-layout-columns': true,
+					'wl-abstract-layout-tabs': true
 				}
 			},
 			...options
@@ -46,6 +49,7 @@ describe( 'Abstract view', () => {
 	}
 
 	beforeEach( () => {
+		window.innerWidth = Constants.BREAKPOINTS.DESKTOP;
 		store = useMainStore();
 
 		store.getAbstractWikiId = null;
@@ -73,6 +77,7 @@ describe( 'Abstract view', () => {
 
 	afterEach( () => {
 		mountedWrappers.splice( 0 ).forEach( ( wrapper ) => wrapper.unmount() );
+		window.innerWidth = originalWidth;
 	} );
 
 	describe( 'Event logging', () => {
@@ -139,6 +144,7 @@ describe( 'Abstract view', () => {
 
 		expect( wrapper.findComponent( { name: 'wl-abstract-title' } ).exists() ).toBe( true );
 		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).exists() ).toBe( false );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-tabs' } ).exists() ).toBe( false );
 	} );
 
 	it( 'shows the column layout when qid is set', () => {
@@ -148,6 +154,17 @@ describe( 'Abstract view', () => {
 
 		expect( wrapper.findComponent( { name: 'wl-abstract-title' } ).exists() ).toBe( false );
 		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).exists() ).toBe( true );
+	} );
+
+	it( 'shows the tab layout below desktop width', () => {
+		window.innerWidth = Constants.BREAKPOINTS.DESKTOP - 1;
+		store.getAbstractWikiId = 'Q42';
+
+		const wrapper = renderAbstractView();
+
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-columns' } ).exists() ).toBe( false );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-tabs' } ).exists() ).toBe( true );
+		expect( wrapper.findComponent( { name: 'wl-abstract-layout-tabs' } ).props( 'edit' ) ).toBe( true );
 	} );
 
 	it( 'passes edit=true when not in view mode', () => {

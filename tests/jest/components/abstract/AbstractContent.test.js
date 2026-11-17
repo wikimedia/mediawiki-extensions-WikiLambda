@@ -78,4 +78,16 @@ describe( 'AbstractContent', () => {
 
 		expect( wrapper.findComponent( { name: 'wl-abstract-publish' } ).exists() ).toBe( true );
 	} );
+
+	it( 'shows the title', () => {
+		const wrapper = renderAbstractContent();
+
+		expect( wrapper.find( '.ext-wikilambda-app-widget-base__header-title' ).text() ).toBe( 'Abstract Article' );
+	} );
+
+	it( 'hides the title when the layout shows it', () => {
+		const wrapper = renderAbstractContent( { hideTitle: true } );
+
+		expect( wrapper.find( '.ext-wikilambda-app-widget-base__header-title' ).exists() ).toBe( false );
+	} );
 } );

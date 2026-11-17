@@ -39,8 +39,9 @@ describe( 'AbstractPreview', () => {
 	let store;
 	let mountedWrapper;
 
-	function renderPreview() {
+	function renderPreview( props = {} ) {
 		mountedWrapper = shallowMount( AbstractPreview, {
+			props,
 			global: {
 				stubs: {
 					'wl-widget-base': false,
@@ -105,6 +106,13 @@ describe( 'AbstractPreview', () => {
 		const wrapper = renderPreview();
 
 		expect( wrapper.text() ).toContain( 'Generated text' );
+	} );
+
+	it( 'hides the header title when the layout shows it', () => {
+		const wrapper = renderPreview( { hideTitle: true } );
+
+		expect( wrapper.find( '.ext-wikilambda-app-widget-base__header-title' ).exists() ).toBe( false );
+		expect( wrapper.findComponent( { name: 'wl-z-object-selector' } ).exists() ).toBe( true );
 	} );
 
 	it( 'renders abstract title', () => {

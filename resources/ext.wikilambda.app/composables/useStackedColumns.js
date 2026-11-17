@@ -1,6 +1,7 @@
 /*!
  * Whether the two columns of an abstract article, the fragments and the
- * generated text, are stacked. They stack below desktop width.
+ * generated text, are stacked. They stack below desktop width, where the tab
+ * layout shows one column at a time.
  *
  * @module ext.wikilambda.app.composables.useStackedColumns
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt

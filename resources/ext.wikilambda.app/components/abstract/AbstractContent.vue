@@ -6,7 +6,7 @@
 -->
 <template>
 	<wl-widget-base class="ext-wikilambda-app-abstract-content">
-		<template #header>
+		<template v-if="!hideTitle" #header>
 			{{ i18n( 'wikilambda-abstract-content-object' ).text() }}
 		</template>
 		<template #header-action>
@@ -52,6 +52,11 @@ module.exports = exports = defineComponent( {
 		edit: {
 			type: Boolean,
 			required: true
+		},
+		hideTitle: {
+			type: Boolean,
+			required: false,
+			default: false
 		}
 	},
 	setup() {

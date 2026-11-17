@@ -12,7 +12,8 @@
 				<wl-abstract-title :edit="edit"></wl-abstract-title>
 			</div>
 		</div>
-		<!-- Selected title -->
+		<!-- Selected title: the columns stack below desktop width, so show tabs there -->
+		<wl-abstract-layout-tabs v-else-if="isStacked" :edit="edit"></wl-abstract-layout-tabs>
 		<wl-abstract-layout-columns v-else :edit="edit"></wl-abstract-layout-columns>
 	</div>
 </template>
@@ -23,15 +24,18 @@ const { computed, defineComponent, onMounted, onUnmounted, watch } = require( 'v
 const useEventLog = require( '../composables/useEventLog.js' );
 const useMainStore = require( '../store/index.js' );
 const usePageTitle = require( '../composables/usePageTitle.js' );
+const useStackedColumns = require( '../composables/useStackedColumns.js' );
 
 // Abstract components
 const AbstractLayoutColumns = require( '../components/abstract/AbstractLayoutColumns.vue' );
+const AbstractLayoutTabs = require( '../components/abstract/AbstractLayoutTabs.vue' );
 const AbstractTitle = require( '../components/abstract/AbstractTitle.vue' );
 
 module.exports = exports = defineComponent( {
 	name: 'wl-abstract-view',
 	components: {
 		'wl-abstract-layout-columns': AbstractLayoutColumns,
+		'wl-abstract-layout-tabs': AbstractLayoutTabs,
 		'wl-abstract-title': AbstractTitle
 	},
 	emits: [ 'mounted' ],
@@ -39,6 +43,7 @@ module.exports = exports = defineComponent( {
 		const store = useMainStore();
 		const { submitInteraction } = useEventLog();
 		const { updateAbstractPageTitle } = usePageTitle();
+		const { isStacked } = useStackedColumns();
 
 		/**
 		 * Returns whether we are in an edit page according to the URL
@@ -131,6 +136,7 @@ module.exports = exports = defineComponent( {
 
 		return {
 			edit,
+			isStacked,
 			qid
 		};
 	}
