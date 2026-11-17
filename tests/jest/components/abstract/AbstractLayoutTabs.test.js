@@ -7,11 +7,49 @@
 'use strict';
 
 const { shallowMount } = require( '@vue/test-utils' );
-const { nextTick } = require( 'vue' );
+const { defineComponent, h, nextTick, ref } = require( 'vue' );
+const useFragmentSelection = require( '../../../../resources/ext.wikilambda.app/composables/useFragmentSelection.js' );
+const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
 const AbstractLayoutTabs = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractLayoutTabs.vue' );
 
 describe( 'AbstractLayoutTabs', () => {
 	const originalScrollTo = window.scrollTo;
+	let store;
+
+	const keyPath = 'abstractwiki.sections.Q8776414.fragments.3';
+
+	// The place on the screen of the content of the fragment in each column
+	let fragmentRects;
+
+	/**
+	 * A column with one fragment, which uses the real useFragmentSelection.
+	 *
+	 * @param {string} name
+	 * @param {string} column
+	 * @return {Object}
+	 */
+	function columnStub( name, column ) {
+		const Fragment = defineComponent( {
+			name: 'test-fragment',
+			setup() {
+				const elementRef = ref( null );
+				useFragmentSelection( () => keyPath, elementRef, column );
+				return () => h( 'div', { ref: elementRef, 'data-column': column } );
+			}
+		} );
+		return defineComponent( {
+			name,
+			props: {
+				edit: { type: Boolean, default: false },
+				hideTitle: { type: Boolean, default: false },
+				hideLanguage: { type: Boolean, default: false },
+				hidePublish: { type: Boolean, default: false }
+			},
+			setup() {
+				return () => h( Fragment );
+			}
+		} );
+	}
 
 	function renderAbstractLayoutTabs( props = {} ) {
 		return shallowMount( AbstractLayoutTabs, {
@@ -22,7 +60,10 @@ describe( 'AbstractLayoutTabs', () => {
 			global: {
 				stubs: {
 					'cdx-tabs': false,
-					'cdx-tab': false
+					'cdx-tab': false,
+					'test-fragment': false,
+					'wl-abstract-content': columnStub( 'wl-abstract-content', 'content' ),
+					'wl-abstract-preview': columnStub( 'wl-abstract-preview', 'preview' )
 				}
 			}
 		} );
@@ -47,11 +88,24 @@ describe( 'AbstractLayoutTabs', () => {
 	beforeEach( () => {
 		window.scrollTo = jest.fn( ( x, y ) => setScrollY( y ) );
 		setScrollY( 0 );
+		store = useMainStore();
+		store.getSelectedFragment = undefined;
+		fragmentRects = { content: { top: 0, height: 0 }, preview: { top: 0, height: 0 } };
+		jest.spyOn( document, 'createRange' ).mockImplementation( () => {
+			let measured;
+			return {
+				selectNodeContents: ( node ) => {
+					measured = node;
+				},
+				getBoundingClientRect: () => fragmentRects[ measured.dataset.column ]
+			};
+		} );
 	} );
 
 	afterEach( () => {
 		window.scrollTo = originalScrollTo;
 		setScrollY( 0 );
+		jest.restoreAllMocks();
 	} );
 
 	it( 'shows the fragments and the generated text in two tabs', () => {
@@ -145,5 +199,80 @@ describe( 'AbstractLayoutTabs', () => {
 		await selectTab( wrapper, 'content' );
 
 		expect( window.scrollTo ).not.toHaveBeenCalled();
+	} );
+
+	describe( 'selected fragment', () => {
+		it( 'opens the generated text with the selected fragment in the middle of the screen', async () => {
+			const wrapper = renderAbstractLayoutTabs( { edit: true } );
+			store.getSelectedFragment = keyPath;
+			fragmentRects.preview = { top: 1000, height: 100 };
+
+			await selectTab( wrapper, 'preview' );
+			await nextTick();
+
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( 0, 1000 - ( window.innerHeight - 100 ) / 2 );
+		} );
+
+		it( 'opens the fragments with the selected fragment in the middle of the screen', async () => {
+			const wrapper = renderAbstractLayoutTabs( { edit: false } );
+			store.getSelectedFragment = keyPath;
+			fragmentRects.content = { top: 1000, height: 100 };
+
+			await selectTab( wrapper, 'content' );
+			await nextTick();
+
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( 0, 1000 - ( window.innerHeight - 100 ) / 2 );
+		} );
+
+		it( 'shows the top of a fragment that is taller than the screen under the toolbar and the tab bar', async () => {
+			const wrapper = renderAbstractLayoutTabs();
+			Object.defineProperty( wrapper.find( '.ext-wikilambda-app-abstract-layout-tabs__toolbar' ).element, 'offsetHeight', { value: 48 } );
+			Object.defineProperty( wrapper.find( '.cdx-tabs__header' ).element, 'offsetHeight', { value: 45 } );
+			store.getSelectedFragment = keyPath;
+			fragmentRects.preview = { top: 1000, height: window.innerHeight * 2 };
+
+			await selectTab( wrapper, 'preview' );
+			await nextTick();
+
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( 0, 1000 - 48 - 45 );
+		} );
+
+		it( 'does not show a fragment that is not selected', async () => {
+			const wrapper = renderAbstractLayoutTabs();
+			jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+			store.getSelectedFragment = 'abstractwiki.sections.Q8776414.fragments.4';
+			fragmentRects.preview = { top: 1000, height: 100 };
+
+			await selectTab( wrapper, 'preview' );
+			await nextTick();
+
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( 0, 0 );
+		} );
+
+		it( 'opens a tab where the user left it when the selection did not change', async () => {
+			const wrapper = renderAbstractLayoutTabs();
+			jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+			store.getSelectedFragment = keyPath;
+			fragmentRects.preview = { top: 1000, height: 100 };
+
+			await selectTab( wrapper, 'preview' );
+			setScrollY( 300 );
+			await selectTab( wrapper, 'content' );
+			await selectTab( wrapper, 'preview' );
+			await nextTick();
+
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( 0, 300 );
+		} );
+
+		it( 'opens a tab where the user left it when the selected fragment shows nothing', async () => {
+			const wrapper = renderAbstractLayoutTabs();
+			jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+			store.getSelectedFragment = keyPath;
+
+			await selectTab( wrapper, 'preview' );
+			await nextTick();
+
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( 0, 0 );
+		} );
 	} );
 } );

@@ -8,7 +8,7 @@
 <template>
 	<div ref="rootRef" class="ext-wikilambda-app-abstract-layout-tabs">
 		<!-- The language applies to the generated text in both tabs -->
-		<div class="ext-wikilambda-app-abstract-layout-tabs__toolbar">
+		<div ref="toolbarRef" class="ext-wikilambda-app-abstract-layout-tabs__toolbar">
 			<wl-abstract-preview-language
 				class="ext-wikilambda-app-abstract-layout-tabs__language"
 			></wl-abstract-preview-language>
@@ -47,6 +47,10 @@
 <script>
 const { defineComponent, inject, nextTick, ref } = require( 'vue' );
 
+const Constants = require( '../../Constants.js' );
+const useFragmentLocator = require( '../../composables/useFragmentLocator.js' );
+const useMainStore = require( '../../store/index.js' );
+
 // Abstract components
 const AbstractContent = require( './AbstractContent.vue' );
 const AbstractPreview = require( './AbstractPreview.vue' );
@@ -55,10 +59,8 @@ const AbstractPublish = require( './AbstractPublish.vue' );
 // Codex components
 const { CdxTab, CdxTabs } = require( '../../../codex.js' );
 
-const TABS = {
-	CONTENT: 'content',
-	PREVIEW: 'preview'
-};
+// Each tab shows one column
+const TABS = Constants.ABSTRACT_COLUMNS;
 
 module.exports = exports = defineComponent( {
 	name: 'wl-abstract-layout-tabs',
@@ -78,17 +80,61 @@ module.exports = exports = defineComponent( {
 	},
 	setup( props ) {
 		const i18n = inject( 'i18n' );
+		const store = useMainStore();
 
+		const rootRef = ref( null );
+		const toolbarRef = ref( null );
 		const activeTab = ref( props.edit ? TABS.CONTENT : TABS.PREVIEW );
 
-		// The tabs stay at the top of the screen and the page scrolls, so
-		// each tab keeps its own scroll position
-		const rootRef = ref( null );
+		// The tab bar stays at the top of the screen and the page scrolls. So,
+		// for each tab, keep where the user left it: the scroll position and
+		// the selected fragment.
 		const scrollPositions = {};
+		const selectedFragmentOnLeave = {};
 
 		/**
-		 * Show a tab at its last scroll position. A tab that was not open
-		 * before starts at the top of the tabs.
+		 * Scroll the page to show the element in the middle of the screen. An
+		 * element that is too tall shows its top, under the toolbar and the tab
+		 * bar. An element with no height shows nothing, so the page stays.
+		 *
+		 * The generated text of a fragment is an inline element, and a floated
+		 * image in it does not give it a height. So measure what the element
+		 * holds, not the element.
+		 *
+		 * @param {HTMLElement} element
+		 */
+		function showElement( element ) {
+			const range = document.createRange();
+			range.selectNodeContents( element );
+			const rect = range.getBoundingClientRect();
+			if ( rect.height === 0 ) {
+				return;
+			}
+			const tabBar = rootRef.value.querySelector( '.cdx-tabs__header' );
+			const barsHeight = toolbarRef.value.offsetHeight + ( tabBar ? tabBar.offsetHeight : 0 );
+			const space = Math.max( barsHeight, ( window.innerHeight - rect.height ) / 2 );
+			window.scrollTo( 0, window.scrollY + rect.top - space );
+		}
+
+		const { locateFragment } = useFragmentLocator( showElement );
+
+		/**
+		 * Scroll the page to where the user left the tab. A tab that was not
+		 * open before starts at the top of the tabs.
+		 *
+		 * @param {string} tab
+		 */
+		function restoreScrollPosition( tab ) {
+			const tabsTop = rootRef.value.getBoundingClientRect().top + window.scrollY;
+			const top = tab in scrollPositions ?
+				scrollPositions[ tab ] :
+				Math.min( window.scrollY, tabsTop );
+			window.scrollTo( 0, top );
+		}
+
+		/**
+		 * Show a tab where the user left it. When the user selected another
+		 * fragment since then, in the other tab, show that fragment instead.
 		 *
 		 * @param {string} tab
 		 */
@@ -97,13 +143,16 @@ module.exports = exports = defineComponent( {
 				return;
 			}
 			scrollPositions[ activeTab.value ] = window.scrollY;
+			selectedFragmentOnLeave[ activeTab.value ] = store.getSelectedFragment;
 			activeTab.value = tab;
+
+			// The tab must show before the page can scroll in it
 			nextTick( () => {
-				const tabsTop = rootRef.value.getBoundingClientRect().top + window.scrollY;
-				const top = tab in scrollPositions ?
-					scrollPositions[ tab ] :
-					Math.min( window.scrollY, tabsTop );
-				window.scrollTo( 0, top );
+				restoreScrollPosition( tab );
+				const selectedFragment = store.getSelectedFragment;
+				if ( selectedFragment && selectedFragment !== selectedFragmentOnLeave[ tab ] ) {
+					locateFragment( tab, selectedFragment );
+				}
 			} );
 		}
 
@@ -111,6 +160,7 @@ module.exports = exports = defineComponent( {
 			activeTab,
 			i18n,
 			rootRef,
+			toolbarRef,
 			selectTab,
 			tabs: TABS
 		};

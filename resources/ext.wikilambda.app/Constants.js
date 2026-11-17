@@ -495,6 +495,13 @@ Constants.BREAKPOINT_TYPES = {
 	DESKTOP_WIDE: 'DESKTOP_WIDE'
 };
 
+// The two columns of an abstract article: the fragments and their generated
+// text. Below desktop width, they are two tabs.
+Constants.ABSTRACT_COLUMNS = {
+	CONTENT: 'content',
+	PREVIEW: 'preview'
+};
+
 Constants.COLOR_NESTING_LEVELS = 6;
 
 // Errors

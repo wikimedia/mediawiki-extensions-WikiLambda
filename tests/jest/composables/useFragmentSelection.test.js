@@ -160,6 +160,52 @@ describe( 'useFragmentSelection', () => {
 		} );
 	} );
 
+	describe( 'giving its element when a layout asks', () => {
+		const column = 'content';
+		let fragmentLocator;
+
+		/**
+		 * @return {Array}
+		 */
+		function loadWithLayout() {
+			return loadComposable(
+				() => useFragmentSelection( () => keyPath, elementRef, column ),
+				{ global: { provide: { fragmentLocator } } }
+			);
+		}
+
+		beforeEach( () => {
+			fragmentLocator = { request: ref( null ), onLocate: jest.fn() };
+		} );
+
+		it( 'gives its element to the layout when the layout asks for this fragment in this column', async () => {
+			const [ , wrapper ] = loadWithLayout();
+
+			fragmentLocator.request.value = { column, keyPath };
+			await wrapper.vm.$nextTick();
+
+			expect( fragmentLocator.onLocate ).toHaveBeenCalledWith( elementRef.value );
+		} );
+
+		it( 'does nothing when the layout asks for another fragment', async () => {
+			const [ , wrapper ] = loadWithLayout();
+
+			fragmentLocator.request.value = { column, keyPath: otherKeyPath };
+			await wrapper.vm.$nextTick();
+
+			expect( fragmentLocator.onLocate ).not.toHaveBeenCalled();
+		} );
+
+		it( 'does nothing when the layout asks for the other column', async () => {
+			const [ , wrapper ] = loadWithLayout();
+
+			fragmentLocator.request.value = { column: 'preview', keyPath };
+			await wrapper.vm.$nextTick();
+
+			expect( fragmentLocator.onLocate ).not.toHaveBeenCalled();
+		} );
+	} );
+
 	describe( 'on unmount', () => {
 		it( 'gives up the selection when it holds it', () => {
 			store.getSelectedFragment = keyPath;

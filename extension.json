@@ -570,6 +570,7 @@
 				"ext.wikilambda.app/composables/useFragmentHighlightRects.js",
 				"ext.wikilambda.app/composables/useFragmentPreview.js",
 				"ext.wikilambda.app/composables/useFragmentProvenance.js",
+				"ext.wikilambda.app/composables/useFragmentLocator.js",
 				"ext.wikilambda.app/composables/useFragmentSelection.js",
 				"ext.wikilambda.app/composables/useInitImages.js",
 				"ext.wikilambda.app/composables/useInitReferences.js",

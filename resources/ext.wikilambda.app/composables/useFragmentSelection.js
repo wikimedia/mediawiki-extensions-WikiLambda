@@ -14,7 +14,9 @@
  *
  * When the columns are stacked, both columns scroll with the page. A move
  * into view then takes the user away from the text that they read, so the
- * fragment does not move.
+ * fragment does not move. The tab layout shows one column at a time: it asks
+ * the column for the element of its selected fragment when the user opens the
+ * tab, and scrolls to it (see useFragmentLocator).
  *
  * @module ext.wikilambda.app.composables.useFragmentSelection
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
@@ -22,7 +24,7 @@
  */
 'use strict';
 
-const { computed, onUnmounted, watch } = require( 'vue' );
+const { computed, inject, onUnmounted, watch } = require( 'vue' );
 
 const useMainStore = require( '../store/index.js' );
 const useStackedColumns = require( './useStackedColumns.js' );
@@ -34,12 +36,13 @@ const { prefersReducedMotion } = require( '../utils/mediaUtils.js' );
  *
  * @param {Function} getKeyPath - () => string, the keyPath of this fragment
  * @param {Object} elementRef - Ref to the element to move into view
+ * @param {string} column - Column of this fragment, one of Constants.ABSTRACT_COLUMNS
  * @return {{
  *   isSelected: Object,
  *   selectFragment: function(): undefined
  * }}
  */
-module.exports = function useFragmentSelection( getKeyPath, elementRef ) {
+module.exports = function useFragmentSelection( getKeyPath, elementRef, column ) {
 	const store = useMainStore();
 	const { isStacked } = useStackedColumns();
 
@@ -72,6 +75,20 @@ module.exports = function useFragmentSelection( getKeyPath, elementRef ) {
 			behavior: prefersReducedMotion() ? 'auto' : 'smooth'
 		} );
 	}, { flush: 'post' } );
+
+	// Give the element of this fragment when a layout asks for the selected
+	// fragment of this column. Only the tab layout asks.
+	const fragmentLocator = inject( 'fragmentLocator', null );
+	if ( fragmentLocator ) {
+		watch( fragmentLocator.request, ( request ) => {
+			if (
+				request && request.column === column &&
+				request.keyPath === getKeyPath() && elementRef.value
+			) {
+				fragmentLocator.onLocate( elementRef.value );
+			}
+		}, { flush: 'post' } );
+	}
 
 	// A fragment that goes away must not keep the selection, or the selection
 	// points at a keyPath that no longer exists.

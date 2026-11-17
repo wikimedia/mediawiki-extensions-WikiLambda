@@ -306,7 +306,8 @@ module.exports = exports = defineComponent( {
 		const rootRef = ref( null );
 		const { isSelected, selectFragment } = useFragmentSelection(
 			() => props.keyPath,
-			rootRef
+			rootRef,
+			Constants.ABSTRACT_COLUMNS.CONTENT
 		);
 
 		/**
