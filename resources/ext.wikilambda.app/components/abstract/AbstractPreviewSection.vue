@@ -15,7 +15,8 @@
 			<button
 				v-if="hasSomePendingFragments"
 				type="button"
-				class="ext-wikilambda-app-button-reset ext-wikilambda-app-abstract-preview-section__button"
+				class="ext-wikilambda-app-button-reset ext-wikilambda-app-touch-target
+					ext-wikilambda-app-abstract-preview-section__button"
 				:aria-label="i18n( 'wikilambda-abstract-preview-fragment-retry' ).text()"
 				@click.stop="renderSectionPreview"
 			>

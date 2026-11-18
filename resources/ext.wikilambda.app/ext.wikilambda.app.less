@@ -140,6 +140,22 @@
 }
 
 /**
+ * Touch target utility class
+ * Gives a small icon button the touch size on narrow screens, which are
+ * touch screens. The negative margins keep the size of the line.
+ */
+@media screen and ( max-width: @max-width-breakpoint-tablet ) {
+	.ext-wikilambda-app-touch-target {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: @min-size-interactive-touch;
+		min-height: @min-size-interactive-touch;
+		margin: calc( ( @size-icon-medium - @min-size-interactive-touch ) / 2 );
+	}
+}
+
+/**
  * List reset utility class
  * Resets default list styles to create a clean, unstyled list
  * that can be used for semantic list structures.
