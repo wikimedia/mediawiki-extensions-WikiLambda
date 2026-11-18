@@ -75,7 +75,7 @@
 <script>
 const { computed, defineComponent, inject, nextTick, ref, watch } = require( 'vue' );
 
-const useFragmentDrag = require( '../../composables/useFragmentDrag.js' );
+const useFollowDrag = require( '../../composables/useFollowDrag.js' );
 const useFragmentPreview = require( '../../composables/useFragmentPreview.js' );
 const useMainStore = require( '../../store/index.js' );
 const icons = require( '../../../lib/icons.json' );
@@ -266,10 +266,9 @@ module.exports = exports = defineComponent( {
 			} );
 		}
 
-		const { isDragging, draggedIndex, getFollowShift, startDrag } = useFragmentDrag( {
+		const { isDragging, draggedIndex, getFollowShift, startDrag } = useFollowDrag( {
 			getListRect: () => listRef.value ? listRef.value.getBoundingClientRect() : null,
-			getFragmentRects: getCardRects,
-			followsPointer: true,
+			getCardRects,
 			onDrop: moveCard
 		} );
 

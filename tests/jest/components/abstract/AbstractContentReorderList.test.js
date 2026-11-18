@@ -8,6 +8,7 @@
 
 const { shallowMount } = require( '@vue/test-utils' );
 const { reactive } = require( 'vue' );
+const { firePointer } = require( '../../helpers/dragHelpers.js' );
 const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
 const AbstractContentReorderList = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentReorderList.vue' );
 
@@ -88,18 +89,6 @@ describe( 'AbstractContentReorderList', () => {
 				offsetHeight: { value: 20, configurable: true }
 			} );
 		} );
-	}
-
-	/**
-	 * Dispatch a pointer event on the window, as the browser does during a drag.
-	 *
-	 * @param {string} type
-	 * @param {Object} properties
-	 */
-	function firePointer( type, properties = {} ) {
-		const event = new Event( type, { bubbles: true, cancelable: true } );
-		Object.assign( event, { pointerId: 1, clientX: 0, clientY: 0 }, properties );
-		window.dispatchEvent( event );
 	}
 
 	it( 'shows a card for each fragment, in the order of the cards', async () => {

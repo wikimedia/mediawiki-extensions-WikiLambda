@@ -9,6 +9,7 @@
 const { shallowMount } = require( '@vue/test-utils' );
 const { waitFor } = require( '@testing-library/vue' );
 const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
+const { firePointer } = require( '../../helpers/dragHelpers.js' );
 const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
 const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
 const AbstractContentSection = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentSection.vue' );
@@ -72,18 +73,6 @@ describe( 'AbstractContentSection', () => {
 				{ top: 100 + ( position * 20 ), left: 0, right: 200, height: 20 }
 			);
 		} );
-	}
-
-	/**
-	 * Dispatch a pointer event on the window, as the browser does during a drag.
-	 *
-	 * @param {string} type
-	 * @param {Object} properties
-	 */
-	function firePointer( type, properties = {} ) {
-		const event = new Event( type, { bubbles: true, cancelable: true } );
-		Object.assign( event, { pointerId: 1, clientX: 0, clientY: 0 }, properties );
-		window.dispatchEvent( event );
 	}
 
 	beforeEach( () => {
