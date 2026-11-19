@@ -901,4 +901,39 @@ describe( 'ZObjectToString', () => {
 			} );
 		} );
 	} );
+
+	describe( 'in plain mode', () => {
+		beforeEach( () => {
+			keyPath = 'main.Z2K2.Z20K2.Z801K1';
+		} );
+
+		it( 'shows the function and its arguments as text, without links', () => {
+			objectValue = {
+				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+				Z7K1: { Z1K1: 'Z9', Z9K1: 'Z10001' },
+				Z10001K1: { Z1K1: 'Z9', Z9K1: 'Z42' },
+				Z10001K2: { Z1K1: 'Z6', Z6K1: 'second arg' }
+			};
+
+			const wrapper = renderZObjectToString( { plain: true } );
+
+			expect( wrapper.find( 'a' ).exists() ).toBe( false );
+			const labels = wrapper.findAll( '.ext-wikilambda-app-object-to-string__label' );
+			expect( labels.map( ( label ) => label.text() ) ).toEqual( [ 'And', 'False' ] );
+			expect( wrapper.text() ).toContain( '"second arg"' );
+		} );
+
+		it( 'shows an empty value as text, not as a button', () => {
+			objectValue = {
+				Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
+				Z7K1: { Z1K1: 'Z9', Z9K1: '' }
+			};
+
+			const wrapper = renderZObjectToString( { plain: true } );
+
+			expect( wrapper.find( 'button' ).exists() ).toBe( false );
+			const label = wrapper.find( '.ext-wikilambda-app-object-to-string__label--blank' );
+			expect( label.text() ).toBe( 'Function' );
+		} );
+	} );
 } );

@@ -24,11 +24,12 @@
 					:key-path="`${ keyPath }.${ valueKey }`"
 					:object-value="objectValue[ valueKey ]"
 					:edit="edit"
+					:plain="plain"
 					@expand="expand"
 				></wl-z-object-to-string>
 				<template v-else><!--
 					--><button
-						v-if="isValueUnset"
+						v-if="isValueUnset && !plain"
 						type="button"
 						class="ext-wikilambda-app-object-to-string__blank is-red-link"
 						:lang="labelData.langCode"
@@ -37,12 +38,21 @@
 						@click="expand"
 					>{{ labelData.label }}</button>
 					<a
-						v-else-if="showLink"
+						v-else-if="showLink && !plain"
 						:href="link"
 						:lang="labelData.langCode"
 						:dir="labelData.langDir"
 						data-testid="object-to-string-link"
 					>{{ labelData.label }}</a>
+					<!-- Plain text has the colors of the link and the button -->
+					<span
+						v-else-if="isValueUnset || showLink"
+						class="ext-wikilambda-app-object-to-string__label"
+						:class="{ 'ext-wikilambda-app-object-to-string__label--blank': isValueUnset }"
+						:lang="labelData.langCode"
+						:dir="labelData.langDir"
+						data-testid="object-to-string-text"
+					>{{ labelData.label }}</span>
 					<span
 						v-else
 						class="ext-wikilambda-app-object-to-string__text"
@@ -66,6 +76,7 @@
 							:key-path="`${ keyPath }.${ childKey }`"
 							:object-value="objectValue[ childKey ]"
 							:edit="edit"
+							:plain="plain"
 							class="ext-wikilambda-app-object-to-string__child"
 							@expand="expand"
 						></wl-z-object-to-string
@@ -115,6 +126,11 @@ module.exports = exports = defineComponent( {
 		edit: {
 			type: Boolean,
 			required: true
+		},
+		plain: {
+			type: Boolean,
+			required: false,
+			default: false
 		}
 	},
 	emits: [ 'mounted', 'expand' ],
@@ -760,7 +776,16 @@ module.exports = exports = defineComponent( {
 .ext-wikilambda-app-object-to-string {
 	display: inline;
 
+	.ext-wikilambda-app-object-to-string__label {
+		color: @color-link;
+
+		&--blank {
+			color: @color-link-red;
+		}
+	}
+
 	.ext-wikilambda-app-object-to-string__parent a,
+	.ext-wikilambda-app-object-to-string__parent .ext-wikilambda-app-object-to-string__label,
 	.ext-wikilambda-app-object-to-string__parent .ext-wikilambda-app-object-to-string__text {
 		overflow-wrap: anywhere;
 		word-break: normal;
