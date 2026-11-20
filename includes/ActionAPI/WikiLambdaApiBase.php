@@ -208,8 +208,13 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 
 		// 2.b. If user is trying to run unsaved code (a literal function with a literal implementation)
 		// from the internal API, check for special right. From public API, always deny.
-		if ( $isUnsavedCode &&
-			( $this->isPublicApi() || !$userAuthority->isAllowed( 'wikilambda-execute-unsaved-code' ) ) ) {
+		// (T445539) Also always deny it to Abstract Wikipedia, whatever the account it calls as.
+		// Every request that Abstract Wikipedia sends carries AW_FRAGMENT_ORIGIN_HEADER.
+		if ( $isUnsavedCode && (
+			$this->isPublicApi() ||
+			$origin === OrchestratorRequest::AW_FRAGMENT_ORIGIN_HEADER ||
+			!$userAuthority->isAllowed( 'wikilambda-execute-unsaved-code' )
+		) ) {
 			$this->failWithPermissionDenied( 'wikilambda-execute-unsaved-code', $zObjectAsStdClass );
 		}
 
@@ -490,9 +495,11 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 	 * called (Z7K1) is a literal, and one of its implementations is a literal too,
 	 * we refuse the request even when it holds no code. There is one exception, an
 	 * implementation of the Run Abstract Fragment/Z825 function. Abstract Wikipedia
-	 * renders its fragments with such an implementation, and it makes that request
-	 * with no user account, so we must let it through. The code test above makes
-	 * sure that the fragment itself carries no code.
+	 * renders its fragments with such an implementation, anonymously or as an account
+	 * without the right to run unsaved code, so we must let it through. The code test
+	 * above makes sure that the fragment itself carries no code, and
+	 * executeFunctionCall() refuses code from Abstract Wikipedia whatever the account
+	 * it calls as. (T445539)
 	 *
 	 * @param stdClass $functionCall
 	 * @return bool

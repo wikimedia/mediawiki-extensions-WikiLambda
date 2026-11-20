@@ -36,10 +36,23 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 			'{"Z1K1": "Z7", "Z7K1": "Z801", "Z801K1": "Hello, testers!" }',
 	];
 
+	/** Headers for the next doApiRequest(); see buildFauxRequest() */
+	private array $requestHeaders = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$mock = new MockOrchestratorRequest();
 		$this->setService( 'WikiLambdaOrchestratorRequest', $mock );
+		$this->requestHeaders = [];
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function buildFauxRequest( $params, $session ) {
+		$request = parent::buildFauxRequest( $params, $session );
+		$request->setHeaders( $this->requestHeaders );
+		return $request;
 	}
 
 	/**
@@ -520,6 +533,72 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 				'action' => 'wikilambda_function_call',
 				'wikilambda_function_call_zobject' => json_encode( $functionCall ),
 			], null, false, $user );
+			$this->fail( 'Expected ApiUsageException but none was thrown' );
+		} catch ( ApiUsageException $e ) {
+			$this->assertSame( HttpStatus::FORBIDDEN, $e->getCode() );
+			$this->assertSame( 'Error of type Z559', $e->getMessage() );
+		}
+	}
+
+	public static function provideAbstractWikipediaOrigin(): array {
+		return [
+			'from Abstract Wikipedia: refused' => [ [ 'X-WikiLambda-Request-Origin' => 'aw-fragment' ], true ],
+			'from anywhere else: allowed' => [ [], false ],
+		];
+	}
+
+	/**
+	 * (T445539) Abstract Wikipedia's fragments come from its own users, so code in a call from
+	 * Abstract Wikipedia is refused even when the caller has wikilambda-execute-unsaved-code,
+	 * e.g. if Abstract Wikipedia calls as an account with that right. The same call without the
+	 * origin header is allowed, so it is the header that refuses.
+	 *
+	 * @dataProvider provideAbstractWikipediaOrigin
+	 */
+	public function testExecute_refusesCodeFromAbstractWikipediaWhateverTheRights(
+		array $headers,
+		bool $expectRefused
+	) {
+		$user = $this->getTestUser()->getUser();
+		$this->overrideUserPermissions( $user, [ 'wikilambda-execute', 'wikilambda-execute-unsaved-code' ] );
+		$this->setOrchestratorReturning( [
+			'result' => '{"Z1K1":"Z22","Z22K1":"ran","Z22K2":"Z24"}',
+			'httpStatusCode' => HttpStatus::OK,
+		] );
+		$this->requestHeaders = $headers;
+
+		$functionCall = [
+			'Z1K1' => 'Z7',
+			'Z7K1' => [
+				'Z1K1' => 'Z8',
+				'Z8K1' => [ 'Z17' ],
+				'Z8K2' => 'Z6',
+				'Z8K3' => [ 'Z20' ],
+				'Z8K4' => [ 'Z14', [
+					'Z1K1' => 'Z14',
+					'Z14K1' => 'Z999',
+					'Z14K3' => [
+						'Z1K1' => 'Z16',
+						'Z16K1' => [ 'Z1K1' => 'Z61', 'Z61K1' => 'python-3' ],
+						'Z16K2' => 'def Z999():\n\treturn "ran"',
+					],
+				] ],
+				'Z8K5' => 'Z999',
+			],
+		];
+		$request = [
+			'action' => 'wikilambda_function_call',
+			'wikilambda_function_call_zobject' => json_encode( $functionCall ),
+		];
+
+		if ( !$expectRefused ) {
+			$result = $this->doApiRequest( $request, null, false, $user );
+			$this->assertTrue( $result[0]['wikilambda_function_call']['success'] );
+			return;
+		}
+
+		try {
+			$this->doApiRequest( $request, null, false, $user );
 			$this->fail( 'Expected ApiUsageException but none was thrown' );
 		} catch ( ApiUsageException $e ) {
 			$this->assertSame( HttpStatus::FORBIDDEN, $e->getCode() );
