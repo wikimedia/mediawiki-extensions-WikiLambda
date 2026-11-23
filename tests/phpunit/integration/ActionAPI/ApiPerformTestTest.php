@@ -9,13 +9,20 @@
 
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration\ActionAPI;
 
+use MediaWiki\Api\ApiMain;
 use MediaWiki\Api\ApiUsageException;
 use MediaWiki\Extension\WikiLambda\Jobs\CacheTesterResultsJob;
 use MediaWiki\Extension\WikiLambda\Jobs\ExecuteTestAndCacheJob;
 use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
+use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
+use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
+use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZBoolean;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZResponseEnvelope;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZString;
 use MediaWiki\JobQueue\JobQueueGroup;
+use MediaWiki\MainConfigNames;
+use MediaWiki\Request\FauxRequest;
 use MediaWiki\Title\Title;
 
 /**
@@ -431,6 +438,191 @@ class ApiPerformTestTest extends WikiLambdaApiTestCase {
 			'expectPassed' => false,
 			'expectPending' => true
 		];
+	}
+
+	// Fresh test results (T445783)
+	// ============================
+
+	private const FRESH_REQUEST = [
+		'action' => 'wikilambda_perform_test',
+		'format' => 'json',
+		'wikilambda_perform_test_zfunction' => 'Z813',
+		'wikilambda_perform_test_zimplementations' => 'Z913',
+		'wikilambda_perform_test_ztesters' => 'Z8130',
+		'wikilambda_perform_test_fresh' => '1',
+	];
+
+	/**
+	 * A user who may ask for fresh results
+	 *
+	 * @return \MediaWiki\Permissions\Authority
+	 */
+	private function getFreshResultUser() {
+		$user = $this->getTestUser()->getAuthority();
+		$this->overrideUserPermissions( $user, [ 'wikilambda-execute', 'wikilambda-request-fresh-result' ] );
+		return $user;
+	}
+
+	/**
+	 * Sends a request with a CSRF token. doApiRequestWithToken() cannot tell that this module
+	 * needs one, as only a request with the fresh parameter does, and this module's token
+	 * parameter has the module's prefix.
+	 *
+	 * @param array $params
+	 * @param \MediaWiki\Permissions\Authority $performer
+	 * @return array
+	 */
+	private function doFreshRequest( array $params, $performer ): array {
+		[ $tokenData, , $session ] = $this->doApiRequest( [
+			'action' => 'query',
+			'meta' => 'tokens',
+			'type' => 'csrf',
+		], null, false, $performer );
+		$params[ 'wikilambda_perform_test_token' ] = $tokenData[ 'query' ][ 'tokens' ][ 'csrftoken' ];
+		return $this->doApiRequest( $params, $session, false, $performer );
+	}
+
+	/**
+	 * The stored result of Z813's test Z8130 against Z913 at their latest revisions
+	 *
+	 * @return ZResponseEnvelope|null
+	 */
+	private function findStoredResult() {
+		$revision = static fn ( $zid ) => Title::newFromText( $zid, NS_MAIN )->getLatestRevID();
+		return WikiLambdaServices::getZObjectStore()->findZTesterResult(
+			'Z813', $revision( 'Z813' ), 'Z913', $revision( 'Z913' ), 'Z8130', $revision( 'Z8130' )
+		);
+	}
+
+	/**
+	 * A fresh request runs the test now, with fresh results for both calls, stores the result,
+	 * and returns it with the run's own metadata, not marked as stored.
+	 */
+	public function testFresh_runsStoresAndReturnsTheResult(): void {
+		$freshMetadata = [ 'testCallFreshResult' => new ZString( '2026-06-05T23:56:00Z' ) ];
+		$mock = $this->createMock( OrchestratorRequest::class );
+		$mock->expects( $this->once() )
+			->method( 'orchestrateTestExecution' )
+			->with( $this->anything(), $this->anything(), true, true )
+			->willReturn( self::buildOrchestratorTestResponse( true, $freshMetadata ) );
+		$this->setService( 'WikiLambdaOrchestratorRequest', $mock );
+		// Stored in the request itself, not through a job
+		$this->mockJobQueueGroup();
+
+		$this->assertNull( $this->findStoredResult() );
+
+		[ $response ] = $this->doFreshRequest( self::FRESH_REQUEST, $this->getFreshResultUser() );
+
+		$results = $response['query']['wikilambda_perform_test'];
+		$this->assertCount( 1, $results );
+		$this->assertSame( 'Z913', $results[ 0 ][ 'zImplementationId' ] );
+		$this->assertSame( 'Z8130', $results[ 0 ][ 'zTesterId' ] );
+		$this->assertTrue( $this->isZTrue( $results[ 0 ][ 'validateStatus' ] ) );
+		$this->assertSame(
+			'2026-06-05T23:56:00Z',
+			$this->getMetadataKey( 'testCallFreshResult', $results[ 0 ][ 'testMetadata' ] )
+		);
+		$this->assertFalse( $this->getMetadataKey( 'testResultCachedOn', $results[ 0 ][ 'testMetadata' ] ) );
+
+		$stored = $this->findStoredResult();
+		$this->assertNotNull( $stored, 'The fresh result must be stored' );
+		$this->assertNotNull( $stored->getZMetadata()->getValueGivenKey( new ZString( 'testResultCachedOn' ) ) );
+	}
+
+	/**
+	 * A fresh result with errors is returned, but not stored, as with any test result.
+	 */
+	public function testFresh_doesNotStoreAResultWithErrors(): void {
+		$zError = ZErrorFactory::createZErrorInstance( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, [ 'message' => 'Oops' ] );
+		$this->mockOrchestrator( self::buildOrchestratorTestResponse( false, [ 'errors' => $zError ] ) );
+		$this->mockJobQueueGroup();
+
+		[ $response ] = $this->doFreshRequest( self::FRESH_REQUEST, $this->getFreshResultUser() );
+
+		$this->assertCount( 1, $response['query']['wikilambda_perform_test'] );
+		$this->assertNull( $this->findStoredResult() );
+	}
+
+	public static function provideFreshRequestsForOtherThanOneStoredPair(): array {
+		return [
+			'no implementation or test given' => [ [
+				'wikilambda_perform_test_zimplementations' => null,
+				'wikilambda_perform_test_ztesters' => null,
+			] ],
+			'two tests' => [ [ 'wikilambda_perform_test_ztesters' => 'Z8130|Z8131' ] ],
+			'two implementations' => [ [ 'wikilambda_perform_test_zimplementations' => 'Z913|Z1000000' ] ],
+			'an implementation that does not exist' => [ [ 'wikilambda_perform_test_zimplementations' => 'Z999999' ] ],
+			'a test given as an implementation' => [ [ 'wikilambda_perform_test_zimplementations' => 'Z8130' ] ],
+		];
+	}
+
+	/**
+	 * A fresh result is for exactly one saved implementation and one saved test.
+	 *
+	 * @dataProvider provideFreshRequestsForOtherThanOneStoredPair
+	 */
+	public function testFresh_refusesAnythingButOneStoredPair( array $changes ): void {
+		$this->mockOrchestrator();
+		$this->mockJobQueueGroup();
+		$this->expectApiErrorCode( 'wikilambda_perform_test-fresh-one-pair' );
+
+		$request = array_filter(
+			array_merge( self::FRESH_REQUEST, $changes ),
+			static fn ( $value ) => $value !== null
+		);
+		$this->doFreshRequest( $request, $this->getFreshResultUser() );
+	}
+
+	/**
+	 * A fresh result needs the wikilambda-request-fresh-result right.
+	 */
+	public function testFresh_needsTheRight(): void {
+		$this->mockOrchestrator();
+		$this->mockJobQueueGroup();
+		$user = $this->getTestUser()->getAuthority();
+		$this->overrideUserPermissions( $user, [ 'wikilambda-execute' ] );
+		$this->expectApiErrorCode( 'permissiondenied' );
+
+		$this->doFreshRequest( self::FRESH_REQUEST, $user );
+	}
+
+	/**
+	 * A fresh result counts once against the wikilambda-request-fresh-result rate limit.
+	 */
+	public function testFresh_isRateLimited(): void {
+		$this->overrideConfigValue(
+			MainConfigNames::RateLimits,
+			[ 'wikilambda-request-fresh-result' => [ 'user' => [ 1, 60 ] ] ]
+		);
+		$this->mockOrchestrator( self::buildOrchestratorTestResponse( true ) );
+		$this->mockJobQueueGroup();
+		$user = $this->getFreshResultUser();
+
+		$this->doFreshRequest( self::FRESH_REQUEST, $user );
+
+		$this->expectApiErrorCode( 'ratelimited' );
+		$this->doFreshRequest( self::FRESH_REQUEST, $user );
+	}
+
+	/**
+	 * A fresh result must be posted with a token, and needs a writable wiki; an ordinary test
+	 * run needs none of that.
+	 */
+	public function testFresh_mustBePostedWithATokenToAWritableWiki(): void {
+		$moduleFor = static function ( array $params ) {
+			$main = new ApiMain( new FauxRequest( $params ) );
+			return $main->getModuleManager()->getModule( 'wikilambda_perform_test' );
+		};
+
+		$fresh = $moduleFor( self::FRESH_REQUEST );
+		$this->assertTrue( $fresh->mustBePosted() );
+		$this->assertSame( 'csrf', $fresh->needsToken() );
+		$this->assertTrue( $fresh->isWriteMode() );
+
+		$ordinary = $moduleFor( array_diff_key( self::FRESH_REQUEST, [ 'wikilambda_perform_test_fresh' => true ] ) );
+		$this->assertFalse( $ordinary->mustBePosted() );
+		$this->assertFalse( $ordinary->needsToken() );
+		$this->assertFalse( $ordinary->isWriteMode() );
 	}
 
 	// /**

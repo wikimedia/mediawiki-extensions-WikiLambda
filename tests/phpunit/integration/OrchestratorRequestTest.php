@@ -14,6 +14,7 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\TooManyRedirectsException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use MediaWiki\Extension\WikiLambda\Cache\MemcachedWrapper;
@@ -678,6 +679,38 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 			'and its value',
 			$metadata->getValueGivenKey( new ZString( 'someExistingKey' ) )->getZValue()
 		);
+	}
+
+	/**
+	 * (T445783) A fresh test run reads neither call from the function-call cache, and asks the
+	 * orchestrator for a fresh result of both.
+	 */
+	public function testOrchestrateTestExecution_freshResult() {
+		$testCall = json_decode( '{"Z1K1":"Z7","Z7K1":"Z10000"}' );
+		$validationCall = json_decode( '{"Z1K1":"Z7","Z7K1":"Z10001"}' );
+
+		$mockCache = $this->createMock( MemcachedWrapper::class );
+		$mockCache->method( 'makeKey' )->willReturn( 'some-mock-key' );
+		$mockCache->expects( $this->never() )->method( 'get' );
+		$this->setService( 'WikiLambdaMemcachedWrapper', $mockCache );
+
+		$history = [];
+		$handler = HandlerStack::create( new MockHandler( [
+			new Response( HttpStatus::OK, [], $this->makeSuccessEnvelope( '{"Z1K1":"Z6","Z6K1":"some result"}' ) ),
+			new Response( HttpStatus::OK, [], $this->makeSuccessEnvelope( '{"Z1K1":"Z9","Z9K1":"Z41"}' ) ),
+		] ) );
+		$handler->push( Middleware::history( $history ) );
+		$client = new Client( [ 'handler' => $handler ] );
+		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+
+		$result = $orchestrator->orchestrateTestExecution( $testCall, $validationCall, true, true );
+
+		$this->assertTrue( $result[ 'passed' ] );
+		$this->assertCount( 2, $history );
+		foreach ( $history as $transaction ) {
+			$body = json_decode( (string)$transaction[ 'request' ]->getBody(), true );
+			$this->assertTrue( $body[ 'getFreshResult' ] ?? null );
+		}
 	}
 
 	// OrchestratorRequest::getSupportedProgrammingLanguages

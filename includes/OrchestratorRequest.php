@@ -246,6 +246,8 @@ class OrchestratorRequest {
 	 * @param stdClass $testCall Dereferenced ZFunctionCall for the test (Z20K2)
 	 * @param stdClass $validationCall ZFunctionCall for the validation (Z20K3), without K1 set
 	 * @param bool $evaluateOnMiss Whether to call the orchestrator on a cache miss
+	 * @param bool $getFreshResult Whether to run both calls with the latest data, bypassing the
+	 *   function-call cache and the orchestrator's Wikidata cache (T445783)
 	 * @return array|false
 	 * @throws OrchestratorException
 	 * @throws TimeoutException
@@ -253,7 +255,8 @@ class OrchestratorRequest {
 	public function orchestrateTestExecution(
 		stdClass $testCall,
 		stdClass $validationCall,
-		bool $evaluateOnMiss
+		bool $evaluateOnMiss,
+		bool $getFreshResult = false
 	) {
 		// 1. Execute the test call (Z20K2)
 		// ================================
@@ -279,7 +282,7 @@ class OrchestratorRequest {
 		// 1.b. call orchestrator service with evaluateOnMiss flag
 		// can throw OrchestratorException or TimoutException
 		$response = $this->orchestrate(
-			[ 'zobject' => $testCall, 'doValidate' => true ],
+			[ 'zobject' => $testCall, 'doValidate' => true, 'getFreshResult' => $getFreshResult ],
 			/* bypassCache= */ false,
 			$evaluateOnMiss
 		);
@@ -347,7 +350,7 @@ class OrchestratorRequest {
 		// 2.c. call orchestrator service with evaluateOnMiss flag
 		// can throw OrchestratorException or TimeoutException
 		$response = $this->orchestrate(
-			[ 'zobject' => $validationCall, 'doValidate' => false ],
+			[ 'zobject' => $validationCall, 'doValidate' => false, 'getFreshResult' => $getFreshResult ],
 			/* bypassCache= */ false,
 			$evaluateOnMiss
 		);

@@ -11,9 +11,11 @@
 namespace MediaWiki\Extension\WikiLambda\ActionAPI;
 
 use MediaWiki\Api\ApiMain;
+use MediaWiki\Api\ApiUsageException;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\Jobs\CacheTesterResultsJob;
 use MediaWiki\Extension\WikiLambda\Jobs\ExecuteTestAndCacheJob;
+use MediaWiki\Extension\WikiLambda\Jobs\StoreTestResultTrait;
 use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
@@ -32,11 +34,14 @@ use MediaWiki\Extension\WikiLambda\ZObjectStore;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\JobQueue\JobQueueGroup;
 use MediaWiki\Json\FormatJson;
+use MediaWiki\Permissions\PermissionStatus;
 use MediaWiki\Title\Title;
+use stdClass;
 use Wikimedia\ParamValidator\ParamValidator;
 use Wikimedia\Stats\StatsFactory;
 
 class ApiPerformTest extends WikiLambdaApiBase {
+	use StoreTestResultTrait;
 
 	// Function variables
 	private ZFunction $function;
@@ -78,6 +83,9 @@ class ApiPerformTest extends WikiLambdaApiBase {
 	 *   implementation to test.
 	 * * ztesters (optional): List of tests to perform. Every item can be a zid or a literal test object.
 	 *   When passed as a literal, it is normally the only item.
+	 * * fresh (optional): Run the test again now, with the latest data, and store the new result.
+	 *   Needs exactly one stored implementation and one stored test, and a POST with a CSRF token.
+	 *   (T445783)
 	 *
 	 * Response:
 	 * =========
@@ -167,14 +175,21 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		$this->function = $functionObject;
 		$this->connectedImplementations = $functionObject->getImplementationZids();
 
-		// 1.c. If no specific implementation Zids are passed in the request, test all of them (connected ones)
+		// 1.c. (T445783) A fresh result is for one stored implementation and one stored test only,
+		// and it costs work on Wikifunctions and Wikidata, so it needs its own right and rate limit
+		$fresh = $params[ 'fresh' ];
+		if ( $fresh ) {
+			$this->checkFreshRequest( $requestedImps, $requestedTesters );
+		}
+
+		// 1.d. If no specific implementation Zids are passed in the request, test all of them (connected ones)
 		if ( !count( $requestedImps ) ) {
 			$implementationsTemp = $functionObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_IMPLEMENTATIONS );
 			'@phan-var \MediaWiki\Extension\WikiLambda\ZObjects\ZTypedList $implementationsTemp';
 			$requestedImps = $implementationsTemp->getAsArray();
 		}
 
-		// 1.d. If no specific tester Zids are passed in the request, run all of them (connected ones)
+		// 1.e. If no specific tester Zids are passed in the request, run all of them (connected ones)
 		if ( !count( $requestedTesters ) ) {
 			$testsTemp = $functionObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_TESTERS );
 			'@phan-var \MediaWiki\Extension\WikiLambda\ZObjects\ZTypedList $testsTemp';
@@ -229,7 +244,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 
 				// Initial validation of implementation and tester went well!
 				$testResult = array_merge( $testResult,
-					$this->getTestResultForImplementation( $implementation, $test ) );
+					$this->getTestResultForImplementation( $implementation, $test, $fresh ) );
 
 				// Serialize and encode the responses; validateStatus and testMetadata are ZObjects
 				$testResult[ 'validateStatus' ] = json_encode( $testResult[ 'validateStatus' ]->getSerialized() );
@@ -250,12 +265,14 @@ class ApiPerformTest extends WikiLambdaApiBase {
 	 * * Run orchestrateTestExecution with evaluateOnMiss=false
 	 * * If both calls are available, return the response and persist it in the test results cache.
 	 * * If one call is not available, return pending and execute the test via an async job.
+	 * * With $fresh, skip the stored result and the caches: run the test now, and store it.
 	 *
 	 * @param array $implementation
 	 * @param array $test
+	 * @param bool $fresh Run the test now with the latest data (T445783); see checkFreshRequest()
 	 * @return array
 	 */
-	private function getTestResultForImplementation( array $implementation, array $test ): array {
+	private function getTestResultForImplementation( array $implementation, array $test, bool $fresh ): array {
 		$passed = true;
 		$testResult = [];
 		$logContext = [
@@ -271,7 +288,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		$inlineTest = $test['revision'] === null;
 		$inlineImplementation = $implementation['revision'] === null;
 
-		if ( !$inlineTest && !$inlineImplementation ) {
+		if ( !$inlineTest && !$inlineImplementation && !$fresh ) {
 			$cachedResult = $this->zObjectStore->findZTesterResult(
 				$this->functionZid,
 				$this->functionRevision,
@@ -318,7 +335,14 @@ class ApiPerformTest extends WikiLambdaApiBase {
 			$this->function
 		);
 
-		// 2.c. execute without evaluation on miss
+		// 2.c. (T445783) A fresh result runs both calls now, with the latest data
+		if ( $fresh ) {
+			return $this->getFreshTestResult(
+				$testDereferencedCall, $validationCall->getSerialized(), $implementation, $test, $logContext
+			);
+		}
+
+		// 2.d. execute without evaluation on miss
 		// * can return false,
 		// * won't ever throw OrchestratorException or TimeoutException
 		$result = $this->orchestrator->orchestrateTestExecution(
@@ -327,7 +351,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 			/* evaluateOnMiss= */ false
 		);
 
-		// 2.d. at least one of the necessary function calls is not cached :(
+		// 2.e. at least one of the necessary function calls is not cached :(
 		if ( $result === false ) {
 			$this->getLogger()->debug(
 				__CLASS__ . ' Test calls are not cached: creating new ExecuteTestAndCacheJob',
@@ -400,6 +424,97 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		$testResult['validateStatus'] = $result['value'];
 		$testResult['testMetadata'] = $testMetadata;
 		return $testResult;
+	}
+
+	/**
+	 * Checks a request for a fresh test result (T445783): exactly one implementation and one
+	 * test, both stored objects, since only a stored pair has a row to update; and the rights,
+	 * with the fresh-result rate limit, counted once for the test. Dies if any check fails.
+	 *
+	 * @param string[] $requestedImps
+	 * @param string[] $requestedTesters
+	 * @throws ApiUsageException
+	 */
+	private function checkFreshRequest( array $requestedImps, array $requestedTesters ): void {
+		$implementation = count( $requestedImps ) === 1 ?
+			$this->validateRequestedObject( $requestedImps[ 0 ], ZTypeRegistry::Z_IMPLEMENTATION ) : null;
+		$test = count( $requestedTesters ) === 1 ?
+			$this->validateRequestedObject( $requestedTesters[ 0 ], ZTypeRegistry::Z_TESTER ) : null;
+		if (
+			!$implementation || $implementation[ 'zError' ] || $implementation[ 'revision' ] === null ||
+			!$test || $test[ 'zError' ] || $test[ 'revision' ] === null
+		) {
+			$this->dieWithError(
+				[ 'apierror-wikilambda_perform_test-fresh-one-pair' ], null, null, HttpStatus::BAD_REQUEST
+			);
+		}
+
+		if ( !$this->getAuthority()->isAllowed( 'wikilambda-execute' ) ) {
+			$this->failWithPermissionDenied( 'wikilambda-execute', (object)[ 'zfunction' => $this->functionZid ] );
+		}
+
+		// Checks the right, and counts this test towards its rate limit
+		$status = PermissionStatus::newEmpty();
+		if ( !$this->getAuthority()->authorizeAction( 'wikilambda-request-fresh-result', $status ) ) {
+			$this->dieStatus( $status );
+		}
+	}
+
+	/**
+	 * Runs a test now with the latest data, bypassing the function-call cache and the
+	 * orchestrator's Wikidata cache for both its calls, and stores the result in place of the
+	 * stored one. As with any stored result, a result with errors is not stored. (T445783)
+	 *
+	 * The returned metadata is the run's own, without the testResultCachedOn key that storing
+	 * the result adds, so that it shows as newly generated.
+	 *
+	 * @param stdClass $testCall Test call, already dereferenced with the target function
+	 * @param stdClass $validationCall Validation call, without its first argument
+	 * @param array $implementation
+	 * @param array $test
+	 * @param array $logContext
+	 * @return array
+	 * @throws ApiUsageException
+	 */
+	private function getFreshTestResult(
+		stdClass $testCall,
+		stdClass $validationCall,
+		array $implementation,
+		array $test,
+		array $logContext
+	): array {
+		$result = $this->runOrchestratorWork(
+			self::FUNCTIONCALL_POOL_COUNTER_TYPE,
+			'apierror-wikilambda_perform_test-concurrency-limit',
+			fn () => $this->orchestrator->orchestrateTestExecution(
+				$testCall,
+				$validationCall,
+				/* evaluateOnMiss= */ true,
+				/* getFreshResult= */ true
+			),
+			$logContext
+		);
+
+		if ( !$result[ 'hasErrors' ] ) {
+			$stashedResult = new ZResponseEnvelope( $result[ 'value' ], $result[ 'metadata' ] );
+			$this->storeTestResult(
+				$this->getLogger(),
+				$this->zObjectStore,
+				$this->functionZid,
+				$this->functionRevision,
+				$implementation[ 'zid' ],
+				$implementation[ 'revision' ],
+				$test[ 'zid' ],
+				$test[ 'revision' ],
+				$result[ 'passed' ],
+				$stashedResult->getSerialized()
+			);
+		}
+
+		return [
+			'validateStatus' => $result[ 'value' ],
+			'testMetadata' => $result[ 'metadata' ],
+		];
 	}
 
 	/**
@@ -614,7 +729,52 @@ class ApiPerformTest extends WikiLambdaApiBase {
 				ParamValidator::PARAM_ISMULTI => true,
 				ParamValidator::PARAM_REQUIRED => false,
 			],
+			'fresh' => [
+				ParamValidator::PARAM_TYPE => 'boolean',
+				ParamValidator::PARAM_DEFAULT => false,
+			],
 		];
+	}
+
+	/**
+	 * A fresh test result costs work on Wikifunctions and Wikidata, and writes the new result,
+	 * so only that mode must be posted, with a CSRF token, so that it cannot be triggered
+	 * cross-site. Ordinary test runs stay plain GET requests. (T445783)
+	 *
+	 * @inheritDoc
+	 */
+	public function mustBePosted() {
+		return $this->isFreshRequest();
+	}
+
+	/**
+	 * @see mustBePosted()
+	 * @inheritDoc
+	 */
+	public function needsToken() {
+		return $this->isFreshRequest() ? 'csrf' : false;
+	}
+
+	/**
+	 * A fresh test result writes the new result, so a read-only wiki refuses it. (T445783)
+	 *
+	 * @inheritDoc
+	 */
+	public function isWriteMode() {
+		return $this->isFreshRequest();
+	}
+
+	/**
+	 * Whether the request asks for a fresh test result.
+	 *
+	 * Reads the raw request rather than extractRequestParams() so it is safe to call from
+	 * mustBePosted(), needsToken() and isWriteMode(), which run before parameter validation.
+	 * A boolean API parameter is true whenever it is present.
+	 *
+	 * @return bool
+	 */
+	private function isFreshRequest(): bool {
+		return $this->getRequest()->getCheck( $this->encodeParamName( 'fresh' ) );
 	}
 
 	/**
