@@ -68,7 +68,9 @@ const metadataUtils = {
 				{ key: 'functionCallCachedOn', title: 'wikilambda-functioncall-metadata-cache-stored', transform: 'toRelativeTime' },
 				{ key: 'functionCallFreshResult', title: 'wikilambda-functioncall-metadata-cache-fresh', transform: 'toRelativeTime' },
 				{ key: 'testCallCachedOn', title: 'wikilambda-functioncall-metadata-cache-test-call-stored', transform: 'toRelativeTime' },
+				{ key: 'testCallFreshResult', title: 'wikilambda-functioncall-metadata-cache-test-call-fresh', transform: 'toRelativeTime' },
 				{ key: 'validationCallCachedOn', title: 'wikilambda-functioncall-metadata-cache-test-validation-stored', transform: 'toRelativeTime' },
+				{ key: 'validationCallFreshResult', title: 'wikilambda-functioncall-metadata-cache-test-validation-fresh', transform: 'toRelativeTime' },
 				{ key: 'testResultCachedOn', title: 'wikilambda-functioncall-metadata-cache-test-result-stored', transform: 'toRelativeTime' },
 				{ key: 'testResultCacheKey', title: 'wikilambda-functioncall-metadata-cache-test-result-key', transform: 'getLinksOfTestKey' },
 				{ key: 'cachedWikidataEntities', title: 'wikilambda-functioncall-metadata-cache-wikidata-entities', transform: 'getListOfWikidataIds' }

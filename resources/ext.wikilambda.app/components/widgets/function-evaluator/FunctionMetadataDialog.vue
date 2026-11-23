@@ -673,8 +673,9 @@ module.exports = exports = defineComponent( {
 		 *   key is present, and no key with a cache timestamp is present) (T440536)
 		 * * Else, the call result came from the cache
 		 *
-		 * Test metadata does not have the functionCallCachedOn key,
-		 * so we also check the keys with the test cache timestamps.
+		 * Test metadata does not have the functionCallCachedOn and functionCallFreshResult keys,
+		 * so we also check the keys with the test cache and freshness timestamps. A test result
+		 * is fresh only when both its calls were newly generated with the latest data (T445782).
 		 *
 		 * @return {string}
 		 */
@@ -691,6 +692,11 @@ module.exports = exports = defineComponent( {
 			const isCachedResult = cachedOnKeys.some( ( key ) => keyValues.value.has( key ) );
 			if ( !isCachedResult && keyValues.value.has( 'cachedWikidataEntities' ) ) {
 				return i18n( 'wikilambda-functioncall-metadata-fresh-cached-entities' ).text();
+			}
+			const isFreshTestResult = keyValues.value.has( 'testCallFreshResult' ) &&
+				keyValues.value.has( 'validationCallFreshResult' );
+			if ( !isCachedResult && isFreshTestResult ) {
+				return i18n( 'wikilambda-functioncall-metadata-fresh' ).text();
 			}
 			return i18n( 'wikilambda-functioncall-metadata-cached' ).text();
 		}

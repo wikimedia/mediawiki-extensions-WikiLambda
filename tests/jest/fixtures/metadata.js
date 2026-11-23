@@ -388,6 +388,32 @@ const metadataCachedTestCachedEntities = convertSetToMap( {
 	cachedWikidataEntities: [ 'Z6', 'L512' ]
 } );
 
+// (T445782) A test whose two calls were both newly generated with the latest data
+const metadataFreshTest = convertSetToMap( {
+	testCallFreshResult: '2026-06-05T23:56:00Z',
+	validationCallFreshResult: '2026-06-05T23:57:00Z'
+} );
+
+// (T445782) A test whose test call used cached Wikidata entities, and so is not marked as
+// newly generated with the latest data, while its validation call is
+const metadataFreshTestCachedEntities = convertSetToMap( {
+	validationCallFreshResult: '2026-06-05T23:57:00Z',
+	cachedWikidataEntities: [ 'Z6', 'Q42' ]
+} );
+
+// (T445782) A test whose validation call was not stamped as newly generated with the
+// latest data, e.g. because it used cached Wikidata entities
+const metadataPartlyFreshTest = convertSetToMap( {
+	testCallFreshResult: '2026-06-05T23:56:00Z'
+} );
+
+// (T445782) The same test result, later read from the test results table
+const metadataStoredFreshTest = convertSetToMap( {
+	testCallFreshResult: '2026-06-05T23:56:00Z',
+	validationCallFreshResult: '2026-06-05T23:57:00Z',
+	testResultCachedOn: '2026-06-05T23:58:00Z'
+} );
+
 const metadataFunctionCalls = convertSetToMap( {
 	functionCallCounts: [ 'Z6', 'Z802: 2', 'Z10000: 1' ],
 	functionCallPairCounts: [ 'Z6', 'Z10000 → Z802: 2', '(top level) → Z10000: 1' ],
@@ -416,6 +442,10 @@ module.exports = {
 	metadataFreshCall,
 	metadataFreshCallCachedEntities,
 	metadataCachedTestCachedEntities,
+	metadataFreshTest,
+	metadataFreshTestCachedEntities,
+	metadataPartlyFreshTest,
+	metadataStoredFreshTest,
 	metadataFunctionCalls,
 	convertSetToMap
 };

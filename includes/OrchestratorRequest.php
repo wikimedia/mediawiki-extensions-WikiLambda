@@ -315,9 +315,12 @@ class OrchestratorRequest {
 			];
 		}
 
-		// 1.f. If the call was retrieved from the cache, get stored timestamp from the response
+		// 1.f. If the call was retrieved from the cache, get stored timestamp from the response;
+		// if it was newly generated with the latest data, get that timestamp (T445782)
 		$callCachedTimestamp = ZObjectUtils::getMetaDataValue(
 			$callResponse->getSerialized(), 'functionCallCachedOn' );
+		$callFreshTimestamp = ZObjectUtils::getMetaDataValue(
+			$callResponse->getSerialized(), 'functionCallFreshResult' );
 
 		// 2. Execute the validation call (Z20K3)
 		// ======================================
@@ -366,9 +369,12 @@ class OrchestratorRequest {
 			json_encode( $validationCall )
 		);
 
-		// 2.f. If the call was retrieved from the cache, get stored timestamp from the response
+		// 2.f. If the call was retrieved from the cache, get stored timestamp from the response;
+		// if it was newly generated with the latest data, get that timestamp (T445782)
 		$validationCachedTimestamp = ZObjectUtils::getMetaDataValue(
 			$validationResponse->getSerialized(), 'functionCallCachedOn' );
+		$validationFreshTimestamp = ZObjectUtils::getMetaDataValue(
+			$validationResponse->getSerialized(), 'functionCallFreshResult' );
 
 		// 3. Interpret the result and compile additional metadata
 		// =======================================================
@@ -406,7 +412,8 @@ class OrchestratorRequest {
 			$testMetadata->setValueForKey( new ZString( 'expectedTestResult' ), $expectedValue );
 		}
 
-		// 3.c. If any of the calls was retrieved from the cache, add timestamps to metadata
+		// 3.c. If any of the calls was retrieved from the cache, or newly generated with the
+		// latest data, add timestamps to metadata
 		if ( $callCachedTimestamp ) {
 			$testMetadata->setValueForKey(
 				new ZString( 'testCallCachedOn' ),
@@ -417,6 +424,21 @@ class OrchestratorRequest {
 			$testMetadata->setValueForKey(
 				new ZString( 'validationCallCachedOn' ),
 				new ZString( $validationCachedTimestamp )
+			);
+		}
+		// (T445782) Likewise, keep when each call was newly generated with the latest data. The
+		// generic key removed below describes only the test call, but would be read as describing
+		// the whole test result (T440537).
+		if ( $callFreshTimestamp ) {
+			$testMetadata->setValueForKey(
+				new ZString( 'testCallFreshResult' ),
+				new ZString( $callFreshTimestamp )
+			);
+		}
+		if ( $validationFreshTimestamp ) {
+			$testMetadata->setValueForKey(
+				new ZString( 'validationCallFreshResult' ),
+				new ZString( $validationFreshTimestamp )
 			);
 		}
 

@@ -713,6 +713,69 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 		}
 	}
 
+	public static function provideTestExecutionFreshness(): array {
+		return [
+			'both calls run with the latest data' => [ [], [], true, true ],
+			'the test call used cached Wikidata entities' => [
+				[ 'cachedWikidataEntities' => [ 'Z6', 'Q42' ] ], [], false, true
+			],
+		];
+	}
+
+	/**
+	 * (T445782) When a test runs its calls instead of taking them from the function-call cache,
+	 * the test metadata keeps when each call was newly generated with the latest data, under its
+	 * own key, although the generic functionCallFreshResult key is removed. A call that used
+	 * cached Wikidata entities is not newly generated with the latest data.
+	 *
+	 * @dataProvider provideTestExecutionFreshness
+	 */
+	public function testOrchestrateTestExecution_keepsEachCallsFreshness(
+		array $testCallKeys,
+		array $validationCallKeys,
+		bool $expectTestCallFresh,
+		bool $expectValidationCallFresh
+	) {
+		ConvertibleTimestamp::setFakeTime( '20260611000000' );
+		$now = '2026-06-11T00:00:00Z';
+
+		$testCall = json_decode( '{"Z1K1":"Z7","Z7K1":"Z10000"}' );
+		$validationCall = json_decode( '{"Z1K1":"Z7","Z7K1":"Z10001"}' );
+
+		// Both calls miss the function-call cache, so both are run
+		$mockCache = $this->createMock( MemcachedWrapper::class );
+		$mockCache->method( 'makeKey' )->willReturn( 'some-mock-key' );
+		$mockCache->method( 'get' )->willReturn( false );
+		$this->setService( 'WikiLambdaMemcachedWrapper', $mockCache );
+
+		$mock = new MockHandler( [
+			new Response( HttpStatus::OK, [], $this->makeSuccessEnvelope(
+				'{"Z1K1":"Z6","Z6K1":"some result"}', $testCallKeys
+			) ),
+			new Response( HttpStatus::OK, [], $this->makeSuccessEnvelope(
+				'{"Z1K1":"Z9","Z9K1":"Z41"}', $validationCallKeys
+			) ),
+		] );
+		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
+		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+
+		$result = $orchestrator->orchestrateTestExecution( $testCall, $validationCall, true );
+		$metadata = $result[ 'metadata' ];
+
+		$testCallFresh = $metadata->getValueGivenKey( new ZString( 'testCallFreshResult' ) );
+		$validationCallFresh = $metadata->getValueGivenKey( new ZString( 'validationCallFreshResult' ) );
+		$this->assertSame( $expectTestCallFresh ? $now : null, $testCallFresh ? $testCallFresh->getZValue() : null );
+		$this->assertSame(
+			$expectValidationCallFresh ? $now : null,
+			$validationCallFresh ? $validationCallFresh->getZValue() : null
+		);
+
+		// Neither call came from the cache, and the generic key is still removed (T440537)
+		$this->assertNull( $metadata->getValueGivenKey( new ZString( 'testCallCachedOn' ) ) );
+		$this->assertNull( $metadata->getValueGivenKey( new ZString( 'validationCallCachedOn' ) ) );
+		$this->assertNull( $metadata->getValueGivenKey( new ZString( 'functionCallFreshResult' ) ) );
+	}
+
 	// OrchestratorRequest::getSupportedProgrammingLanguages
 	// =====================================================
 

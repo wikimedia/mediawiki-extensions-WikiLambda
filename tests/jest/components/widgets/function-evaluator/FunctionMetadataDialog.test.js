@@ -531,6 +531,56 @@ describe( 'dialog', () => {
 				} );
 			} );
 
+			it( 'renders the caching section for a test whose calls were both newly generated (T445782)', () => {
+				jest.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
+
+				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataFreshTest } );
+				const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
+
+				expect( section.find( '.cdx-accordion__header__description' ).text() )
+					.toBe( 'This response was newly generated' );
+				const keys = section.find( '.cdx-accordion__content' )
+					.findAll( '.ext-wikilambda-app-function-metadata-item' );
+				expect( keys.map( ( key ) => key.text() ) ).toEqual( [
+					expect.stringContaining( 'Test call run with latest data:' ),
+					expect.stringContaining( 'Validation call run with latest data:' )
+				] );
+				expect( keys[ 0 ].text() ).toContain( '4 minutes ago' );
+				jest.useRealTimers();
+			} );
+
+			it( 'says that a newly run test used cached Wikidata entities, when it did (T445782)', () => {
+				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataFreshTestCachedEntities } );
+				const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
+
+				expect( section.find( '.cdx-accordion__header__description' ).text() )
+					.toBe( 'This response was newly generated, but used cached Wikidata entities' );
+			} );
+
+			it( 'does not call a test result newly generated when only one of its calls was (T445782)', () => {
+				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataPartlyFreshTest } );
+				const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
+
+				expect( section.find( '.cdx-accordion__header__description' ).text() )
+					.not.toBe( 'This response was newly generated' );
+			} );
+
+			it( 'renders the caching section for a newly generated test result read from the results table (T445782)', () => {
+				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataStoredFreshTest } );
+				const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
+
+				// The result itself came from the table, so it is not newly generated now
+				expect( section.find( '.cdx-accordion__header__description' ).text() )
+					.toBe( 'This response was retrieved from the cache' );
+				const keys = section.find( '.cdx-accordion__content' )
+					.findAll( '.ext-wikilambda-app-function-metadata-item' );
+				expect( keys.map( ( key ) => key.text() ) ).toEqual( [
+					expect.stringContaining( 'Test call run with latest data:' ),
+					expect.stringContaining( 'Validation call run with latest data:' ),
+					expect.stringContaining( 'Cached test result:' )
+				] );
+			} );
+
 			it( 'emits freshen-result when the freshen result button is clicked', async () => {
 				store.userHasRight = createGettersWithFunctionsMock( true );
 
