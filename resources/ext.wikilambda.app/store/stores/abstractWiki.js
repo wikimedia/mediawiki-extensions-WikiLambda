@@ -748,12 +748,18 @@ const abstractWikiStore = {
 			const isUnchangedUndo = !!undo &&
 				JSON.stringify( content ) === JSON.stringify( JSON.parse( loadedContent ) );
 
+			// (T442013) If the new article is a copy of another article, the server tags the copy
+			const cloneFrom = this.cloneSource ?
+				buildAbstractWikiTitle( this.getAbstractWikipediaNamespace, this.cloneSource ) :
+				undefined;
+
 			return saveAbstractWikiContent( {
 				title,
 				content,
 				summary: this.getAbstractEditSummary( summary ),
 				undo: isUnchangedUndo ? undo : undefined,
-				captcha
+				captcha,
+				cloneFrom
 			} );
 		},
 

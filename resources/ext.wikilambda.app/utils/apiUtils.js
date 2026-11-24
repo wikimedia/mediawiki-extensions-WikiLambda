@@ -585,6 +585,8 @@ const apiUtils = {
 	 * @param {Object|undefined} payload.undo The undo revisions ({ rev, after }), if the content
 	 *  is the unchanged content of an undo request
 	 * @param {Object|undefined} payload.captcha The CAPTCHA fields from ConfirmEdit's CaptchaWidget
+	 * @param {string|undefined} payload.cloneFrom The title of the copied article, if the new
+	 *  article is a copy of another article, for the copy tag (T442013)
 	 * @param {AbortSignal} payload.signal The AbortSignal to cancel the request
 	 * @return {Promise}
 	 */
@@ -596,6 +598,7 @@ const apiUtils = {
 		const contentParams = payload.undo ?
 			{ undo: payload.undo.rev, undoafter: payload.undo.after } :
 			{ text: JSON.stringify( payload.content, null, 4 ) };
+		const cloneParams = payload.cloneFrom ? { abstractwikiclonefrom: payload.cloneFrom } : {};
 
 		return new Promise( ( resolve, reject ) => {
 			api.postWithEditToken( Object.assign( {
@@ -604,7 +607,7 @@ const apiUtils = {
 				formatversion: '2',
 				summary: payload.summary || '',
 				title: payload.title
-			}, contentParams, payload.captcha ), {
+			}, contentParams, cloneParams, payload.captcha ), {
 				signal: payload.signal
 			} )
 				.then( ( data ) => {

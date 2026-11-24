@@ -252,6 +252,12 @@
 				"WikiPageFactory"
 			]
 		},
+		"AbstractCopyTagHooks": {
+			"class": "MediaWiki\\Extension\\WikiLambda\\HookHandler\\AbstractCopyTagHooks",
+			"services": [
+				"WikiLambdaMode"
+			]
+		},
 		"WikiLambdaCommunityConfigurationHooks": {
 			"class": "MediaWiki\\Extension\\WikiLambda\\HookHandler\\CommunityConfigurationHooks",
 			"services": [
@@ -282,6 +288,9 @@
 		}
 	},
 	"Hooks": {
+		"APIGetAllowedParams": "AbstractCopyTagHooks",
+		"ChangeTagsListActive": "AbstractCopyTagHooks",
+		"ListDefinedTags": "AbstractCopyTagHooks",
 		"PageSaveComplete": [
 			"ViewUrlCacheHandler",
 			"WikiLambdaCommunityConfigurationHooks",
@@ -311,7 +320,10 @@
 		"getUserPermissionsErrors": "PageEditingHandler",
 		"MultiContentSave": "PageEditingHandler",
 		"NamespaceIsMovable": "PageEditingHandler",
-		"RecentChange_save": "PagePostSaveHandler",
+		"RecentChange_save": [
+			"PagePostSaveHandler",
+			"AbstractCopyTagHooks"
+		],
 		"HtmlPageLinkRendererEnd": "PageRenderingHandler",
 		"SkinTemplateNavigation::Universal": [
 			"PageRenderingHandler",

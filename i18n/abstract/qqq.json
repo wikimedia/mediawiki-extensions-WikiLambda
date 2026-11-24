@@ -21,6 +21,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "Description shown under the heading of that section, explaining where the functions appear. (At the moment, the \"Add fragment\" button appears as a button with the plus sign at the bottom of the function calls list while editing an abstract article. See [https://phabricator.wikimedia.org/T438761 T438761].)\n\n{{doc-wikilambda}}",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "Hint shown with the function lookup field for this list only, explaining why the search offers fewer functions than elsewhere. Abstract Wikipedia puts the result of the function straight into an article, so the function has to return HTML.\n\n{{doc-wikilambda}}",
 	"content-model-abstractwiki": "The label used when describing the page contents for an Abstract Article.",
+	"tag-abstractwiki-copy": "Short description of the abstractwiki-copy tag. It is shown next to the edit that creates a new Abstract Article as a copy of another Abstract Article, e.g. in the page history and in recent changes. The tag exists only on the Abstract Wikipedia wiki.\n\nSee also:\n* {{msg-mw|tag-abstractwiki-copy-description}}",
+	"tag-abstractwiki-copy-description": "Long description of the abstractwiki-copy tag, shown on [[Special:Tags]].\n\nSee also:\n* {{msg-mw|tag-abstractwiki-copy}}",
 	"right-wikilambda-abstract-create": "{{doc-right|wikilambda-abstract-create}}",
 	"right-wikilambda-abstract-edit": "{{doc-right|wikilambda-abstract-edit}}",
 	"right-wikilambda-abstract-optin": "{{doc-right|wikilambda-abstract-optin}}",

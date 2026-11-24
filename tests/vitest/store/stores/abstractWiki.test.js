@@ -1142,6 +1142,23 @@ describe( 'abstractWiki Pinia store', () => {
 				);
 			} );
 
+			it( 'gives the copied article to the server, to tag the copy', async () => {
+				store.cloneSource = 'Q42';
+
+				await store.submitAbstractWikiContent( { summary: 'some summary' } );
+
+				expect( postWithEditTokenMock ).toHaveBeenCalledWith(
+					expect.objectContaining( { abstractwikiclonefrom: 'Abstract_Wikipedia:Q42' } ),
+					{ signal: undefined }
+				);
+			} );
+
+			it( 'does not give a copied article to the server when the article is not a copy', async () => {
+				await store.submitAbstractWikiContent( { summary: 'some summary' } );
+
+				expect( postWithEditTokenMock.mock.calls[ 0 ][ 0 ] ).not.toHaveProperty( 'abstractwikiclonefrom' );
+			} );
+
 			it( 'submits an unchanged undo as an undo', async () => {
 				Object.defineProperty( store, 'getWikilambdaConfig', {
 					value: {

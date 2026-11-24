@@ -44,5 +44,6 @@
 	"apihelp-abstractwiki_removal_reasons-param-titles": "The titles of the article, as the list holds them.",
 	"apihelp-abstractwiki_removal_reasons-param-reasons": "The reasons for the removal.",
 	"apihelp-abstractwiki_removal_reasons-param-other": "What the user wrote for the \"other\" reason. It becomes the comment of the log entry.",
-	"apihelp-abstractwiki_removal_reasons-example": "Give two reasons for removing the article Douglas Adams."
+	"apihelp-abstractwiki_removal_reasons-example": "Give two reasons for removing the article Douglas Adams.",
+	"apihelp-edit-param-abstractwikiclonefrom": "When creating a new Abstract Article as a copy of another Abstract Article, the title of the copied article. The edit then gets the abstractwiki-copy tag."
 }

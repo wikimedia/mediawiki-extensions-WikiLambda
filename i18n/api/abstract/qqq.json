@@ -47,5 +47,6 @@
 	"apihelp-abstractwiki_removal_reasons-param-titles": "{{doc-apihelp-param|abstractwiki_removal_reasons|titles}}\n\n{{doc-wikilambda}}",
 	"apihelp-abstractwiki_removal_reasons-param-reasons": "{{doc-apihelp-param|abstractwiki_removal_reasons|reasons}}\n\n{{doc-wikilambda}}",
 	"apihelp-abstractwiki_removal_reasons-param-other": "{{doc-apihelp-param|abstractwiki_removal_reasons|other}}\n\n{{doc-wikilambda}}",
-	"apihelp-abstractwiki_removal_reasons-example": "{{doc-apihelp-example|abstractwiki_removal_reasons}}\n\n{{doc-wikilambda}}"
+	"apihelp-abstractwiki_removal_reasons-example": "{{doc-apihelp-example|abstractwiki_removal_reasons}}\n\n{{doc-wikilambda}}",
+	"apihelp-edit-param-abstractwikiclonefrom": "{{doc-apihelp-param|edit|abstractwikiclonefrom}}\n\n{{doc-wikilambda}}"
 }
