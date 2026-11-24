@@ -679,5 +679,86 @@ describe( 'testResults Pinia store', () => {
 				expect( store.fetchZids ).toHaveBeenCalled();
 			} );
 		} );
+
+		describe( 'freshenTestResult (T445800)', () => {
+			const testResultZids = { zFunctionId: 'Z10000', zTesterId: 'Z10003', zImplementationId: 'Z10001' };
+			const key = 'Z10000:Z10003:Z10001';
+			let postMock, getSpy;
+
+			beforeEach( () => {
+				store.fetchZids = jest.fn();
+				store.clearErrors = jest.fn();
+				store.setError = jest.fn();
+				// The POST answers as the GET would
+				const answer = getMock.getMockImplementation();
+				postMock = jest.fn( ( params ) => answer( params ) );
+				getSpy = jest.fn();
+				mw.Api = jest.fn( () => ( {
+					get: getSpy,
+					post: postMock,
+					getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+				} ) );
+			} );
+
+			it( 'runs the pair again with the latest data and stores its new result', async () => {
+				store.zTesterResults[ key ] = Constants.Z_BOOLEAN_FALSE;
+
+				await store.freshenTestResult( testResultZids );
+
+				expect( getSpy ).not.toHaveBeenCalled();
+				expect( postMock ).toHaveBeenCalledWith( expect.objectContaining( {
+					wikilambda_perform_test_zfunction: 'Z10000',
+					wikilambda_perform_test_zimplementations: 'Z10001',
+					wikilambda_perform_test_ztesters: 'Z10003',
+					wikilambda_perform_test_fresh: true,
+					wikilambda_perform_test_token: 'csrf-token'
+				} ), { signal: undefined } );
+				expect( store.getZTesterResult( 'Z10000', 'Z10003', 'Z10001' ) ).toBe( true );
+				expect( store.setError ).not.toHaveBeenCalled();
+			} );
+
+			it( 'counts the pair as being tested while it runs', async () => {
+				const run = store.freshenTestResult( testResultZids );
+				expect( store.hasFlyingPromise( 'Z10000', 'Z10003', 'Z10001' ) ).toBe( true );
+
+				// A second request while it runs waits for the same run, and sends nothing
+				await Promise.all( [ run, store.freshenTestResult( testResultZids ) ] );
+				expect( postMock ).toHaveBeenCalledTimes( 1 );
+				expect( store.hasFlyingPromise( 'Z10000', 'Z10003', 'Z10001' ) ).toBe( false );
+			} );
+
+			it( 'shows the message of a refusal, e.g. the rate limit', async () => {
+				mw.Api = jest.fn( () => ( {
+					post: () => Promise.reject( new ApiError( 'ratelimited', {
+						error: { code: 'ratelimited', info: 'You have exceeded your rate limit.' }
+					} ) ),
+					getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+				} ) );
+
+				await store.freshenTestResult( testResultZids );
+
+				expect( store.setError ).toHaveBeenCalledWith( {
+					errorId: Constants.ERROR_IDS.TEST_RESULTS,
+					errorType: Constants.ERROR_TYPES.ERROR,
+					errorMessage: 'You have exceeded your rate limit.'
+				} );
+				expect( store.hasFlyingPromise( 'Z10000', 'Z10003', 'Z10001' ) ).toBe( false );
+			} );
+
+			it( 'shows a generic message for an internal error', async () => {
+				mw.Api = jest.fn( () => ( {
+					post: () => Promise.reject( new ApiError( 'internal_api_error_Exception', {
+						error: { code: 'internal_api_error_Exception', info: '[abc] Exception caught: something' }
+					} ) ),
+					getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+				} ) );
+
+				await store.freshenTestResult( testResultZids );
+
+				expect( store.setError ).toHaveBeenCalledWith( expect.objectContaining( {
+					errorMessage: 'Unable to run tests. Please reload.'
+				} ) );
+			} );
+		} );
 	} );
 } );

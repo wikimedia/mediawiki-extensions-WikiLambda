@@ -378,6 +378,46 @@ describe( 'apiUtils', () => {
 				language: 'en'
 			} ) ).rejects.toBeInstanceOf( ApiError );
 		} );
+
+		it( 'runs tests with a GET', async () => {
+			apiGetMock.mockResolvedValue( { query: { wikilambda_perform_test: [ { zTesterId: 'Z20' } ] } } );
+
+			await expect( apiUtils.performTests( {
+				functionZid: 'Z8',
+				implementations: [ 'Z14' ],
+				testers: [ 'Z20' ],
+				language: 'en'
+			} ) ).resolves.toEqual( [ { zTesterId: 'Z20' } ] );
+
+			expect( apiGetMock ).toHaveBeenCalledWith( expect.not.objectContaining( {
+				wikilambda_perform_test_fresh: expect.anything()
+			} ), { signal: undefined } );
+			expect( apiPostMock ).not.toHaveBeenCalled();
+		} );
+
+		it( 'asks for a fresh test result with a POST and a prefixed CSRF token (T445800)', async () => {
+			apiGetTokenMock.mockResolvedValue( 'csrf-token+\\' );
+			apiPostMock.mockResolvedValue( { query: { wikilambda_perform_test: [ { zTesterId: 'Z20' } ] } } );
+
+			await expect( apiUtils.performTests( {
+				functionZid: 'Z8',
+				implementations: [ 'Z14' ],
+				testers: [ 'Z20' ],
+				language: 'en',
+				fresh: true
+			} ) ).resolves.toEqual( [ { zTesterId: 'Z20' } ] );
+
+			expect( apiGetTokenMock ).toHaveBeenCalledWith( 'csrf' );
+			expect( apiPostMock ).toHaveBeenCalledWith( expect.objectContaining( {
+				action: 'wikilambda_perform_test',
+				wikilambda_perform_test_zfunction: 'Z8',
+				wikilambda_perform_test_zimplementations: 'Z14',
+				wikilambda_perform_test_ztesters: 'Z20',
+				wikilambda_perform_test_fresh: true,
+				wikilambda_perform_test_token: 'csrf-token+\\'
+			} ), { signal: undefined } );
+			expect( apiGetMock ).not.toHaveBeenCalled();
+		} );
 	} );
 
 	describe( 'fetchFunctionUsage', () => {

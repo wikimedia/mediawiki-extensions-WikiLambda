@@ -445,6 +445,92 @@ describe( 'dialog', () => {
 					.toBe( 'This response was retrieved from the cache' );
 			} );
 
+			describe( 'Run with latest data for a test result (T445800)', () => {
+				/**
+				 * Metadata of a test result with the given keys
+				 *
+				 * @param {Object} keys
+				 * @return {Object}
+				 */
+				const testMetadata = ( keys ) => ( {
+					Z1K1: { Z1K1: 'Z7', Z7K1: 'Z883', Z883K1: 'Z6', Z883K2: 'Z1' },
+					K1: [
+						{ Z1K1: 'Z7', Z7K1: 'Z882', Z882K1: 'Z6', Z882K2: 'Z1' },
+						...Object.keys( keys ).map( ( key ) => ( {
+							Z1K1: { Z1K1: 'Z7', Z7K1: 'Z882', Z882K1: 'Z6', Z882K2: 'Z1' },
+							K1: key,
+							K2: keys[ key ]
+						} ) )
+					]
+				} );
+				/**
+				 * Whether the Provenance section offers its button; no section offers none
+				 *
+				 * @param {Object} wrapper
+				 * @return {boolean}
+				 */
+				const offersFreshenButton = ( wrapper ) => wrapper.findAllComponents( { name: 'cdx-accordion' } )
+					.filter( ( section ) => section.find( '.cdx-accordion__header__title' ).text() === 'Provenance' )
+					.some( ( section ) => section.findComponent( { name: 'cdx-button' } ).exists() );
+
+				it( 'is offered for a stored test result that the parent can run again', async () => {
+					store.userHasRight = createGettersWithFunctionsMock( true );
+					const wrapper = renderFunctionMetadataDialog( {
+						metadata: metadata.metadataCachedTest,
+						canFreshenTest: true
+					} );
+
+					expect( offersFreshenButton( wrapper ) ).toBe( true );
+					await wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ]
+						.findComponent( { name: 'cdx-button' } ).trigger( 'click' );
+					expect( wrapper.emitted( 'freshen-result' ) ).toHaveLength( 1 );
+				} );
+
+				it( 'is not offered where the parent cannot run the test again', () => {
+					store.userHasRight = createGettersWithFunctionsMock( true );
+					const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataCachedTest } );
+
+					expect( offersFreshenButton( wrapper ) ).toBe( false );
+				} );
+
+				it( 'is not offered without the right', () => {
+					store.userHasRight = createGettersWithFunctionsMock( false );
+					const wrapper = renderFunctionMetadataDialog( {
+						metadata: metadata.metadataCachedTest,
+						canFreshenTest: true
+					} );
+
+					expect( offersFreshenButton( wrapper ) ).toBe( false );
+				} );
+
+				it( 'is not offered for a test result whose calls were both just newly generated', () => {
+					store.userHasRight = createGettersWithFunctionsMock( true );
+					const wrapper = renderFunctionMetadataDialog( {
+						metadata: testMetadata( {
+							testCallFreshResult: '2026-06-05T23:56:00Z',
+							validationCallFreshResult: '2026-06-05T23:57:00Z'
+						} ),
+						canFreshenTest: true
+					} );
+
+					expect( offersFreshenButton( wrapper ) ).toBe( false );
+				} );
+
+				it( 'is offered again once that newly generated result has been stored', () => {
+					store.userHasRight = createGettersWithFunctionsMock( true );
+					const wrapper = renderFunctionMetadataDialog( {
+						metadata: testMetadata( {
+							testCallFreshResult: '2026-06-05T23:56:00Z',
+							validationCallFreshResult: '2026-06-05T23:57:00Z',
+							testResultCachedOn: '2026-06-05T23:58:00Z'
+						} ),
+						canFreshenTest: true
+					} );
+
+					expect( offersFreshenButton( wrapper ) ).toBe( true );
+				} );
+			} );
+
 			it( 'emits freshen-result when the freshen result button is clicked', async () => {
 				store.userHasRight = createGettersWithFunctionsMock( true );
 

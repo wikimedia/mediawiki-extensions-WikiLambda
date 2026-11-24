@@ -375,37 +375,7 @@ module.exports = {
 			} );
 
 			return Promise.all( requests ).then( ( batchResults ) => {
-				const results = [].concat( ...batchResults );
-				const zids = [];
-				let hasPending = false;
-
-				results.forEach( ( testResult ) => {
-					const currentZid = this.getCurrentZObjectId;
-					// When the response id is null, is because we sent a literal.
-					// In that case, just replace with the current page Zid, which
-					// might be a stored Zid or a the null Z0:
-					const testKey = `${ testResult.zTesterId || currentZid }`;
-					const implementationKey = `${ testResult.zImplementationId || currentZid }`;
-					const key = `${ testResult.zFunctionId }:${ testKey }:${ implementationKey }`;
-
-					const result = hybridToCanonical( JSON.parse( testResult.validateStatus ) );
-					const metadata = hybridToCanonical( JSON.parse( testResult.testMetadata ) );
-
-					const isPending = hasPendingMetadata( metadata );
-					hasPending = hasPending || isPending;
-
-					// Collect zids
-					zids.push( testResult.zTesterId );
-					zids.push( testResult.zImplementationId );
-					zids.push( ...extractZIDs( result ) );
-					zids.push( ...extractZIDs( metadata ) );
-
-					// Store result
-					this.setZTesterResult( { key, result, metadata } );
-				} );
-
-				// Make sure that all returned Zids are in library.js
-				this.fetchZids( { zids: [ ...new Set( zids ) ] } );
+				const hasPending = this.storeTestRunResults( [].concat( ...batchResults ) );
 
 				// If we are in an edit page (testing an inline object), run the
 				// tests again if there are values still pending. The run counts
@@ -438,6 +408,94 @@ module.exports = {
 				// We also done; the caller must clear the results to try again
 				return true;
 			} );
+		},
+
+		/**
+		 * Stores the results that the wikilambda_perform_test API returned, and fetches the
+		 * Zids they mention.
+		 *
+		 * @param {Array} results Items of the API response
+		 * @return {boolean} Whether any of the results is still pending
+		 */
+		storeTestRunResults: function ( results ) {
+			const zids = [];
+			let hasPending = false;
+
+			results.forEach( ( testResult ) => {
+				const currentZid = this.getCurrentZObjectId;
+				// When the response id is null, is because we sent a literal.
+				// In that case, just replace with the current page Zid, which
+				// might be a stored Zid or a the null Z0:
+				const testKey = `${ testResult.zTesterId || currentZid }`;
+				const implementationKey = `${ testResult.zImplementationId || currentZid }`;
+				const key = `${ testResult.zFunctionId }:${ testKey }:${ implementationKey }`;
+
+				const result = hybridToCanonical( JSON.parse( testResult.validateStatus ) );
+				const metadata = hybridToCanonical( JSON.parse( testResult.testMetadata ) );
+
+				const isPending = hasPendingMetadata( metadata );
+				hasPending = hasPending || isPending;
+
+				// Collect zids
+				zids.push( testResult.zTesterId );
+				zids.push( testResult.zImplementationId );
+				zids.push( ...extractZIDs( result ) );
+				zids.push( ...extractZIDs( metadata ) );
+
+				// Store result
+				this.setZTesterResult( { key, result, metadata } );
+			} );
+
+			// Make sure that all returned Zids are in library.js
+			this.fetchZids( { zids: [ ...new Set( zids ) ] } );
+
+			return hasPending;
+		},
+
+		/**
+		 * Runs one saved test against one saved implementation again, now, with the latest
+		 * data, and shows its new result (T445800). The server stores the new result in
+		 * place of the old one in the test results table, so it is what others see too.
+		 *
+		 * While it runs, the pair counts as being tested (see hasFlyingPromise), so the
+		 * components show it as running. A refusal, e.g. the rate limit, shows the server's
+		 * own message rather than a generic one.
+		 *
+		 * @param {Object} payload
+		 * @param {string} payload.zFunctionId
+		 * @param {string} payload.zTesterId
+		 * @param {string} payload.zImplementationId
+		 * @return {Promise}
+		 */
+		freshenTestResult: function ( payload ) {
+			const key = `${ payload.zFunctionId }:${ payload.zTesterId }:${ payload.zImplementationId }`;
+			if ( this.testResultsPromises.has( key ) ) {
+				return this.testResultsPromises.get( key );
+			}
+
+			this.clearErrors( Constants.ERROR_IDS.TEST_RESULTS );
+			const run = performTests( {
+				functionZid: payload.zFunctionId,
+				language: this.getUserLangCode,
+				implementations: [ payload.zImplementationId ],
+				testers: [ payload.zTesterId ],
+				fresh: true
+			} ).then( ( results ) => {
+				this.storeTestRunResults( results );
+			} ).catch( ( /* ApiError */ error ) => {
+				this.setError( {
+					errorId: Constants.ERROR_IDS.TEST_RESULTS,
+					errorType: Constants.ERROR_TYPES.ERROR,
+					errorMessage: ( error.message && !error.isInternalApiError ) ?
+						error.message :
+						error.messageOrFallback( 'wikilambda-unknown-test-error-message' )
+				} );
+			} ).finally( () => {
+				this.testResultsPromises.delete( key );
+			} );
+
+			this.testResultsPromises.set( key, run );
+			return run;
 		},
 
 		/**

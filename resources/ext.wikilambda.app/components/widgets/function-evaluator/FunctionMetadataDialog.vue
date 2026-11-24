@@ -197,6 +197,15 @@ module.exports = exports = defineComponent( {
 			type: Boolean,
 			required: false,
 			default: false
+		},
+		/**
+		 * Whether the parent can run this test result again with the latest data, i.e. it is
+		 * the result of a saved test against a saved implementation (T445800)
+		 */
+		canFreshenTest: {
+			type: Boolean,
+			required: false,
+			default: false
 		}
 	},
 	emits: [ 'close-dialog', 'freshen-result' ],
@@ -1099,8 +1108,9 @@ module.exports = exports = defineComponent( {
 		 * * There's cached content:
 		 *   * either call result was retrieved from the cache (functionCallCachedOn key is present)
 		 *   * or call was executed with cached wikidata items (cachedWikidataEntities key is present)
-		 * * The metadata corresponds to a wikilambda_function_call execution (not to perform_tests)
-		 *   * there's no way to know this
+		 * * For a test result (T445800): the parent can run it again (canFreshenTest), and
+		 *   it is not completely newly generated: its result was stored, or one of its calls
+		 *   came from the cache, used cached Wikidata entities or was not stamped as fresh
 		 *
 		 * @return {Object|undefined}
 		 */
@@ -1113,13 +1123,22 @@ module.exports = exports = defineComponent( {
 			if ( keyValues.value.has( 'functionCallFreshResult' ) ) {
 				return undefined;
 			}
-			// Don't show freshen button if the response comes from performing a test
-			if (
-				keyValues.value.has( 'testCallCachedOn' ) ||
-				keyValues.value.has( 'validationCallCachedOn' ) ||
-				keyValues.value.has( 'testResultCachedOn' )
-			) {
-				return undefined;
+			// For a test result, only when it can be run again, and it is not fresh already
+			const testResultKeys = [
+				'testCallCachedOn',
+				'validationCallCachedOn',
+				'testResultCachedOn',
+				'testCallFreshResult',
+				'validationCallFreshResult'
+			];
+			if ( testResultKeys.some( ( key ) => keyValues.value.has( key ) ) ) {
+				const isNewlyGenerated = keyValues.value.has( 'testCallFreshResult' ) &&
+					keyValues.value.has( 'validationCallFreshResult' ) &&
+					[ 'testCallCachedOn', 'validationCallCachedOn', 'testResultCachedOn', 'cachedWikidataEntities' ]
+						.every( ( key ) => !keyValues.value.has( key ) );
+				if ( !props.canFreshenTest || isNewlyGenerated ) {
+					return undefined;
+				}
 			}
 			return {
 				type: 'button',

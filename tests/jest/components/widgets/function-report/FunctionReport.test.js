@@ -287,4 +287,46 @@ describe( 'FunctionReport', () => {
 			} );
 		} );
 	} );
+	describe( 'Run with latest data (T445800)', () => {
+		/**
+		 * Renders the report of an implementation page and opens the dialog of one test
+		 *
+		 * @return {Object} wrapper
+		 */
+		async function renderWithOpenDialog() {
+			store.getCurrentZObjectId = 'Z10001';
+			const wrapper = renderFunctionReport( {
+				functionZid: 'Z10000',
+				contentType: Constants.Z_IMPLEMENTATION
+			}, { global: { stubs: { 'wl-function-metadata-dialog': true } } } );
+			wrapper.findComponent( { name: 'wl-function-report-item' } )
+				.vm.$emit( 'set-keys', { implementationZid: 'Z10001', testerZid: 'Z10002' } );
+			await wrapper.vm.$nextTick();
+			return wrapper;
+		}
+
+		it( 'lets a view page run the open test again, and closes the dialog', async () => {
+			const wrapper = await renderWithOpenDialog();
+			const dialog = wrapper.findComponent( { name: 'wl-function-metadata-dialog' } );
+			expect( dialog.props( 'canFreshenTest' ) ).toBe( true );
+
+			dialog.vm.$emit( 'freshen-result' );
+			await wrapper.vm.$nextTick();
+
+			expect( store.freshenTestResult ).toHaveBeenCalledWith( {
+				zFunctionId: 'Z10000',
+				zTesterId: 'Z10002',
+				zImplementationId: 'Z10001'
+			} );
+			expect( dialog.props( 'open' ) ).toBe( false );
+		} );
+
+		it( 'does not offer it on an edit page, which tests the unsaved object', async () => {
+			store.getViewMode = false;
+			const wrapper = await renderWithOpenDialog();
+
+			expect( wrapper.findComponent( { name: 'wl-function-metadata-dialog' } ).props( 'canFreshenTest' ) )
+				.toBe( false );
+		} );
+	} );
 } );

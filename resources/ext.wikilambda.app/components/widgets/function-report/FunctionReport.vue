@@ -45,7 +45,9 @@
 					:header-text="activeImplementationLabelData"
 					:metadata="metadata"
 					:error-id="errorId"
+					:can-freshen-test="canFreshenTest"
 					@close-dialog="closeMetricsDialog"
+					@freshen-result="freshenTest"
 				></wl-function-metadata-dialog>
 			</ul>
 			<div v-else>
@@ -246,6 +248,27 @@ module.exports = exports = defineComponent( {
 			showMetrics.value = false;
 		}
 
+		/**
+		 * Whether the open result can be run again with the latest data: only on a view page,
+		 * as an edit page tests the unsaved object being edited (T445800)
+		 *
+		 * @return {boolean}
+		 */
+		const canFreshenTest = computed( () => store.getViewMode &&
+			!!activeTesterZid.value && !!activeImplementationZid.value );
+
+		/**
+		 * Closes the metrics dialog and runs its test again with the latest data (T445800)
+		 */
+		function freshenTest() {
+			store.freshenTestResult( {
+				zFunctionId: props.functionZid,
+				zTesterId: activeTesterZid.value,
+				zImplementationId: activeImplementationZid.value
+			} );
+			closeMetricsDialog();
+		}
+
 		// Test execution
 
 		/**
@@ -386,8 +409,10 @@ module.exports = exports = defineComponent( {
 		// Return all properties and methods for the template
 		return {
 			activeImplementationLabelData,
+			canFreshenTest,
 			closeMetricsDialog,
 			errorId,
+			freshenTest,
 			hasItems,
 			implementationZid,
 			isImplementationReport,

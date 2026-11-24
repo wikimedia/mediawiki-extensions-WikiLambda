@@ -185,4 +185,22 @@ describe( 'FunctionTesterTable', () => {
 
 		expect( dialog.props( 'open' ) ).toBeTruthy();
 	} );
+	it( 'runs the test again with the latest data when the dialog asks to (T445800)', async () => {
+		const wrapper = renderFunctionTesterTable();
+		const dialog = wrapper.findComponent( { name: 'wl-function-metadata-dialog' } );
+
+		// The function page only shows saved tests and implementations
+		expect( dialog.props( 'canFreshenTest' ) ).toBe( true );
+
+		wrapper.vm.showMetadata = true;
+		dialog.vm.$emit( 'freshen-result' );
+		await wrapper.vm.$nextTick();
+
+		expect( wrapper.vm.showMetadata ).toBe( false );
+		expect( store.freshenTestResult ).toHaveBeenCalledWith( {
+			zFunctionId: functionZid,
+			zTesterId: testerZid,
+			zImplementationId: implementationZid
+		} );
+	} );
 } );

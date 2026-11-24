@@ -290,24 +290,37 @@ const apiUtils = {
 	 * @param {Array} payload.implementations List of implementations to test
 	 * @param {Array} payload.testers List of tests to run
 	 * @param {string} payload.language The user language code
+	 * @param {boolean} [payload.fresh] Run the test again now with the latest data and store
+	 *   the new result; needs exactly one saved implementation and one saved test (T445800)
 	 * @param {AbortSignal} payload.signal The AbortSignal to cancel the request
 	 * @return {Promise}
 	 */
 	performTests: function ( payload ) {
 		const api = apiUtils.newApi();
+		const params = {
+			action: 'wikilambda_perform_test',
+			format: 'json',
+			formatversion: '2',
+			wikilambda_perform_test_zfunction: payload.functionZid,
+			wikilambda_perform_test_zimplementations: payload.implementations.join( '|' ),
+			wikilambda_perform_test_ztesters: payload.testers.join( '|' ),
+			uselang: payload.language
+		};
+
+		// A fresh test result is a POST with a CSRF token. We set the token as
+		// wikilambda_perform_test_token ourselves, because postWithToken would add
+		// the token parameter without the prefix
+		const options = { signal: payload.signal };
+		const request = !payload.fresh ?
+			api.get( params, options ) :
+			api.getToken( 'csrf' ).then( ( token ) => {
+				params.wikilambda_perform_test_fresh = true;
+				params.wikilambda_perform_test_token = token;
+				return api.post( params, options );
+			} );
 
 		return new Promise( ( resolve, reject ) => {
-			api.get( {
-				action: 'wikilambda_perform_test',
-				format: 'json',
-				formatversion: '2',
-				wikilambda_perform_test_zfunction: payload.functionZid,
-				wikilambda_perform_test_zimplementations: payload.implementations.join( '|' ),
-				wikilambda_perform_test_ztesters: payload.testers.join( '|' ),
-				uselang: payload.language
-			}, {
-				signal: payload.signal
-			} )
+			request
 				.then( ( data ) => {
 					if ( data.query.wikilambda_perform_test ) {
 						return resolve( data.query.wikilambda_perform_test );

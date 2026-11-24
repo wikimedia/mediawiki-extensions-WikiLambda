@@ -46,7 +46,9 @@
 			:header-text="implementationLabelData"
 			:metadata="testMetadata"
 			:error-id="errorId"
+			:can-freshen-test="true"
 			@close-dialog="showMetadata = false"
+			@freshen-result="freshenTest"
 		></wl-function-metadata-dialog>
 	</div>
 </template>
@@ -172,9 +174,22 @@ module.exports = exports = defineComponent( {
 			showMetadata.value = !showMetadata.value;
 		}
 
+		/**
+		 * Closes the metadata dialog and runs the test again with the latest data (T445800)
+		 */
+		function freshenTest() {
+			showMetadata.value = false;
+			store.freshenTestResult( {
+				zFunctionId: props.zFunctionId,
+				zTesterId: props.zTesterId,
+				zImplementationId: props.zImplementationId
+			} );
+		}
+
 		return {
 			detailsButtonLabel,
 			errorId,
+			freshenTest,
 			handleMessageIconClick,
 			hasApiErrors,
 			hasMetadata,
