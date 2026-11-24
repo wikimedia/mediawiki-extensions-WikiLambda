@@ -1019,6 +1019,7 @@ describe( 'abstractWiki Pinia store', () => {
 			let getTokenMock;
 
 			beforeEach( () => {
+				store.qid = mockQid;
 				store.fragments = {};
 				store.fragmentPromises = new Map();
 
@@ -1052,9 +1053,7 @@ describe( 'abstractWiki Pinia store', () => {
 				store.fragments = { [ `hash1:${ mockLang }` ]: { isPending: false, html: 'rendered' } };
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1069,9 +1068,7 @@ describe( 'abstractWiki Pinia store', () => {
 				};
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1081,9 +1078,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'sets fragments as loading before the request', async () => {
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1096,9 +1091,7 @@ describe( 'abstractWiki Pinia store', () => {
 				Object.defineProperty( store, 'getViewMode', { value: true } );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1121,9 +1114,7 @@ describe( 'abstractWiki Pinia store', () => {
 				store.revisionId = 100;
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1143,9 +1134,7 @@ describe( 'abstractWiki Pinia store', () => {
 				store.revisionId = 100;
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1156,9 +1145,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'makes the API call as a POST with a fragments array in edit mode', async () => {
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1187,9 +1174,7 @@ describe( 'abstractWiki Pinia store', () => {
 				};
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1211,9 +1196,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'processes each fragmnet response on success', async () => {
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1236,9 +1219,7 @@ describe( 'abstractWiki Pinia store', () => {
 				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1252,9 +1233,7 @@ describe( 'abstractWiki Pinia store', () => {
 				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1267,9 +1246,7 @@ describe( 'abstractWiki Pinia store', () => {
 				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1288,9 +1265,7 @@ describe( 'abstractWiki Pinia store', () => {
 				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1302,9 +1277,7 @@ describe( 'abstractWiki Pinia store', () => {
 			it( 'requests the fragments of a failed request again', async () => {
 				postMock.mockRejectedValueOnce( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
 				const payload = {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				};
@@ -1318,9 +1291,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'holds a promise for every requested fragment while the request runs', () => {
 				const promise = store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1333,9 +1304,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'clears loading state and promises in finally', async () => {
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1355,16 +1324,12 @@ describe( 'abstractWiki Pinia store', () => {
 				};
 
 				const first = store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
 				const second = store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1384,9 +1349,7 @@ describe( 'abstractWiki Pinia store', () => {
 				getMock.mockResolvedValue( { abstractwiki_fetch_section: { [ ledeQid ]: rendered } } );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments: [ ...fragments, fragments[ 0 ] ],
 					fragmentHashes: [ ...fragmentHashes, 'hash1' ]
 				} );
@@ -1401,9 +1364,7 @@ describe( 'abstractWiki Pinia store', () => {
 				store.fragmentPromises.set( `hash1:${ mockLang }`, Promise.resolve() );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments,
 					fragmentHashes
 				} );
@@ -1743,9 +1704,7 @@ describe( 'abstractWiki Pinia store', () => {
 				Object.defineProperty( store, 'getViewMode', { value: false, configurable: true } );
 
 				await store.fetchSectionPreview( {
-					topic: mockQid,
 					section: ledeQid,
-					language: mockLang,
 					fragments: [ { Z1K1: 'Z7', Z7K1: 'Z401' } ],
 					fragmentHashes: [ 'hash1' ]
 				} );
@@ -1878,12 +1837,11 @@ describe( 'abstractWiki Pinia store', () => {
 			const fragmentKey = `suchgood#:${ mockLang }`;
 			const payload = {
 				fragmentHash: 'suchgood#',
-				qid: mockQid,
-				language: mockLang,
 				fragment: fragmentsOf( mockAbstractContentHybrid )[ 1 ]
 			};
 
 			beforeEach( () => {
+				store.qid = mockQid;
 				store.fragments = {
 					[ fragmentKey ]: {
 						hasError: false,
@@ -1930,7 +1888,23 @@ describe( 'abstractWiki Pinia store', () => {
 				const job = store.enqueueFragmentPreview.mock.calls[ 0 ][ 0 ];
 				job();
 
-				expect( store.requestFragmentPreview ).toHaveBeenCalledWith( payload, job );
+				expect( store.requestFragmentPreview ).toHaveBeenCalledWith(
+					Object.assign( { qid: mockQid, language: mockLang }, payload ),
+					job
+				);
+			} );
+
+			it( 'renders in the preview language of the request, also when it changes in the queue', () => {
+				store.renderFragmentPreview( payload );
+				store.previewLanguageZid = 'Z1001';
+
+				const job = store.enqueueFragmentPreview.mock.calls[ 0 ][ 0 ];
+				job();
+
+				expect( store.requestFragmentPreview ).toHaveBeenCalledWith(
+					expect.objectContaining( { language: mockLang } ),
+					job
+				);
 			} );
 		} );
 
@@ -1941,8 +1915,6 @@ describe( 'abstractWiki Pinia store', () => {
 			const fragmentKey = `suchgood#:${ mockLang }`;
 			const payload = {
 				fragmentHash: 'suchgood#',
-				qid: mockQid,
-				language: mockLang,
 				fragment: fragmentsOf( mockAbstractContentHybrid )[ 1 ]
 			};
 
@@ -1954,6 +1926,7 @@ describe( 'abstractWiki Pinia store', () => {
 			}
 
 			beforeEach( () => {
+				store.qid = mockQid;
 				store.freshRequests = {};
 				store.processFragmentResponse = jest.fn();
 

@@ -45,7 +45,7 @@
 </template>
 
 <script>
-const { computed, defineComponent, inject, onMounted, watch } = require( 'vue' );
+const { computed, defineComponent, inject, onMounted } = require( 'vue' );
 
 const useStackedColumns = require( '../../composables/useStackedColumns.js' );
 const useMainStore = require( '../../store/index.js' );
@@ -84,10 +84,6 @@ module.exports = exports = defineComponent( {
 		section: {
 			type: Object,
 			required: true
-		},
-		language: {
-			type: String,
-			required: true
 		}
 	},
 	setup( props ) {
@@ -110,7 +106,7 @@ module.exports = exports = defineComponent( {
 		// title stays in sync with the rest of the generated text.
 		const abstractTitle = computed( () => store.getItemLabelData(
 			store.getAbstractWikiId,
-			store.getLanguageIsoCodeOfZLang( props.language )
+			store.getLanguageIsoCodeOfZLang( store.getPreviewLanguageZid )
 		) );
 
 		// Show when section has 2 or more pending fragments; when it has only one
@@ -119,7 +115,7 @@ module.exports = exports = defineComponent( {
 		// fragments and only 2 of them are pending, maybe also no point requesting
 		// the whole thing, and we can (and should) bother the user to click twice.
 		const hasSomePendingFragments = computed( () => (
-			store.getPendingCount( props.section.qid, props.language ) > 1 ) );
+			store.getPendingCount( props.section.qid, store.getPreviewLanguageZid ) > 1 ) );
 
 		// Section API errors
 		const sectionPath = computed( () => props.section.fragmentsPath.split( '.', 3 ).join( '.' ) );
@@ -132,12 +128,10 @@ module.exports = exports = defineComponent( {
 		function renderSectionPreview() {
 			store.clearErrors( sectionPath.value );
 			store.fetchSectionPreview( {
-				topic: store.getAbstractWikiId,
 				section: props.section.qid,
 				sectionPath: sectionPath.value,
 				fragments: fragmentList.value,
-				fragmentHashes: fragmentHashes.value,
-				language: props.language
+				fragmentHashes: fragmentHashes.value
 			} );
 		}
 
@@ -156,10 +150,8 @@ module.exports = exports = defineComponent( {
 		 */
 		function renderFragmentPreview( index ) {
 			store.renderFragmentPreview( {
-				qid: store.getAbstractWikiId,
 				fragment: fragmentList.value[ index ],
-				fragmentHash: fragmentHashes.value[ index ],
-				language: store.getPreviewLanguageZid
+				fragmentHash: fragmentHashes.value[ index ]
 			} );
 		}
 
@@ -171,16 +163,10 @@ module.exports = exports = defineComponent( {
 		 */
 		function requestFreshFragmentPreview( index ) {
 			store.requestFreshFragmentPreview( {
-				qid: store.getAbstractWikiId,
 				fragment: fragmentList.value[ index ],
-				fragmentHash: fragmentHashes.value[ index ],
-				language: store.getPreviewLanguageZid
+				fragmentHash: fragmentHashes.value[ index ]
 			} );
 		}
-
-		watch( () => props.language, () => {
-			renderSectionPreview();
-		} );
 
 		// Lifecycle
 		onMounted( async () => {

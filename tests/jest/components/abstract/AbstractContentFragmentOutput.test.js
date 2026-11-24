@@ -94,10 +94,8 @@ describe( 'AbstractContentFragmentOutput', () => {
 			await wrapper.find( '.ext-wikilambda-app-abstract-fragment-status-retry' ).trigger( 'click' );
 
 			expect( store.renderFragmentPreview ).toHaveBeenCalledWith( {
-				qid: 'Q42',
 				fragment: fragmentCall,
-				fragmentHash,
-				language: 'Z1002'
+				fragmentHash
 			} );
 		} );
 
@@ -325,10 +323,8 @@ describe( 'AbstractContentFragmentOutput', () => {
 			wrapper.findComponent( { name: 'wl-abstract-preview-provenance' } ).vm.$emit( 'request-fresh' );
 
 			expect( store.requestFreshFragmentPreview ).toHaveBeenCalledWith( {
-				qid: 'Q42',
 				fragment: fragmentCall,
-				fragmentHash,
-				language: 'Z1002'
+				fragmentHash
 			} );
 		} );
 

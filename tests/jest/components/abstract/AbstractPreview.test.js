@@ -186,6 +186,17 @@ describe( 'AbstractPreview', () => {
 		expect( store.getLabelDataForLangCode ).toHaveBeenCalledWith( 'Z11926' );
 	} );
 
+	it( 'requests each section again when the preview language changes', async () => {
+		store.fetchSectionPreview = jest.fn();
+		const wrapper = renderPreview();
+		expect( store.fetchSectionPreview ).toHaveBeenCalledTimes( 2 );
+
+		store.getPreviewLanguageZid = 'Z1001';
+		await wrapper.vm.$nextTick();
+
+		expect( store.fetchSectionPreview ).toHaveBeenCalledTimes( 4 );
+	} );
+
 	it( 'does not fetch the topic item label on mount', () => {
 		// The initial item fetch already requests it in the interface language
 		renderPreview();

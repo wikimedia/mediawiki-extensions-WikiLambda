@@ -664,20 +664,20 @@ const abstractWikiStore = {
 			return [ neededKeys, neededFragments ];
 		},
 		/**
-		 * Fetches all the fragments for a given topic/section/language in their current
-		 * stored state (success, failure, or pending).
+		 * Fetches all the fragments of a section of the article, in the preview
+		 * language, in their current stored state (success, failure, or pending).
 		 *
 		 * @param {Object} payload
-		 * @param {string} payload.topic
 		 * @param {string} payload.section
 		 * @param {string} payload.sectionPath
 		 * @param {Array} payload.fragments
 		 * @param {Object} payload.fragmentHashes
-		 * @param {string} payload.language
 		 * @return {Promise}
 		 */
 		fetchSectionPreview: async function ( payload ) {
-			const { section, language, fragments = [], fragmentHashes = [] } = payload;
+			const { section, fragments = [], fragmentHashes = [] } = payload;
+			const topic = this.getAbstractWikiId;
+			const language = this.getPreviewLanguageZid;
 
 			// If we are in view mode and the language is already fully fetched, do nothing
 			if ( this.getViewMode &&
@@ -711,7 +711,7 @@ const abstractWikiStore = {
 				// response goes to `processFragmentResponse`, which keeps the
 				// state of each fragment, not one value per key.
 				run: ( keysToFetch ) => this.requestSectionPreview( {
-					topic: payload.topic,
+					topic,
 					section,
 					sectionPath: payload.sectionPath,
 					language,
@@ -984,17 +984,23 @@ const abstractWikiStore = {
 			processNextJob();
 		},
 		/**
-		 * Call the API to render the Abstract Wiki fragment and
-		 * store the response in the state
+		 * Call the API to render the Abstract Wiki fragment, for the article in
+		 * the preview language, and store the response in the state
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.fragmentHash
-		 * @param {string} payload.qid
-		 * @param {string} payload.language
 		 * @param {Object} payload.fragment
 		 */
 		renderFragmentPreview: function ( payload ) {
-			const fragmentKey = `${ payload.fragmentHash }:${ payload.language }`;
+			// The request waits in the queue. Keep the language of now, so that
+			// the response goes to the key that the request is for.
+			const request = {
+				qid: this.getAbstractWikiId,
+				language: this.getPreviewLanguageZid,
+				fragment: payload.fragment,
+				fragmentHash: payload.fragmentHash
+			};
+			const fragmentKey = `${ request.fragmentHash }:${ request.language }`;
 
 			// A section request is already getting this fragment, exit
 			if ( this.fragmentPromises.has( fragmentKey ) ) {
@@ -1021,7 +1027,7 @@ const abstractWikiStore = {
 			eventLogUtils.submitInteraction( 'preview', this.getInteractionData, 'fragment_render' );
 
 			// Build request job and enqueue it
-			const job = () => this.requestFragmentPreview( payload, job );
+			const job = () => this.requestFragmentPreview( request, job );
 			this.enqueueFragmentPreview( job );
 		},
 		/**
@@ -1036,13 +1042,12 @@ const abstractWikiStore = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.fragmentHash
-		 * @param {string} payload.qid
-		 * @param {string} payload.language
 		 * @param {Object} payload.fragment
 		 * @return {Promise}
 		 */
 		requestFreshFragmentPreview: function ( payload ) {
-			const fragmentKey = `${ payload.fragmentHash }:${ payload.language }`;
+			const language = this.getPreviewLanguageZid;
+			const fragmentKey = `${ payload.fragmentHash }:${ language }`;
 
 			// One request at a time for each fragment
 			const current = this.freshRequests[ fragmentKey ];
@@ -1056,8 +1061,8 @@ const abstractWikiStore = {
 			};
 
 			return runAbstractWikiFragment( {
-				language: payload.language,
-				qid: payload.qid,
+				language,
+				qid: this.getAbstractWikiId,
 				fragment: payload.fragment,
 				fresh: true
 			} ).then( ( data ) => {

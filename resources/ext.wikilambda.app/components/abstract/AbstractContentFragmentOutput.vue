@@ -114,20 +114,6 @@ module.exports = exports = defineComponent( {
 		);
 
 		/**
-		 * Returns the request to render this fragment in the preview language
-		 *
-		 * @return {Object}
-		 */
-		function getRenderPayload() {
-			return {
-				qid: store.getAbstractWikiId,
-				fragment: props.fragment,
-				fragmentHash: props.fragmentHash,
-				language: store.getPreviewLanguageZid
-			};
-		}
-
-		/**
 		 * Render the fragment again. A fragment without a hash is new, and has
 		 * no content to render yet.
 		 */
@@ -135,7 +121,7 @@ module.exports = exports = defineComponent( {
 			if ( !props.fragmentHash ) {
 				return;
 			}
-			store.renderFragmentPreview( getRenderPayload() );
+			store.renderFragmentPreview( { fragment: props.fragment, fragmentHash: props.fragmentHash } );
 		}
 
 		// Provenance popover
@@ -153,7 +139,7 @@ module.exports = exports = defineComponent( {
 		 * for it in the provenance popover (T441584)
 		 */
 		function requestFreshPreview() {
-			store.requestFreshFragmentPreview( getRenderPayload() );
+			store.requestFreshFragmentPreview( { fragment: props.fragment, fragmentHash: props.fragmentHash } );
 		}
 
 		// Generated text

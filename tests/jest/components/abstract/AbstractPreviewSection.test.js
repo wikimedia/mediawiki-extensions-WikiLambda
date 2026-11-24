@@ -11,9 +11,7 @@ const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.j
 const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
 const AbstractPreviewSection = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewSection.vue' );
 
-const mockQid = 'Q42';
 const ledeQid = 'Q8776414';
-const mockLang = 'Z1002';
 
 const mockLedeSection = {
 	qid: ledeQid,
@@ -48,7 +46,6 @@ describe( 'AbstractPreviewSection', () => {
 		return shallowMount( AbstractPreviewSection, {
 			props: {
 				section: mockLedeSection,
-				language: mockLang,
 				...props
 			},
 			global: {
@@ -105,7 +102,8 @@ describe( 'AbstractPreviewSection', () => {
 		expect( store.getItemLabelData ).toHaveBeenCalledWith( 'Q42', 'en' );
 
 		store.getLanguageIsoCodeOfZLang.mockReturnValue( 'ar' );
-		await wrapper.setProps( { language: 'Z1832' } );
+		store.getPreviewLanguageZid = 'Z1832';
+		await wrapper.vm.$nextTick();
 
 		expect( store.getLanguageIsoCodeOfZLang ).toHaveBeenCalledWith( 'Z1832' );
 		expect( store.getItemLabelData ).toHaveBeenCalledWith( 'Q42', 'ar' );
@@ -207,22 +205,11 @@ describe( 'AbstractPreviewSection', () => {
 	it( 'calls fetchSectionPreview on mount', () => {
 		renderSection();
 		expect( store.fetchSectionPreview ).toHaveBeenCalledWith( {
-			topic: mockQid,
 			section: mockLedeSection.qid,
 			sectionPath: `abstractwiki.sections.${ ledeQid }`,
 			fragments: mockLedeSection.fragments.slice( 1 ),
-			fragmentHashes: [ 'hash1', 'hash2' ],
-			language: mockLang
+			fragmentHashes: [ 'hash1', 'hash2' ]
 		} );
-	} );
-
-	it( 'calls fetchSectionPreview when language changes', async () => {
-		wrapper = renderSection();
-		store.fetchSectionPreview.mockClear();
-
-		await wrapper.setProps( { language: 'Z1003' } );
-
-		expect( store.fetchSectionPreview ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	// Fragment events
@@ -235,10 +222,8 @@ describe( 'AbstractPreviewSection', () => {
 		await fragments[ 0 ].trigger( 'retry' );
 
 		expect( store.renderFragmentPreview ).toHaveBeenCalledWith( {
-			qid: mockQid,
 			fragment: mockLedeSection.fragments[ 1 ],
-			fragmentHash: 'hash1',
-			language: mockLang
+			fragmentHash: 'hash1'
 		} );
 	} );
 
@@ -250,10 +235,8 @@ describe( 'AbstractPreviewSection', () => {
 		await fragments[ 0 ].trigger( 'request-fresh' );
 
 		expect( store.requestFreshFragmentPreview ).toHaveBeenCalledWith( {
-			qid: mockQid,
 			fragment: mockLedeSection.fragments[ 1 ],
-			fragmentHash: 'hash1',
-			language: mockLang
+			fragmentHash: 'hash1'
 		} );
 	} );
 } );

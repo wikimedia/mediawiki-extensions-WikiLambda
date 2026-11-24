@@ -38,7 +38,6 @@
 						v-for="section in sections"
 						:key="`${section.index}-${section.qid}-${previewLanguageZid}`"
 						:section="section"
-						:language="previewLanguageZid"
 						class="ext-wikilambda-app-abstract-preview__section"
 					></wl-abstract-preview-section>
 					<wl-abstract-preview-highlight-layer></wl-abstract-preview-highlight-layer>
