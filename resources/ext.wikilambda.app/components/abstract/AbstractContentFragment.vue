@@ -457,6 +457,17 @@ module.exports = exports = defineComponent( {
 			min-width: @min-size-interactive-touch;
 		}
 
+		// The menu shows at the end of the row, away from the expand toggle of
+		// the fragment. It stays first in the focus order, before the content.
+		.ext-wikilambda-app-abstract-content-fragment-menu {
+			order: 1;
+		}
+
+		// The content keeps space from the selection marker on the start edge
+		.ext-wikilambda-app-abstract-content-fragment-content {
+			padding-left: @spacing-50;
+		}
+
 		// A nested toggle stays in line with its label, which has the pointer
 		// height. The fragment's own toggle and menu keep their full height,
 		// so they do not stick out of the fragment.
