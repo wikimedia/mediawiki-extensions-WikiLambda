@@ -171,6 +171,33 @@ class SpecialListObjectsByTypeTest extends SpecialPageTestBase {
 		);
 	}
 
+	public function testExecute_typeIntro_linksToTypeAndShowsItsDescription() {
+		$status = $this->editPage( 'Z10006', json_encode( [
+			'Z1K1' => 'Z2',
+			'Z2K1' => [ 'Z1K1' => 'Z6', 'Z6K1' => 'Z10006' ],
+			'Z2K2' => [ 'Z1K1' => 'Z4', 'Z4K1' => 'Z10006', 'Z4K2' => [ 'Z3' ], 'Z4K3' => 'Z101' ],
+			'Z2K3' => [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11',
+				[ 'Z1K1' => 'Z11', 'Z11K1' => 'Z1002', 'Z11K2' => 'Test type' ]
+			] ],
+			'Z2K4' => [ 'Z1K1' => 'Z32', 'Z32K1' => [ 'Z31' ] ],
+			'Z2K5' => [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11',
+				[ 'Z1K1' => 'Z11', 'Z11K1' => 'Z1002', 'Z11K2' => 'A <b>type</b> for testing' ]
+			] ],
+		] ), 'type Z10006', NS_MAIN, $this->getTestUser( [ 'functioneer' ] )->getAuthority() );
+		$this->assertStatusGood( $status );
+
+		[ $html ] = $this->executeSpecialPage( 'Z10006' );
+		$this->assertMatchesRegularExpression( '/<a [^>]*title="Z10006"[^>]*>Test type<\/a>/', $html );
+		// The description is user content, so it is escaped
+		$this->assertStringContainsString( 'A &lt;b>type&lt;/b> for testing', $html );
+	}
+
+	public function testExecute_typeIntro_isLeftOutForATypeThatIsNotStored() {
+		// The test database has no Z4 page
+		[ $html ] = $this->executeSpecialPage( 'Z4' );
+		$this->assertStringNotContainsString( 'ext-wikilambda-special-objectsbytype-type', $html );
+	}
+
 	public function testExecute_typeRequestParam_overridesSubpage() {
 		$request = new FauxRequest( [ 'type' => 'Z8' ] );
 		[ $html ] = $this->executeSpecialPage( 'Z4', $request );

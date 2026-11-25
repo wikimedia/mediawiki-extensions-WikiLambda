@@ -15,11 +15,14 @@ use MediaWiki\Extension\WikiLambda\Pagers\BasicZObjectPager;
 use MediaWiki\Extension\WikiLambda\Registry\ZLangRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
+use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContent;
 use MediaWiki\Extension\WikiLambda\ZObjectStore;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
+use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\Language\LanguageFallback;
 use MediaWiki\SpecialPage\SpecialPage;
+use MediaWiki\Title\TitleValue;
 use MediaWiki\User\User;
 
 class SpecialListObjectsByType extends SpecialPage {
@@ -160,8 +163,9 @@ class SpecialListObjectsByType extends SpecialPage {
 			$filters
 		);
 
-		// Add the header form
+		// Add the header form, then say what the Type is
 		$output->addHTML( $this->getHeaderForm( $type, $returnType, $orderby ) );
+		$output->addHTML( $this->getTypeIntro( $type ) );
 
 		// Add the top pagination controls
 		$output->addHTML( $pager->getNavigationBar() );
@@ -172,6 +176,34 @@ class SpecialListObjectsByType extends SpecialPage {
 
 		// Add bottom pagination controls
 		$output->addWikiTextAsInterface( $pager->getBottomLinks() );
+	}
+
+	/**
+	 * Link to the listed Type, followed by its description if it has one.
+	 *
+	 * @param string $typeZid
+	 * @return string HTML, or an empty string if the Type can't be loaded
+	 */
+	private function getTypeIntro( string $typeZid ): string {
+		$typeContent = $this->zObjectStore->fetchZObject( $typeZid );
+		if ( !( $typeContent instanceof ZObjectContent ) ) {
+			return '';
+		}
+		$typeObject = $typeContent->getZObject();
+		if ( !$typeObject ) {
+			return '';
+		}
+		$language = $this->getLanguage();
+
+		$intro = $this->getLinkRenderer()->makeKnownLink(
+			new TitleValue( NS_MAIN, $typeZid ),
+			$typeObject->getLabel( $language, true ) ?? $typeZid
+		);
+		$description = $typeObject->getDescription( $language, true );
+		if ( $description ) {
+			$intro .= $this->msg( 'colon-separator' )->escaped() . Html::element( 'span', [], $description );
+		}
+		return Html::rawElement( 'p', [ 'class' => 'ext-wikilambda-special-objectsbytype-type' ], $intro );
 	}
 
 	/**
