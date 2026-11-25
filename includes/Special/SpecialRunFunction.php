@@ -10,14 +10,13 @@
 
 namespace MediaWiki\Extension\WikiLambda\Special;
 
-use MediaWiki\Extension\WikiLambda\Registry\ZLangRegistry;
-use MediaWiki\Extension\WikiLambda\UIUtils;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
-use MediaWiki\Html\Html;
+use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectEditingPageTrait;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\User\User;
 
 class SpecialRunFunction extends SpecialPage {
+	use ZObjectEditingPageTrait;
 
 	public function __construct() {
 		parent::__construct( 'RunFunction' );
@@ -95,40 +94,9 @@ class SpecialRunFunction extends SpecialPage {
 
 		$this->addHelpLink( 'Help:Wikifunctions/Run function' );
 
-		// TODO (T362240): Can we re-use parts of ZObjectEditingPageTrait rather than re-use?
-		$userLang = $this->getLanguage();
-
-		// Fallback no-JS notice.
-		$output->addHtml( Html::rawElement(
-			'noscript',
-			[],
-			$this->msg( 'wikilambda-nojs' )->inLanguage( $userLang )->parse()
-		) );
-		// Vue app element with Codex progress indicator
-		$loadingMessage = $this->msg( 'wikilambda-loading' )->inLanguage( $userLang )->text();
-		$output->addHtml( Html::rawElement(
-			'div',
-			[ 'id' => 'ext-wikilambda-app' ],
-			UIUtils::createCodexProgressIndicator( $loadingMessage )
-		) );
-
-		$userLangCode = $userLang->getCode();
-
-		$zLangRegistry = ZLangRegistry::singleton();
-		// If the userLang isn't recognised (e.g. it's qqx, or a language we don't support yet, or it's
-		// nonsense), then fall back to English.
-		$userLangZid = $zLangRegistry->getLanguageZidFromCode( $userLangCode, true );
-		// Normalise our used language code from what the Language object says
-		$userLangCode = $zLangRegistry->getLanguageCodeFromZid( $userLangZid );
-
-		$editingData = [
-			'zlang' => $userLangCode,
-			'zlangZid' => $userLangZid,
+		$this->generateZObjectPayload( $this->getContext(), $output, [
 			'createNewPage' => false,
 			'runFunction' => true,
-			'viewmode' => false
-		];
-
-		$output->addJsConfigVars( 'wgWikiLambda', $editingData );
+		] );
 	}
 }
