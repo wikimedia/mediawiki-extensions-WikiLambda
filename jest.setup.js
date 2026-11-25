@@ -126,6 +126,10 @@ class Mocki18n {
 	parse() {
 		return this.text();
 	}
+
+	exists() {
+		return Object.prototype.hasOwnProperty.call( englishMessages, this.string );
+	}
 }
 
 // Stable Test Kitchen instrument stub, shared across getInstrument() calls so

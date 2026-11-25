@@ -1998,6 +1998,19 @@ describe( 'abstractWiki Pinia store', () => {
 				);
 			} );
 
+			it( 'shows the unknown error message when the failure has a message key that is not a message', async () => {
+				respondWith( {
+					success: false,
+					value: { msg: 'not-a-message-key', httpStatusCode: 500, params: [] }
+				} );
+
+				await store.requestFreshFragmentPreview( payload );
+
+				expect( store.freshRequests[ fragmentKey ].error ).toBe(
+					mw.message( 'apierror-abstractwiki_run_fragment-unknown-error' ).text()
+				);
+			} );
+
 			it( 'keeps the render when the request fails, e.g. at the rate limit, and keeps its message', async () => {
 				postMock.mockRejectedValue( 'ratelimited' );
 

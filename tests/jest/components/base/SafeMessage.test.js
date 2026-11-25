@@ -40,10 +40,23 @@ describe( 'SafeMessage', () => {
 		// By default, echo the input back as the "sanitised" output
 		store.sanitiseHtml.mockImplementation( ( html ) => Promise.resolve( html ) );
 		global.mw.message = jest.fn().mockReturnValue( {
+			exists: jest.fn().mockReturnValue( true ),
 			params: jest.fn().mockReturnValue( {
 				parse: jest.fn().mockReturnValue( '<b>Some safe error message</b>' )
 			} )
 		} );
+	} );
+
+	it( 'renders a message key that is not a message as plain text', () => {
+		global.mw.message = jest.fn().mockReturnValue( {
+			exists: jest.fn().mockReturnValue( false )
+		} );
+		const wrapper = renderSafeMessage( {
+			error: new ErrorData( 'not-a-message-key', [], null, 'error' )
+		} );
+
+		expect( wrapper.find( 'span' ).text() ).toBe( 'not-a-message-key' );
+		expect( store.sanitiseHtml ).not.toHaveBeenCalled();
 	} );
 
 	it( 'renders without errors', () => {

@@ -1087,7 +1087,7 @@ const abstractWikiStore = {
 					return;
 				}
 				const value = ( data && data.value ) || {};
-				const message = value.msg ?
+				const message = value.msg && mw.message( value.msg ).exists() ?
 					mw.message( value.msg, ...( Array.isArray( value.params ) ? value.params : [] ) ) :
 					mw.message( 'apierror-abstractwiki_run_fragment-unknown-error' );
 				finish( message.text() );
