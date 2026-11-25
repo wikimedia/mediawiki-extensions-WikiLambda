@@ -199,6 +199,37 @@ class FunctionCallHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 	}
 
 	/**
+	 * Confirm that a 400 is returned when an enum input refers to an Object of another Type
+	 */
+	public function testExecute_enumInputOfWrongType() {
+		$this->insertZids( [ 'Z17', 'Z802', 'Z40', 'Z6' ] );
+
+		// Force-enable our code
+		$this->overrideConfigValue( 'WikiLambdaEnableClientMode', true );
+
+		$ourCall = $this->standardCall;
+
+		$ourCall['pathParams']['zid'] = 'Z802';
+		$ourCall['pathParams']['arguments'] = implode( '|', [
+			// Z6/String is a Type, not a Boolean
+			base64_encode( 'Z6' ),
+			base64_encode( 'true' ),
+			base64_encode( 'false' )
+		] );
+
+		$request = new RequestData( $ourCall );
+		$handler = new FunctionCallHandler( $this->tracer, $this->zobjectStore );
+
+		try {
+			$this->executeHandler( $handler, $request );
+			$this->fail( 'Expected an argument type mismatch error' );
+		} catch ( LocalizedHttpException $exception ) {
+			// Assert Z506/Argument type mismatch
+			$this->assertHttpAndZError( [ 400, 'Z506', [ 'target' => 'Z802', 'mode' => 'input' ] ], $exception );
+		}
+	}
+
+	/**
 	 * Confirm that a 400 is returned when the call has the wrong number of inputs (2 instead of 3)
 	 */
 	public function testExecute_tooFewInputs() {
@@ -343,7 +374,6 @@ class FunctionCallHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 
 	// TESTME: (!)Input Type isn't a Type
 	// TESTME: Input is a string
-	// TESTME: Input is an enum
 	// TESTME: Input is parsed
 
 	/**
@@ -913,6 +943,7 @@ class FunctionCallHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 		} else {
 			try {
 				$wrapper->isArgumentValidReference( ...$callArgs );
+				$this->fail( 'Expected an error' );
 			} catch ( LocalizedHttpException $exception ) {
 				$this->assertHttpAndZError( $expectedError, $exception );
 			}
