@@ -1031,8 +1031,10 @@ class ZObjectUtils {
 				return null;
 			}
 		}
-		// Ensure that keys are re-ordered to the logical sequence regardless of input order
-		rsort( $callInputTypes, SORT_NATURAL );
+		// List the argument types in the order of their keys (Z882K1, Z882K2, …), not sorted by
+		// type, so a typed pair (String, Boolean) is Z882(Z6,Z40) and (Boolean, String) is
+		// Z882(Z40,Z6). SORT_NATURAL keeps K10 after K2, for types with ten or more arguments.
+		ksort( $callInputTypes, SORT_NATURAL );
 		return $typeStringOrObject->{ ZTypeRegistry::Z_FUNCTIONCALL_FUNCTION }
 		   . '(' . implode( ',', $callInputTypes ) . ')';
 	}

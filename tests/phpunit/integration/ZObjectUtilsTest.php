@@ -1510,6 +1510,16 @@ class ZObjectUtilsTest extends WikiLambdaRepoModeIntegrationTestCase {
 			"Z882(Z40,Z6)"
 		];
 
+		yield 'Test typed pair calls with arguments in ascending order' => [
+			json_decode( '{ "Z1K1": "Z7", "Z7K1": "Z882", "Z882K1": "Z6", "Z882K2": "Z40" }' ),
+			"Z882(Z6,Z40)"
+		];
+
+		yield 'Test typed map calls' => [
+			json_decode( '{ "Z1K1": "Z7", "Z7K1": "Z883", "Z883K1": "Z6", "Z883K2": "Z6001" }' ),
+			"Z883(Z6,Z6001)"
+		];
+
 		yield 'Test nested typed pair calls' => [
 			// @phpcs:ignore Generic.Files.LineLength.TooLong
 			json_decode( '{ "Z1K1": "Z7", "Z7K1": "Z882", "Z882K1": { "Z1K1": "Z7", "Z7K1": "Z881", "Z881K1": "Z6" }, "Z882K2": "Z40" }' ),
