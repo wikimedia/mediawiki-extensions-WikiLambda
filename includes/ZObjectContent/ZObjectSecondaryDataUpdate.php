@@ -27,6 +27,7 @@ use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\Title\Title;
 use Psr\Log\LoggerInterface;
+use Wikimedia\Rdbms\IDBAccessObject;
 
 class ZObjectSecondaryDataUpdate extends DataUpdate {
 
@@ -206,23 +207,22 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 		// Type specific actions:
 		// ========================================================
 		// * Function / Implementation / Tester:
-		//   - clear test results cache
+		//   - clear the test results of older revisions; those of the latest one stay valid
 		// * Type:
 		//   - reconcile instanceofenum rows in wikilambda_zobject_join in place
 		switch ( $ztype ) {
 			case ZTypeRegistry::Z_FUNCTION:
-				// TODO (T338247): Only clear test results cache for the old revision, not the new one
-				$this->zObjectStore->deleteZFunctionFromZTesterResultsCache( $zid );
+				$this->zObjectStore->deleteZFunctionFromZTesterResultsCache( $zid, $this->getLatestRevisionId() );
 				break;
 
 			case ZTypeRegistry::Z_IMPLEMENTATION:
-				// TODO (T338247): Only clear test results cache for the old revision, not the new one
-				$this->zObjectStore->deleteZImplementationFromZTesterResultsCache( $zid );
+				$this->zObjectStore->deleteZImplementationFromZTesterResultsCache(
+					$zid, $this->getLatestRevisionId()
+				);
 				break;
 
 			case ZTypeRegistry::Z_TESTER:
-				// TODO (T338247): Only clear test results cache for the old revision, not the new one
-				$this->zObjectStore->deleteZTesterFromZTesterResultsCache( $zid );
+				$this->zObjectStore->deleteZTesterFromZTesterResultsCache( $zid, $this->getLatestRevisionId() );
 				break;
 
 			case ZTypeRegistry::Z_TYPE:
@@ -241,6 +241,15 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 			default:
 				// No action.
 		}
+	}
+
+	/**
+	 * The latest revision of the page, i.e. the one this update is for.
+	 *
+	 * @return int|null null if the page has no revision
+	 */
+	private function getLatestRevisionId(): ?int {
+		return $this->title->getLatestRevID( IDBAccessObject::READ_LATEST ) ?: null;
 	}
 
 	/**

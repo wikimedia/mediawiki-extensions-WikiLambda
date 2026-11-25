@@ -16,6 +16,7 @@ use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
 use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContent;
 use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectPage;
+use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectSecondaryDataUpdate;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZPersistentObject;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZResponseEnvelope;
 use MediaWiki\Extension\WikiLambda\ZObjectStore;
@@ -3023,6 +3024,70 @@ class ZObjectStoreTest extends WikiLambdaRepoModeIntegrationTestCase {
 		$res = $this->getZTesterResultsFromDB( 'Z410' );
 
 		$this->assertSame( 0, $res->numRows() );
+	}
+
+	/**
+	 * @dataProvider provideDeleteFromZTesterResultsCache_keepRevision
+	 */
+	public function testDeleteFromZTesterResultsCache_keepRevision(
+		string $method, string $refId, int $keepRevision, int $expectedRemaining
+	) {
+		// Function Z410 rev 1, Implementation Z401 rev 2, Testers Z402 rev 3, Z403 rev 4, Z404 rev 5
+		$this->injectZTesterResults();
+
+		$this->zobjectStore->$method( $refId, $keepRevision );
+
+		$this->assertSame( $expectedRemaining, $this->getZTesterResultsFromDB( 'Z410' )->numRows() );
+	}
+
+	public static function provideDeleteFromZTesterResultsCache_keepRevision() {
+		yield 'Function, keeping its revision' => [ 'deleteZFunctionFromZTesterResultsCache', 'Z410', 1, 3 ];
+		yield 'Function, keeping another revision' => [ 'deleteZFunctionFromZTesterResultsCache', 'Z410', 2, 0 ];
+		yield 'Implementation, keeping its revision' => [
+			'deleteZImplementationFromZTesterResultsCache', 'Z401', 2, 3
+		];
+		yield 'Implementation, keeping another revision' => [
+			'deleteZImplementationFromZTesterResultsCache', 'Z401', 3, 0
+		];
+		yield 'Tester, keeping its revision' => [ 'deleteZTesterFromZTesterResultsCache', 'Z402', 3, 3 ];
+		yield 'Tester, keeping another revision' => [ 'deleteZTesterFromZTesterResultsCache', 'Z402', 4, 2 ];
+	}
+
+	public function testSecondaryDataUpdate_keepsTesterResultsOfTheLatestRevision() {
+		$this->insertZids( [ 'Z1', 'Z4', 'Z6', 'Z8', 'Z17', 'Z801' ] );
+		$title = Title::newFromText( 'Z801', NS_MAIN );
+		$latestRevision = $title->getLatestRevID( IDBAccessObject::READ_LATEST );
+		$this->assertGreaterThan( 0, $latestRevision, 'Z801 is stored' );
+
+		$row = [
+			'wlztr_zfunction_zid' => 'Z801',
+			'wlztr_zimplementation_zid' => 'Z901',
+			'wlztr_zimplementation_revision' => 1,
+			'wlztr_ztester_zid' => 'Z8010',
+			'wlztr_ztester_revision' => 1,
+			'wlztr_pass' => 1,
+			'wlztr_returnobject' => self::$testResponse,
+		];
+		$this->getDb()->newInsertQueryBuilder()
+			->insertInto( 'wikilambda_ztester_results' )
+			->rows( [
+				[ 'wlztr_zfunction_revision' => $latestRevision ] + $row,
+				[ 'wlztr_zfunction_revision' => $latestRevision + 1000 ] + $row,
+			] )
+			->caller( __METHOD__ )->execute();
+
+		$content = $this->zobjectStore->fetchZObjectByTitle( $title );
+		$update = new ZObjectSecondaryDataUpdate(
+			$title, $content, $this->zobjectStore, WikiLambdaServices::getMemcachedWrapper()
+		);
+		$update->doUpdate();
+
+		$this->assertSame( [ (string)$latestRevision ], $this->getDb()->newSelectQueryBuilder()
+			->select( 'wlztr_zfunction_revision' )
+			->from( 'wikilambda_ztester_results' )
+			->where( [ 'wlztr_zfunction_zid' => 'Z801' ] )
+			->caller( __METHOD__ )->fetchFieldValues()
+		);
 	}
 
 	public function testFetchLanguageWithLabels() {

@@ -3069,44 +3069,54 @@ class ZObjectStore {
 	 * Remove a given ZFunction's results from the secondary tester results table.
 	 *
 	 * @param string $refId the ZID of the ZFunction whose results you wish to delete
+	 * @param int|null $keepRevision a revision of the ZFunction whose results to keep, if any
 	 * @return void
 	 */
-	public function deleteZFunctionFromZTesterResultsCache( string $refId ): void {
-		$dbw = $this->dbProvider->getPrimaryDatabase();
-
-		$dbw->newDeleteQueryBuilder()
-			->deleteFrom( 'wikilambda_ztester_results' )
-			->where( [ 'wlztr_zfunction_zid' => $refId ] )
-			->caller( __METHOD__ )->execute();
+	public function deleteZFunctionFromZTesterResultsCache( string $refId, ?int $keepRevision = null ): void {
+		$this->deleteFromZTesterResultsCache( 'wlztr_zfunction', $refId, $keepRevision );
 	}
 
 	/**
 	 * Remove a given ZImplementation's results from the secondary tester results table.
 	 *
 	 * @param string $refId the ZID of the ZImplementation whose results you wish to delete
+	 * @param int|null $keepRevision a revision of the ZImplementation whose results to keep, if any
 	 * @return void
 	 */
-	public function deleteZImplementationFromZTesterResultsCache( string $refId ): void {
-		$dbw = $this->dbProvider->getPrimaryDatabase();
-
-		$dbw->newDeleteQueryBuilder()
-			->deleteFrom( 'wikilambda_ztester_results' )
-			->where( [ 'wlztr_zimplementation_zid' => $refId ] )
-			->caller( __METHOD__ )->execute();
+	public function deleteZImplementationFromZTesterResultsCache( string $refId, ?int $keepRevision = null ): void {
+		$this->deleteFromZTesterResultsCache( 'wlztr_zimplementation', $refId, $keepRevision );
 	}
 
 	/**
 	 * Remove a given ZTester's results from the secondary tester results table.
 	 *
 	 * @param string $refId the ZID of the ZTester whose results you wish to delete
+	 * @param int|null $keepRevision a revision of the ZTester whose results to keep, if any
 	 * @return void
 	 */
-	public function deleteZTesterFromZTesterResultsCache( string $refId ): void {
+	public function deleteZTesterFromZTesterResultsCache( string $refId, ?int $keepRevision = null ): void {
+		$this->deleteFromZTesterResultsCache( 'wlztr_ztester', $refId, $keepRevision );
+	}
+
+	/**
+	 * Remove the tester results that use a given Function, Implementation or Tester,
+	 * except the results for the revision to keep.
+	 *
+	 * @param string $columnPrefix 'wlztr_zfunction', 'wlztr_zimplementation' or 'wlztr_ztester'
+	 * @param string $refId
+	 * @param int|null $keepRevision
+	 */
+	private function deleteFromZTesterResultsCache( string $columnPrefix, string $refId, ?int $keepRevision ): void {
 		$dbw = $this->dbProvider->getPrimaryDatabase();
+
+		$conditions = [ "{$columnPrefix}_zid" => $refId ];
+		if ( $keepRevision !== null ) {
+			$conditions[] = $dbw->expr( "{$columnPrefix}_revision", '!=', $keepRevision );
+		}
 
 		$dbw->newDeleteQueryBuilder()
 			->deleteFrom( 'wikilambda_ztester_results' )
-			->where( [ 'wlztr_ztester_zid' => $refId ] )
+			->where( $conditions )
 			->caller( __METHOD__ )->execute();
 	}
 
