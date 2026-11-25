@@ -360,7 +360,6 @@
 	"wikilambda-function-viewer-details-table-view-all": "View all",
 	"wikilambda-function-viewer-details-table-view-less": "View less",
 	"wikilambda-function-viewer-names-show-languages-button": "Show name in other languages",
-	"wikilambda-functioncall": "Function call",
 	"wikilambda-functioncall-error": "f:Special:MyLanguage/Help:Using_Wikifunctions",
 	"wikilambda-functioncall-error-bad-input-type": "f:Special:MyLanguage/Help:Using_Wikifunctions#Wrong_input_type",
 	"wikilambda-functioncall-error-bad-input-type-category": "Pages with Wikifunctions calls with bad input references",

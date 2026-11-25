@@ -377,7 +377,6 @@
 	"wikilambda-function-viewer-details-table-view-all": "Label for button to view all rows in a table",
 	"wikilambda-function-viewer-details-table-view-less": "Label for button to view less rows in a table",
 	"wikilambda-function-viewer-names-show-languages-button": "Show language button for rendering function name in other languages",
-	"wikilambda-functioncall": "Label for the word [[:meta:Abstract Wikipedia/Glossary#function call|function call]].\n\n{{doc-wikilambda}}",
 	"wikilambda-functioncall-error": "{{Ignored}}\nWikitext link to the Wikifunctions usage help page.",
 	"wikilambda-functioncall-error-bad-input-type": "{{Ignored}}\nWikitext link to the guide about errors caused by an input that references an object of the wrong type, in the Wikifunctions usage help page.",
 	"wikilambda-functioncall-error-bad-input-type-category": "A [[:mw:Special:MyLanguage/Help:Tracking categories|tracking category]] added to a page with a function call with a reference to a wrong input type. Please don't add namespace prefix.\n{{Tracking category name}}",
