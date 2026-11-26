@@ -16,6 +16,7 @@ use MediaWiki\Content\Content;
 use MediaWiki\Content\ContentHandler;
 use MediaWiki\Content\ContentSerializationException;
 use MediaWiki\Content\Renderer\ContentParseParams;
+use MediaWiki\Content\Transform\PreSaveTransformParams;
 use MediaWiki\Content\ValidationParams;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Context\RequestContext;
@@ -26,7 +27,9 @@ use MediaWiki\Extension\WikiLambda\Renderer\WikifunctionsFragmentImageRenderer;
 use MediaWiki\Extension\WikiLambda\UIUtils;
 use MediaWiki\Extension\WikiLambda\WikidataEntityLookup;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
+use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Html\Html;
+use MediaWiki\Json\FormatJson;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\ParserOutput;
@@ -172,6 +175,35 @@ class AbstractWikiContentHandler extends ContentHandler {
 		}
 
 		return StatusValue::newGood();
+	}
+
+	/**
+	 * Stores the fragments in canonical form, whatever key order the client sent,
+	 * so that each function call reads Z1K1, Z7K1 and then its arguments.
+	 *
+	 * @inheritDoc
+	 */
+	public function preSaveTransform( Content $content, PreSaveTransformParams $pstParams ): Content {
+		'@phan-var AbstractWikiContent $content';
+
+		if ( !$content->isValid() ) {
+			return $content;
+		}
+
+		// Decode to objects: canonicalize() sorts the keys of objects, not of associative arrays
+		$article = FormatJson::decode( $content->getText() );
+		$sentArticle = FormatJson::encode( $article );
+		foreach ( $article->sections as $section ) {
+			$section->fragments = ZObjectUtils::canonicalize( $section->fragments );
+		}
+
+		// Keep the text as sent, formatting included, when the fragments were already canonical
+		if ( FormatJson::encode( $article ) === $sentArticle ) {
+			return $content;
+		}
+
+		// Like the editor, keep HTML in the fragments readable instead of escaping "<", ">" and "&"
+		return new AbstractWikiContent( FormatJson::encode( $article, true, FormatJson::ALL_OK ) );
 	}
 
 	/**

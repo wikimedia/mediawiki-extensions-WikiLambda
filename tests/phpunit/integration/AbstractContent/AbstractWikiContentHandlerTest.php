@@ -12,6 +12,7 @@ namespace MediaWiki\Extension\WikiLambda\Tests\Integration;
 use InvalidArgumentException;
 use MediaWiki\Content\ContentSerializationException;
 use MediaWiki\Content\Renderer\ContentParseParams;
+use MediaWiki\Content\Transform\PreSaveTransformParamsValue;
 use MediaWiki\Content\ValidationParams;
 use MediaWiki\Content\WikitextContent;
 use MediaWiki\Context\IContextSource;
@@ -220,6 +221,63 @@ class AbstractWikiContentHandlerTest extends WikiLambdaAbstractModeIntegrationTe
 		$status = $handler->validateSave( $content, $validationParams );
 
 		$this->assertFalse( $status->isGood() );
+	}
+
+	private function makePreSaveTransformParams(): PreSaveTransformParamsValue {
+		return new PreSaveTransformParamsValue(
+			Title::newFromText( 'Q42', self::TEST_ABSTRACT_NS ),
+			$this->getTestUser()->getUser(),
+			$this->createMock( ParserOptions::class )
+		);
+	}
+
+	private static function makeArticleText( array $fragment ): string {
+		return FormatJson::encode( [
+			'qid' => 'Q42',
+			'sections' => [ 'Q8776414' => [ 'index' => 0, 'fragments' => [ 'Z89', $fragment ] ] ],
+		], true, FormatJson::ALL_OK );
+	}
+
+	public function testPreSaveTransform_canonicalizesFragments() {
+		$handler = $this->buildAbstractWikiContentHandler();
+		// Keys in alphabetical order, as some tools write them
+		$content = new AbstractWikiContent( self::makeArticleText( [
+			'Z1K1' => 'Z7',
+			'Z12345K1' => [ 'Z18K1' => 'Z825K2', 'Z1K1' => 'Z18' ],
+			'Z12345K2' => '<b>Douglas Adams</b>',
+			'Z7K1' => 'Z12345',
+		] ) );
+
+		$transformed = $handler->preSaveTransform( $content, $this->makePreSaveTransformParams() );
+
+		$this->assertSame( self::makeArticleText( [
+			'Z1K1' => 'Z7',
+			'Z7K1' => 'Z12345',
+			'Z12345K1' => [ 'Z1K1' => 'Z18', 'Z18K1' => 'Z825K2' ],
+			'Z12345K2' => '<b>Douglas Adams</b>',
+		] ), $transformed->getText() );
+	}
+
+	public static function provideUnchangedContent() {
+		return [
+			'canonical content' => [
+				self::makeArticleText( [ 'Z1K1' => 'Z7', 'Z7K1' => 'Z12345', 'Z12345K1' => 'Q42' ] )
+			],
+			'canonical content on one line' => [
+				'{"qid":"Q42","sections":{"Q8776414":{"index":0,"fragments":["Z89"]}}}'
+			],
+			'invalid content' => [ '{"qid":"Q42"}' ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideUnchangedContent
+	 */
+	public function testPreSaveTransform_unchanged( string $text ) {
+		$handler = $this->buildAbstractWikiContentHandler();
+		$content = new AbstractWikiContent( $text );
+
+		$this->assertSame( $content, $handler->preSaveTransform( $content, $this->makePreSaveTransformParams() ) );
 	}
 
 	public function testSupportsDirectEditing() {
