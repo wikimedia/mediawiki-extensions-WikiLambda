@@ -40,6 +40,8 @@ class FunctionUsagePager extends AlphabeticPager {
 		// The usage table is not on the local wiki's database.
 		$this->mDb = $usageStore->getReplicaDB();
 		parent::__construct( $context );
+		// The usage table is on a shared cluster, so cap a page at the largest size offered.
+		$this->setLimit( min( $this->mLimit, max( $this->mLimitsShown ) ) );
 	}
 
 	/** @inheritDoc */

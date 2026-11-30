@@ -11,6 +11,7 @@ namespace MediaWiki\Extension\WikiLambda\Tests\Integration\Special;
 
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\WikiLambda\ClientStorage\WikifunctionsUsageStore;
+use MediaWiki\Extension\WikiLambda\Pagers\FunctionUsagePager;
 use MediaWiki\Extension\WikiLambda\Special\SpecialFunctionUsage;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
 use MediaWiki\Request\FauxRequest;
@@ -159,6 +160,32 @@ class SpecialFunctionUsageTest extends SpecialPageTestBase {
 
 		$this->assertStringContainsString( 'Bas', $html );
 		$this->assertStringNotContainsString( 'High', $html );
+	}
+
+	public function testExecute_honoursARequestedPageSize() {
+		for ( $i = 1; $i <= 25; $i++ ) {
+			$this->usageStore->insertUsage( 'Z10012', 'enwiki', $i, NS_MAIN, null, "Sz$i" );
+		}
+
+		$request = new FauxRequest( [ 'limit' => '20' ] );
+		[ $html ] = $this->executeSpecialPage( 'Z10012', $request );
+
+		$this->assertStringContainsString( 'Sz20', $html );
+		$this->assertStringNotContainsString( 'Sz21', $html, 'Only 20 rows are shown' );
+		$this->assertMatchesRegularExpression(
+			'/<a href="[^"]*offset=enwiki%7C20&amp;limit=20"[^>]*mw-nextlink/',
+			$html,
+			'The page size stays on the continuation links'
+		);
+	}
+
+	public function testPager_capsAnOversizedPageSize() {
+		$context = new RequestContext();
+		$context->setRequest( new FauxRequest( [ 'limit' => '5000' ] ) );
+
+		$pager = new FunctionUsagePager( $context, $this->usageStore, 'Z10013' );
+
+		$this->assertSame( 500, $pager->getLimit() );
 	}
 
 	public function testExecute_oldNumericOffset_showsTheFirstPage() {
