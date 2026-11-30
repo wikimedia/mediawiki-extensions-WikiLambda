@@ -41482,6 +41482,78 @@
             "wlzl_return_type": null
         },
         {
+            "wlzl_zobject_zid": "Z2080",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "Keliko",
+            "wlzl_label_normalised": "keliko",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2080",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z2080",
+            "wlzl_label": "Kẹ̃lị̃kọ́",
+            "wlzl_label_normalised": "keliko",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2080",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "Z2080",
+            "wlzl_label_normalised": "z2080",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2080",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "kbo",
+            "wlzl_label_normalised": "kbo",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2081",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "Ogiek",
+            "wlzl_label_normalised": "ogiek",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2081",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z2081",
+            "wlzl_label": "Ogiek",
+            "wlzl_label_normalised": "ogiek",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2081",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "Z2081",
+            "wlzl_label_normalised": "z2081",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z2081",
+            "wlzl_type": "Z60",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "oki",
+            "wlzl_label_normalised": "oki",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
             "wlzl_zobject_zid": "Z6001",
             "wlzl_type": "Z4",
             "wlzl_language": "Z1002",
@@ -53606,6 +53678,14 @@
         {
             "wlzlangs_zid": "Z2079",
             "wlzlangs_language": "new-newa"
+        },
+        {
+            "wlzlangs_zid": "Z2080",
+            "wlzlangs_language": "kbo"
+        },
+        {
+            "wlzlangs_zid": "Z2081",
+            "wlzlangs_language": "oki"
         }
     ]
 }

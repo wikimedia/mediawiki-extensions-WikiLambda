@@ -1,12 +1,12 @@
 {
     "formatVersion": 1,
-    "functionSchemataSha": "3860251267941b884f3dec575a4058875e7e3cf7",
-    "pageCount": 1552,
+    "functionSchemataSha": "695092c0aaf9f271978635ddcab0f6f7c25ceba2",
+    "pageCount": 1554,
     "tableRowCounts": {
-        "wikilambda_zobject_labels": 5026,
+        "wikilambda_zobject_labels": 5034,
         "wikilambda_zobject_join": 454,
         "wikilambda_zobject_function_join": 136,
         "wikilambda_zobject_label_conflicts": 0,
-        "wikilambda_zlanguages": 1127
+        "wikilambda_zlanguages": 1129
     }
 }
