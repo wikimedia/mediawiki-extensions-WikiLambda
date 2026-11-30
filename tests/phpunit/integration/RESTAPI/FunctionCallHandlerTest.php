@@ -15,6 +15,7 @@ use MediaWiki\MainConfigNames;
 use MediaWiki\Rest\LocalizedHttpException;
 use MediaWiki\Rest\RequestData;
 use MediaWiki\Tests\Rest\Handler\HandlerTestTrait;
+use TestLogger;
 use Wikimedia\Message\MessageValue;
 use Wikimedia\Telemetry\SpanInterface;
 use Wikimedia\Telemetry\TracerInterface;
@@ -994,6 +995,39 @@ class FunctionCallHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 			[],
 			[ 'Z20010', 'Z20050' ]
 		];
+	}
+
+	/**
+	 * @dataProvider provideTestIsArgumentValidReference_nonEnumLog
+	 */
+	public function testIsArgumentValidReference_nonEnumLog(
+		string $typeZid,
+		string $providedArgument,
+		array $dependencies,
+		bool $expectNonEnumLog
+	) {
+		$this->insertZids( $dependencies );
+		$logger = new TestLogger( true );
+		$this->setLogger( 'WikiLambda', $logger );
+
+		$typeObject = $this->zobjectStore->fetchZObject( $typeZid )->getInnerZObject();
+		$handler = new FunctionCallHandler( $this->tracer, $this->zobjectStore );
+		$wrapper = TestingAccessWrapper::newFromObject( $handler );
+
+		$this->assertTrue(
+			$wrapper->isArgumentValidReference( $providedArgument, $typeObject, 'Z20040', $this->getSpanMock() )
+		);
+
+		$nonEnumLogs = array_filter(
+			$logger->getBuffer(),
+			static fn ( $entry ) => str_contains( $entry[1], 'of non-enum type' )
+		);
+		$this->assertSame( $expectNonEnumLog, (bool)$nonEnumLogs );
+	}
+
+	public static function provideTestIsArgumentValidReference_nonEnumLog() {
+		yield 'Enum type (Z40/Boolean) does not log' => [ 'Z40', 'Z41', [ 'Z40', 'Z41' ], false ];
+		yield 'Non-enum type logs' => [ 'Z20010', 'Z20050', [ 'Z20010', 'Z20050' ], true ];
 	}
 
 	/**
