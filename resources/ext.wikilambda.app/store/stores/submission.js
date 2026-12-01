@@ -21,6 +21,7 @@ const {
 	getZMonolingualLangValue,
 	getZStringTerminalValue,
 	getZReferenceTerminalValue,
+	hasReferenceTo,
 	validateFunctionCall
 } = require( '../../utils/zobjectUtils.js' );
 
@@ -168,6 +169,7 @@ module.exports = {
 				// Validate ZTester:
 				// * Tester function is not defined (Z20K1)
 				// * Tester call has undefined function call (Z20K2.Z7K1)
+				// * Tester call doesn't use the tester function (Z20K2)
 				// * Tester validation has undefined function call (Z20K3.Z7K1)
 				case Constants.Z_TESTER: {
 					// Validate: Target Function not defined
@@ -198,6 +200,22 @@ module.exports = {
 							isValid = false;
 						}
 					} );
+
+					// Validate: Tester call uses the target function, at any level;
+					// otherwise the test never runs the implementations
+					const targetFunctionZid = this.getCurrentTargetFunctionZid;
+					const isCallComplete = testerCallFields.every( ( field ) => field.isValid );
+					if ( targetFunctionZid && isCallComplete && !hasReferenceTo( testerCall, targetFunctionZid ) ) {
+						const callFunctionPath = [ ...testerCallKeyPath, Constants.Z_FUNCTION_CALL_FUNCTION ].join( '.' );
+						this.setError( {
+							errorId: callFunctionPath,
+							errorMessageKey: 'wikilambda-ztester-call-missing-target-function',
+							errorParams: [ this.getLabelData( targetFunctionZid ).label ],
+							errorType: Constants.ERROR_TYPES.ERROR
+						} );
+						validatedPaths.add( callFunctionPath );
+						isValid = false;
+					}
 
 					// Validate: Tester validation function call is set
 					const validationCall = innerObject[ Constants.Z_TESTER_VALIDATION ];

@@ -932,6 +932,37 @@ const zobjectUtils = {
 	},
 
 	/**
+	 * Returns whether the given object references the given Zid at any level,
+	 * e.g. whether a test call uses the function it tests, even in a nested call.
+	 * Strings/Z6 are values, not references, so they never match.
+	 *
+	 * The input object can be canonical or hybrid.
+	 *
+	 * @param {Object|Array|string} value
+	 * @param {string} zid
+	 * @return {boolean}
+	 */
+	hasReferenceTo: function ( value, zid ) {
+		if ( !value || typeof value !== 'object' ) {
+			return value === zid;
+		}
+
+		if ( Array.isArray( value ) ) {
+			return value.some( ( item ) => zobjectUtils.hasReferenceTo( item, zid ) );
+		}
+
+		const type = zobjectUtils.getZObjectType( value );
+		if ( type === Constants.Z_STRING ) {
+			return false;
+		}
+		if ( type === Constants.Z_REFERENCE ) {
+			return zobjectUtils.getZReferenceTerminalValue( value ) === zid;
+		}
+
+		return Object.keys( value ).some( ( key ) => zobjectUtils.hasReferenceTo( value[ key ], zid ) );
+	},
+
+	/**
 	 * Generic recursive walker for ZObjects.
 	 * Calls a callback for every object visited and returns the result of this
 	 * callback.

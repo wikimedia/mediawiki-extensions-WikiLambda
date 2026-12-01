@@ -722,6 +722,7 @@
 	"wikilambda-codeeditor-wikifunctions-debug-description": "Description shown next to the autocompletion entry for <code>Wikifunctions.Debug</code> in the code editor of a JavaScript or Python implementation. The method adds a message to the debug log, which the user sees in the metadata of the function call response. A link to {{msg-mw|wikilambda-editor-howto-implementation-text}} follows the description.\n\n{{doc-wikilambda}}",
 	"wikilambda-zobjectselector-label": "Label for the ZObject selector, that searches using labels and offers a list of existing ZObjects.\n\n{{doc-wikilambda}}",
 	"wikilambda-zobjectselector-no-results": "Message shown when the lookup call returns no results.\n\n{{doc-wikilambda}}",
+	"wikilambda-ztester-call-missing-target-function": "Error message for a ZTester whose call doesn't use the function being tested, neither directly nor in a nested call in one of its inputs.\n\nParams:\n* $1 - the label of the function being tested",
 	"wikilambda-ztester-missing-call-function": "Error message for a ZTester that is missing a call function",
 	"wikilambda-ztester-missing-validation-function": "Error message for a ZTester that is missing a validation function",
 	"wikilambda-ztyped-map-description": "Description used to inform user of what types are used in a map instance.\n\n{{Doc-wikilambda}}",

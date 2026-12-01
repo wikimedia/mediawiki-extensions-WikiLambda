@@ -2505,6 +2505,42 @@ describe( 'zobjectUtils', () => {
 		} );
 	} );
 
+	describe( 'hasReferenceTo', () => {
+		it( 'returns whether a terminal value is the Zid', () => {
+			expect( zobjectUtils.hasReferenceTo( undefined, 'Z10012' ) ).toBe( false );
+			expect( zobjectUtils.hasReferenceTo( 'Z10012', 'Z10012' ) ).toBe( true );
+			expect( zobjectUtils.hasReferenceTo( 'Z10000', 'Z10012' ) ).toBe( false );
+		} );
+
+		it( 'returns true for a function call to the Zid', () => {
+			const canonical = { Z1K1: 'Z7', Z7K1: 'Z10012', Z10012K1: 'abc' };
+			expect( zobjectUtils.hasReferenceTo( canonical, 'Z10012' ) ).toBe( true );
+			expect( zobjectUtils.hasReferenceTo( canonicalToHybrid( canonical ), 'Z10012' ) ).toBe( true );
+		} );
+
+		it( 'returns true for a nested function call to the Zid', () => {
+			const canonical = {
+				Z1K1: 'Z7',
+				Z7K1: 'Z10000',
+				Z10000K1: [ 'Z6', { Z1K1: 'Z7', Z7K1: 'Z10012', Z10012K1: 'ab' } ],
+				Z10000K2: 'cd'
+			};
+			expect( zobjectUtils.hasReferenceTo( canonical, 'Z10012' ) ).toBe( true );
+			expect( zobjectUtils.hasReferenceTo( canonicalToHybrid( canonical ), 'Z10012' ) ).toBe( true );
+		} );
+
+		it( 'returns false when the Zid is only a string value', () => {
+			const canonical = {
+				Z1K1: 'Z7',
+				Z7K1: 'Z10000',
+				Z10000K1: { Z1K1: 'Z7', Z7K1: 'Z10018', Z10018K1: 'ab' },
+				Z10000K2: { Z1K1: 'Z6', Z6K1: 'Z10012' }
+			};
+			expect( zobjectUtils.hasReferenceTo( canonical, 'Z10012' ) ).toBe( false );
+			expect( zobjectUtils.hasReferenceTo( canonicalToHybrid( canonical ), 'Z10012' ) ).toBe( false );
+		} );
+	} );
+
 	describe( 'hasArgumentReference', () => {
 		it( 'returns false for terminal and empty values', () => {
 			expect( zobjectUtils.hasArgumentReference( undefined ) ).toBe( false );

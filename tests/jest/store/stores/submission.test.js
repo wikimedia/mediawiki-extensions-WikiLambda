@@ -454,8 +454,8 @@ describe( 'zobject submission Pinia store', () => {
 						Z20K1: 'Z999',
 						Z20K2: {
 							Z1K1: 'Z7',
-							Z7K1: 'Z801',
-							Z801K1: 'foo'
+							Z7K1: 'Z999',
+							Z999K1: 'foo'
 						},
 						Z20K3: {
 							Z1K1: 'Z7',
@@ -536,14 +536,70 @@ describe( 'zobject submission Pinia store', () => {
 					expect( isValid ).toEqual( false );
 				} );
 
-				it( 'Sets error for a tester with missing validation', () => {
+				it( 'Does not set error for a tester that uses the function in a nested call', () => {
 					const storedTester = { Z2K2: {
 						Z1K1: 'Z20',
 						Z20K1: 'Z999',
 						Z20K2: {
 							Z1K1: 'Z7',
 							Z7K1: 'Z801',
-							Z801K1: 'foo'
+							Z801K1: { Z1K1: 'Z7', Z7K1: 'Z999', Z999K1: 'foo' }
+						},
+						Z20K3: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z866',
+							Z866K2: 'foo'
+						}
+					} };
+					Object.defineProperty( store, 'getJsonObject', {
+						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+					} );
+
+					const isValid = store.validateZObject();
+					expect( store.setError ).toHaveBeenCalledTimes( 0 );
+					expect( isValid ).toEqual( true );
+				} );
+
+				it( 'Sets error for a tester whose call does not use the function', () => {
+					const storedTester = { Z2K2: {
+						Z1K1: 'Z20',
+						Z20K1: 'Z999',
+						Z20K2: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z801',
+							Z801K1: { Z1K1: 'Z6', Z6K1: 'Z999' }
+						},
+						Z20K3: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z866',
+							Z866K2: 'foo'
+						}
+					} };
+					Object.defineProperty( store, 'getJsonObject', {
+						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+					} );
+
+					const mockError = {
+						errorId: 'main.Z2K2.Z20K2.Z7K1',
+						errorMessageKey: 'wikilambda-ztester-call-missing-target-function',
+						errorParams: [ 'Z999' ],
+						errorType: Constants.ERROR_TYPES.ERROR
+					};
+
+					const isValid = store.validateZObject();
+					expect( store.setError ).toHaveBeenCalledTimes( 1 );
+					expect( store.setError ).toHaveBeenCalledWith( mockError );
+					expect( isValid ).toEqual( false );
+				} );
+
+				it( 'Sets error for a tester with missing validation', () => {
+					const storedTester = { Z2K2: {
+						Z1K1: 'Z20',
+						Z20K1: 'Z999',
+						Z20K2: {
+							Z1K1: 'Z7',
+							Z7K1: 'Z999',
+							Z999K1: 'foo'
 						},
 						Z20K3: {
 							Z1K1: 'Z7',

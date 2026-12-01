@@ -1062,6 +1062,7 @@
 				"wikilambda-zimplementation-code-missing",
 				"wikilambda-zimplementation-code-language-missing",
 				"wikilambda-ztester-missing-call-function",
+				"wikilambda-ztester-call-missing-target-function",
 				"wikilambda-ztester-missing-validation-function",
 				"wikilambda-add-list-item-button",
 				"wikilambda-add-local-key-to-function-call",

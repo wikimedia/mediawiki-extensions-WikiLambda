@@ -705,6 +705,7 @@
 	"wikilambda-codeeditor-wikifunctions-debug-description": "Adds a message to the debug log in the response metadata.",
 	"wikilambda-zobjectselector-label": "Object",
 	"wikilambda-zobjectselector-no-results": "No results found.",
+	"wikilambda-ztester-call-missing-target-function": "The call doesn't use $1. Select it here, or use it in one of the inputs.",
 	"wikilambda-ztester-missing-call-function": "Call is empty. Please select a function.",
 	"wikilambda-ztester-missing-validation-function": "Result validation is empty. Please select a function.",
 	"wikilambda-ztyped-map-description": "Map of types",
