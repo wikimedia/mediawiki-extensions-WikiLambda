@@ -136,7 +136,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		$targetTitle = Title::newFromText( $this->functionZid, NS_MAIN );
 		if ( !$targetTitle || !( $targetTitle->exists() ) ) {
 			$this->dieWithError(
-				[ "wikilambda-performtest-error-unknown-zid", $this->functionZid ],
+				[ "apierror-wikilambda_perform_test-unknown-zid", $this->functionZid ],
 				null,
 				null,
 				HttpStatus::NOT_FOUND
@@ -152,7 +152,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		);
 		if ( !$targetObject ) {
 			$this->dieWithError(
-				[ "wikilambda-performtest-error-unknown-zid", $this->functionZid ],
+				[ "apierror-wikilambda_perform_test-unknown-zid", $this->functionZid ],
 				null,
 				null,
 				HttpStatus::NOT_FOUND
@@ -160,7 +160,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		}
 		if ( $targetObject->getZType() !== ZTypeRegistry::Z_FUNCTION ) {
 			$this->dieWithError(
-				[ "wikilambda-performtest-error-nonfunction", $this->functionZid ],
+				[ "apierror-wikilambda_perform_test-nonfunction", $this->functionZid ],
 				null,
 				null,
 				HttpStatus::BAD_REQUEST
@@ -442,7 +442,7 @@ class ApiPerformTest extends WikiLambdaApiBase {
 			return null;
 		}
 		return ZErrorFactory::createZErrorInstance( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, [
-			'message' => wfMessage( 'wikilambda-performtest-error-function-unused', $this->functionZid )->text()
+			'message' => wfMessage( 'apierror-wikilambda_perform_test-function-unused', $this->functionZid )->text()
 		] );
 	}
 
@@ -584,11 +584,11 @@ class ApiPerformTest extends WikiLambdaApiBase {
 			'wikilambda-create-implementation' :
 			'wikilambda-create-tester';
 		$nonObjectMessge = $isImplementation ?
-			'wikilambda-performtest-error-nonimplementation' :
-			'wikilambda-performtest-error-nontester';
+			'apierror-wikilambda_perform_test-nonimplementation' :
+			'apierror-wikilambda_perform_test-nontester';
 		$invalidObjectMessge = $isImplementation ?
-			'wikilambda-performtest-error-invalidimplementation' :
-			'wikilambda-performtest-error-invalidtester';
+			'apierror-wikilambda_perform_test-invalidimplementation' :
+			'apierror-wikilambda_perform_test-invalidtester';
 
 		// If object is a string, it was passed as a parameter in the request;
 		// decode it to see if it's a zid (persisted) or an inline object (not persisted)

@@ -55,7 +55,7 @@ class ApiPerformTestTest extends WikiLambdaApiTestCase {
 		$this->mockOrchestrator();
 		$this->mockJobQueueGroup();
 
-		$this->expectApiErrorCode( 'wikilambda-performtest-error-unknown-zid' );
+		$this->expectApiErrorCode( 'wikilambda_perform_test-unknown-zid' );
 
 		$this->doApiRequestWithToken( [
 			'action' => 'wikilambda_perform_test',
@@ -71,7 +71,7 @@ class ApiPerformTestTest extends WikiLambdaApiTestCase {
 		$this->mockOrchestrator();
 		$this->mockJobQueueGroup();
 
-		$this->expectApiErrorCode( 'wikilambda-performtest-error-nonfunction' );
+		$this->expectApiErrorCode( 'wikilambda_perform_test-nonfunction' );
 
 		$this->doApiRequestWithToken( [
 			'action' => 'wikilambda_perform_test',
