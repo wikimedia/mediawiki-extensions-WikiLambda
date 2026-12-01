@@ -104,6 +104,7 @@ class ZObjectContent extends AbstractContent {
 	 * don't pass successfully:
 	 * - ZPersistentObject description: validate the length of the description field
 	 * - ZPersistentObject name: validate the length of the name field
+	 * - ZPersistentObject description and name: no language may have an empty value
 	 *
 	 * @param MessageLocalizer $context The context of the action operation, for localisation of messages
 	 * @throws ZErrorException
@@ -139,6 +140,22 @@ class ZObjectContent extends AbstractContent {
 				$errors[] = ZErrorFactory::createZErrorInstance(
 					ZErrorTypeRegistry::Z_ERROR_UNKNOWN,
 					[ 'message' => $message ]
+				);
+			}
+		}
+
+		// (T342780) The editor drops empty names and descriptions; reject them from other clients too.
+		$emptyValueChecks = [
+			'wikilambda-validation-error-description-empty' => $this->getZObject()
+				->validateDescriptionNotEmpty( $context ),
+			'wikilambda-validation-error-name-empty' => $this->getZObject()
+				->validateLabelNotEmpty( $context ),
+		];
+		foreach ( $emptyValueChecks as $messageKey => $emptyLanguages ) {
+			foreach ( $emptyLanguages as $emptyLang ) {
+				$errors[] = ZErrorFactory::createZErrorInstance(
+					ZErrorTypeRegistry::Z_ERROR_UNKNOWN,
+					[ 'message' => $context->msg( $messageKey, $emptyLang )->text() ]
 				);
 			}
 		}

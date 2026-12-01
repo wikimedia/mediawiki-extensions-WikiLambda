@@ -112,15 +112,14 @@ class ZPersistentObject extends ZObject {
 	}
 
 	/**
-	 * Validate the length of a field in the ZMultiLingualString of this ZPersistentObject.
-	 * The field is validated for each language in the ZMultiLingualString.
+	 * Validate a ZMultiLingualString field of this ZPersistentObject, for each language in it.
 	 *
 	 * @param string $fieldName The name of the field to validate
-	 * @param int $length The maximum length of the field
+	 * @param callable(string):bool $isInvalid Whether a value in one language is invalid
 	 * @param MessageLocalizer|null $context The context of the action operation, for localisation of messages
 	 * @return array An array of invalid languages
 	 */
-	private function validateZMultilingualStringFieldLength( $fieldName, $length, $context = null ) {
+	private function validateZMultilingualStringField( $fieldName, callable $isInvalid, $context = null ) {
 		// If we have context available as IContextSource, get user language to localize language names
 		$userLang = ( $context instanceof IContextSource ) ? $context->getLanguage()->getCode() : null;
 
@@ -138,7 +137,7 @@ class ZPersistentObject extends ZObject {
 
 		$fieldValues = $this->data[$fieldName]->getValueAsList();
 		foreach ( $fieldValues as $lang => $value ) {
-			if ( strlen( $value ) > $length ) {
+			if ( $isInvalid( $value ) ) {
 				// get the language name from the language code
 				$langCode = $zLangRegistry->getLanguageCodeFromZid( $lang );
 				$langTitle = $services->getLanguageNameUtils()->getLanguageName( $langCode, $userLang );
@@ -156,8 +155,25 @@ class ZPersistentObject extends ZObject {
 	 * @return array An array of invalid languages
 	 */
 	public function validateDescriptionLength( $length, $context = null ) {
-		return $this->validateZMultilingualStringFieldLength(
-			ZTypeRegistry::Z_PERSISTENTOBJECT_DESCRIPTION, $length, $context );
+		return $this->validateZMultilingualStringField(
+			ZTypeRegistry::Z_PERSISTENTOBJECT_DESCRIPTION,
+			static fn ( $value ) => strlen( $value ) > $length,
+			$context
+		);
+	}
+
+	/**
+	 * Validates that no language of the description field for a persistent object is empty.
+	 *
+	 * @param MessageLocalizer|null $context The context of the action operation, for localisation of messages
+	 * @return array An array of invalid languages
+	 */
+	public function validateDescriptionNotEmpty( $context = null ) {
+		return $this->validateZMultilingualStringField(
+			ZTypeRegistry::Z_PERSISTENTOBJECT_DESCRIPTION,
+			static fn ( $value ) => $value === '',
+			$context
+		);
 	}
 
 	/**
@@ -168,8 +184,25 @@ class ZPersistentObject extends ZObject {
 	 * @return array An array of invalid languages
 	 */
 	public function validateLabelLength( $length, $context = null ) {
-		return $this->validateZMultilingualStringFieldLength(
-			ZTypeRegistry::Z_PERSISTENTOBJECT_LABEL, $length, $context );
+		return $this->validateZMultilingualStringField(
+			ZTypeRegistry::Z_PERSISTENTOBJECT_LABEL,
+			static fn ( $value ) => strlen( $value ) > $length,
+			$context
+		);
+	}
+
+	/**
+	 * Validates that no language of the label field for a persistent object is empty.
+	 *
+	 * @param MessageLocalizer|null $context The context of the action operation, for localisation of messages
+	 * @return array An array of invalid languages
+	 */
+	public function validateLabelNotEmpty( $context = null ) {
+		return $this->validateZMultilingualStringField(
+			ZTypeRegistry::Z_PERSISTENTOBJECT_LABEL,
+			static fn ( $value ) => $value === '',
+			$context
+		);
 	}
 
 	/**

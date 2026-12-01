@@ -786,6 +786,42 @@ class ZObjectStoreTest extends WikiLambdaRepoModeIntegrationTestCase {
 		$this->assertStringContainsString( "Description in English", $status->getErrors() );
 	}
 
+	public function testUpdateZObject_emptyLabel() {
+		$input = '{ "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z0" },'
+			. '"Z2K2": "hello",'
+			. '"Z2K3": {"Z1K1": "Z12", "Z12K1": [ "Z11", { "Z1K1":"Z11","Z11K1":"Z1002","Z11K2":"" } ] },'
+			. '"Z2K4": {"Z1K1": "Z32", "Z32K1": [ "Z31" ] },'
+			. '"Z2K5": {"Z1K1": "Z12", "Z12K1": [ "Z11" ] } }';
+
+		$status = $this->zobjectStore->createNewZObject(
+			RequestContext::getMain(),
+			$input,
+			'Create summary',
+			$this->getTestSysop()->getUser()
+		);
+		$this->assertFalse( $status->isOK() );
+		$this->assertStringContainsString( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, $status->getErrors() );
+		$this->assertStringContainsString( "Name in English must not be empty", $status->getErrors() );
+	}
+
+	public function testUpdateZObject_emptyDescription() {
+		$input = '{ "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z0" },'
+			. '"Z2K2": "hello",'
+			. '"Z2K3": {"Z1K1": "Z12", "Z12K1": [ "Z11" ] },'
+			. '"Z2K4": {"Z1K1": "Z32", "Z32K1": [ "Z31" ] },'
+			. '"Z2K5": {"Z1K1": "Z12", "Z12K1": [ "Z11", { "Z1K1":"Z11","Z11K1":"Z1002","Z11K2":"" } ] } }';
+
+		$status = $this->zobjectStore->createNewZObject(
+			RequestContext::getMain(),
+			$input,
+			'Create summary',
+			$this->getTestSysop()->getUser()
+		);
+		$this->assertFalse( $status->isOK() );
+		$this->assertStringContainsString( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, $status->getErrors() );
+		$this->assertStringContainsString( "Description in English must not be empty", $status->getErrors() );
+	}
+
 	public function testUpdateZObject_editProhibited_loggedOut() {
 		$loggedOutUser = $this->getServiceContainer()->getUserFactory()->newAnonymous( '127.0.0.1' );
 
