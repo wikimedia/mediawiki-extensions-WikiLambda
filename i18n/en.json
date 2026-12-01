@@ -520,6 +520,7 @@
 	"wikilambda-optional": "optional",
 	"wikilambda-parser-unexpected-result-error": "[[$1|Reading function]] returned an unexpected result.",
 	"wikilambda-parser-unknown-error": "[[$1|Reading function]] returned an unknown error.",
+	"wikilambda-performtest-error-function-unused": "Perform test error: the test case doesn't use the function '$1'.",
 	"wikilambda-performtest-error-invalidimplementation": "Perform test error: '$1' isn't a valid implementation.",
 	"wikilambda-performtest-error-invalidtester": "Perform test error: '$1' isn't a valid test case.",
 	"wikilambda-performtest-error-nonfunction": "Perform test error: '$1' isn't a function.",

@@ -174,6 +174,37 @@ class ApiPerformTestTest extends WikiLambdaApiTestCase {
 	}
 
 	/**
+	 * Tests that a test case whose call doesn't use the function is not run, as
+	 * it would not run the implementation, and returns an error instead.
+	 */
+	public function testError_functionUnused(): void {
+		$this->mockOrchestrator();
+		$this->mockJobQueueGroup();
+
+		$inlineTest = json_decode( self::getTestFileContents( 'new-ztester.json' ) );
+		$inlineTest->Z20K2 = (object)[
+			'Z1K1' => 'Z7',
+			'Z7K1' => 'Z844',
+			'Z844K1' => (object)[ 'Z1K1' => 'Z40', 'Z40K1' => 'Z41' ],
+			'Z844K2' => (object)[ 'Z1K1' => 'Z40', 'Z40K1' => 'Z41' ]
+		];
+
+		[ $response ] = $this->doApiRequestWithToken( [
+			'action' => 'wikilambda_perform_test',
+			'format' => 'json',
+			'wikilambda_perform_test_zfunction' => 'Z813',
+			'wikilambda_perform_test_ztesters' => json_encode( $inlineTest ),
+		] );
+
+		[ $result ] = $response['query']['wikilambda_perform_test'];
+		$this->assertFalse( $this->isZTrue( $result[ 'validateStatus' ] ) );
+		$error = $this->getMetadataKey( 'validateErrors', $result[ 'testMetadata' ] );
+		$this->assertSame( 'Z500', $error[ 'Z5K1' ] );
+		$this->assertSame( "Perform test error: the test case doesn't use the function 'Z813'.",
+			$error[ 'Z5K2' ][ 'K1' ] );
+	}
+
+	/**
 	 * Tests the API contract to make sure that the requested tests
 	 * and implementations are tested and returned as expected:
 	 * * when something is not specified, it will by default test only conected items,

@@ -24,6 +24,7 @@ use MediaWiki\Extension\WikiLambda\ZErrorException;
 use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjectFactory;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZBoolean;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZError;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZFunction;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZObject;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZPersistentObject;
@@ -231,10 +232,12 @@ class ApiPerformTest extends WikiLambdaApiBase {
 				];
 
 				// 3.c. If there was any validation error, set test result as false and create error metadata
-				if ( $implementation['zError'] || $test['zError'] ) {
+				$validationError = $implementation['zError'] ?: $test['zError'] ?:
+					$this->getFunctionUnusedError( $test['object'] );
+				if ( $validationError ) {
 					$testResult['validateStatus'] = new ZBoolean( false );
 					$testResult['testMetadata'] = ZResponseEnvelope::wrapInResponseMap(
-						'validateErrors', $implementation['zError'] ?: $test['zError']
+						'validateErrors', $validationError
 					);
 
 					// Continue to next implementation:test iteration
@@ -424,6 +427,23 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		$testResult['validateStatus'] = $result['value'];
 		$testResult['testMetadata'] = $testMetadata;
 		return $testResult;
+	}
+
+	/**
+	 * Returns an error if the test call does not use the function, as the test would then
+	 * not run the implementation at all (T343649).
+	 *
+	 * @param ZObject $testObject
+	 * @return ZError|null
+	 */
+	private function getFunctionUnusedError( ZObject $testObject ): ?ZError {
+		$testCall = $testObject->getValueByKey( ZTypeRegistry::Z_TESTER_CALL );
+		if ( in_array( $this->functionZid, ZObjectUtils::getRequiredZids( $testCall->getSerialized() ), true ) ) {
+			return null;
+		}
+		return ZErrorFactory::createZErrorInstance( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, [
+			'message' => wfMessage( 'wikilambda-performtest-error-function-unused', $this->functionZid )->text()
+		] );
 	}
 
 	/**
