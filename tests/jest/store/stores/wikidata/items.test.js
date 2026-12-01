@@ -43,6 +43,12 @@ describe( 'Wikidata Items Pinia store', () => {
 				expect( store.getItemLabelData( itemId ) ).toEqual( expected );
 			} );
 
+			it( 'returns item ID as label when Wikidata has no such item', () => {
+				store.items[ itemId ] = null;
+				const expected = new LabelData( itemId, itemId, null );
+				expect( store.getItemLabelData( itemId ) ).toEqual( expected );
+			} );
+
 			it( 'returns item label data when item data is available', () => {
 				store.items[ itemId ] = itemData;
 				const expected = new LabelData( itemId, 'turtle', null, 'en' );
@@ -97,6 +103,11 @@ describe( 'Wikidata Items Pinia store', () => {
 			it( 'returns rejected promise if item is not present', async () => {
 				expect( store.getItemDataAsync( 'Q_NOT_PRESENT' ) ).rejects.toThrow( 'Item Q_NOT_PRESENT not found' );
 			} );
+
+			it( 'returns rejected promise if Wikidata has no such item', async () => {
+				store.items[ itemId ] = null;
+				await expect( store.getItemDataAsync( itemId ) ).rejects.toThrow( `Item ${ itemId } does not exist` );
+			} );
 		} );
 
 		describe( 'getItemUrl', () => {
@@ -134,6 +145,14 @@ describe( 'Wikidata Items Pinia store', () => {
 				mw.ForeignApi = jest.fn();
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: undefined } );
 				expect( mw.ForeignApi ).not.toHaveBeenCalled();
+			} );
+
+			it( 'does nothing when Wikidata has no such item', async () => {
+				store.items[ itemId ] = null;
+				mw.ForeignApi = jest.fn();
+				await store.fetchItemLabelInLanguage( { id: itemId, langCode: 'fr' } );
+				expect( mw.ForeignApi ).not.toHaveBeenCalled();
+				expect( store.items[ itemId ] ).toBeNull();
 			} );
 
 			it( 'does not fetch when the item already has the requested language cached', async () => {
@@ -306,6 +325,22 @@ describe( 'Wikidata Items Pinia store', () => {
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
+			} );
+
+			it( 'caches null for an id which Wikidata does not have, and does not ask again', async () => {
+				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( { Q111111: null } );
+
+				const promise = store.fetchItems( { ids: [ 'Q111111' ] } );
+				jest.runAllTimers();
+				await promise;
+
+				expect( store.items.Q111111 ).toBeNull();
+
+				const retry = store.fetchItems( { ids: [ 'Q111111' ] } );
+				jest.runAllTimers();
+				await retry;
+
+				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
 			} );
 
 			it( 'resolves the promise after the time window', async () => {

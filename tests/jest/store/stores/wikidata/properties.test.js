@@ -83,6 +83,11 @@ describe( 'Wikidata Properties Pinia store', () => {
 			it( 'returns rejected promise if property is not present', async () => {
 				expect( store.getPropertyDataAsync( 'P_NOT_PRESENT' ) ).rejects.toThrow( 'Property P_NOT_PRESENT not found' );
 			} );
+
+			it( 'returns rejected promise if Wikidata has no such property', async () => {
+				store.properties.P642 = null;
+				await expect( store.getPropertyDataAsync( 'P642' ) ).rejects.toThrow( 'Property P642 does not exist' );
+			} );
 		} );
 
 		describe( 'getPropertyUrl', () => {
@@ -197,6 +202,22 @@ describe( 'Wikidata Properties Pinia store', () => {
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
+			} );
+
+			it( 'caches null for an id which Wikidata does not have, and does not ask again', async () => {
+				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( { P111111: null } );
+
+				const promise = store.fetchProperties( { ids: [ 'P111111' ] } );
+				jest.runAllTimers();
+				await promise;
+
+				expect( store.properties.P111111 ).toBeNull();
+
+				const retry = store.fetchProperties( { ids: [ 'P111111' ] } );
+				jest.runAllTimers();
+				await retry;
+
+				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
 			} );
 
 			it( 'resolves the promise after the time window', async () => {

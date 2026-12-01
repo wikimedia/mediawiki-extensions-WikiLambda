@@ -13,9 +13,10 @@ const storeUtils = require( '../../../utils/storeUtils.js' );
 module.exports = {
 	state: {
 		/**
-		 * Cache of Wikidata Property data indexed by Property ID.
+		 * Cache of Wikidata Property data indexed by Property ID,
+		 * with null for an ID which Wikidata has no Property for.
 		 *
-		 * @type {Object<string, Object>}
+		 * @type {Object<string, Object|null>}
 		 */
 		properties: {},
 		/**
@@ -31,8 +32,8 @@ module.exports = {
 	},
 	getters: {
 		/**
-		 * Returns the Wikidata Property data given its Id,
-		 * or undefined if it has not been fetched yet.
+		 * Returns the Wikidata Property data given its Id, null if Wikidata
+		 * has no such Property, or undefined if it has not been fetched yet.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -40,7 +41,7 @@ module.exports = {
 		getPropertyData: function ( state ) {
 			/**
 			 * @param {string} id
-			 * @return {Object|undefined}
+			 * @return {Object|null|undefined}
 			 */
 			const findPropertyData = ( id ) => state.properties[ id ];
 			return findPropertyData;
@@ -50,7 +51,8 @@ module.exports = {
 		 * Returns a promise that resolves to the Wikidata Property data given its Id.
 		 * If the property is already cached, returns a resolved promise.
 		 * If the property is being fetched, waits for that request.
-		 * If the property hasn't been requested, returns a rejected promise.
+		 * If the property hasn't been requested, or Wikidata has no such
+		 * property, returns a rejected promise.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -58,11 +60,15 @@ module.exports = {
 		getPropertyDataAsync: function () {
 			/**
 			 * @param {string} id
-			 * @return {Promise<Object|undefined>} The property data, or undefined
-			 *   if the request which was fetching it did not return the property
+			 * @return {Promise<Object|null|undefined>} The property data, or null or
+			 *   undefined if the request which was fetching it did not return the property
 			 */
 			const getPropertyDataAsync = ( id ) => {
 				const propertyData = this.getPropertyData( id );
+
+				if ( propertyData === null ) {
+					return Promise.reject( new Error( `Property ${ id } does not exist` ) );
+				}
 
 				// If property is already cached, return resolved promise
 				if ( propertyData !== undefined ) {
@@ -142,12 +148,12 @@ module.exports = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.id
-		 * @param {Object} payload.data
+		 * @param {Object|null} payload.data null if Wikidata has no such Property
 		 */
 		setPropertyData: function ( payload ) {
 			// Select only subset of Wikidata Property data; title and labels
 			const unwrap = ( ( { title, labels } ) => ( { title, labels } ) );
-			this.properties[ payload.id ] = unwrap( payload.data );
+			this.properties[ payload.id ] = payload.data ? unwrap( payload.data ) : null;
 		},
 
 		/**

@@ -223,7 +223,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 				expect( store.getWikidataEntityFetchFailed( 'Q444444' ) ).toBe( true );
 			} );
 
-			it( 'leaves out an entity which Wikidata does not have', async () => {
+			it( 'returns null for an entity which Wikidata does not have', async () => {
 				getMock = jest.fn().mockResolvedValue( {
 					entities: {
 						Q333333: { missing: '' }, // Simulate missing entity
@@ -237,6 +237,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 				} );
 
 				expect( entities ).toEqual( {
+					Q333333: null,
 					Q444444: { title: 'Q444444', labels: {} }
 				} );
 				// A missing entity is not a failed request

@@ -218,7 +218,8 @@ module.exports = {
 		 *
 		 * @param {Object} payload
 		 * @param {Array<string>} payload.ids - Array of Wikidata entity IDs to fetch
-		 * @return {Promise<Object>} - Resolves with the entity data indexed by ID
+		 * @return {Promise<Object>} - Resolves with the entity data indexed by ID,
+		 *   with null for an ID which Wikidata has no entity for
 		 */
 		fetchWikidataEntitiesBatched: function ( { ids } ) {
 			// Clear the failed state so that a retry is not stuck on the previous failure
@@ -247,12 +248,12 @@ module.exports = {
 					const entities = {};
 					Object.keys( data.entities ).forEach( ( id ) => {
 						const entity = data.entities[ id ];
-						// Leave out an entity which is undefined, and one which
-						// has a 'missing' property because Wikidata has no such ID
-						if ( !entity || ( typeof entity === 'object' && 'missing' in entity ) ) {
+						if ( !entity ) {
 							return;
 						}
-						entities[ id ] = entity;
+						// An entity with a 'missing' property does not exist on Wikidata.
+						// Return null for it, so that it is cached and not asked for again.
+						entities[ id ] = ( typeof entity === 'object' && 'missing' in entity ) ? null : entity;
 					} );
 					return entities;
 				} )

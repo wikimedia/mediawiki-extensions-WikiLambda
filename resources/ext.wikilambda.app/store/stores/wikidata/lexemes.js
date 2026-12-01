@@ -20,9 +20,10 @@ const storeUtils = require( '../../../utils/storeUtils.js' );
 module.exports = {
 	state: {
 		/**
-		 * Cache of Lexeme data indexed by Lexeme ID.
+		 * Cache of Lexeme data indexed by Lexeme ID,
+		 * with null for an ID which Wikidata has no Lexeme for.
 		 *
-		 * @type {Object<string, Object>}
+		 * @type {Object<string, Object|null>}
 		 */
 		lexemes: {},
 		/**
@@ -40,8 +41,8 @@ module.exports = {
 
 	getters: {
 		/**
-		 * Returns the Lexeme object of a given ID,
-		 * or undefined if it has not been fetched yet.
+		 * Returns the Lexeme object of a given ID, null if Wikidata
+		 * has no such Lexeme, or undefined if it has not been fetched yet.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -49,7 +50,7 @@ module.exports = {
 		getLexemeData: function ( state ) {
 			/**
 			 * @param {string} id
-			 * @return {Object|undefined}
+			 * @return {Object|null|undefined}
 			 */
 			const findLexemeData = ( id ) => state.lexemes[ id ];
 			return findLexemeData;
@@ -59,7 +60,8 @@ module.exports = {
 		 * Returns a promise that resolves to the Lexeme data given its Id.
 		 * If the lexeme is already cached, returns a resolved promise.
 		 * If the lexeme is being fetched, waits for that request.
-		 * If the lexeme hasn't been requested, returns a rejected promise.
+		 * If the lexeme hasn't been requested, or Wikidata has no such lexeme,
+		 * returns a rejected promise.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -67,11 +69,15 @@ module.exports = {
 		getLexemeDataAsync: function () {
 			/**
 			 * @param {string} id
-			 * @return {Promise<Object|undefined>} The lexeme data, or undefined if
-			 *   the request which was fetching it did not return the lexeme
+			 * @return {Promise<Object|null|undefined>} The lexeme data, or null or
+			 *   undefined if the request which was fetching it did not return the lexeme
 			 */
 			const findLexemeDataAsync = ( id ) => {
 				const lexemeData = this.getLexemeData( id );
+
+				if ( lexemeData === null ) {
+					return Promise.reject( new Error( `Lexeme ${ id } does not exist` ) );
+				}
 
 				// If lexeme is already cached, return resolved promise
 				if ( lexemeData !== undefined ) {
@@ -348,13 +354,13 @@ module.exports = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.id
-		 * @param {Object} payload.data
+		 * @param {Object|null} payload.data null if Wikidata has no such Lexeme
 		 * @return {undefined}
 		 */
 		setLexemeData: function ( payload ) {
 			// Unwrap the data to select only subset of Lexeme data; title, forms, senses and lemmas
 			const unwrap = ( { title, forms, senses, lemmas } ) => ( { title, forms, senses, lemmas } );
-			this.lexemes[ payload.id ] = unwrap( payload.data );
+			this.lexemes[ payload.id ] = payload.data ? unwrap( payload.data ) : null;
 		},
 
 		/**

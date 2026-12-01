@@ -15,9 +15,10 @@ const storeUtils = require( '../../../utils/storeUtils.js' );
 module.exports = {
 	state: {
 		/**
-		 * Cache of Wikidata Item data indexed by Item ID.
+		 * Cache of Wikidata Item data indexed by Item ID,
+		 * with null for an ID which Wikidata has no Item for.
 		 *
-		 * @type {Object<string, Object>}
+		 * @type {Object<string, Object|null>}
 		 */
 		items: {},
 		/**
@@ -34,8 +35,8 @@ module.exports = {
 
 	getters: {
 		/**
-		 * Returns the Wikidata Item data given its Id,
-		 * or undefined if it has not been fetched yet.
+		 * Returns the Wikidata Item data given its Id, null if Wikidata
+		 * has no such Item, or undefined if it has not been fetched yet.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -43,7 +44,7 @@ module.exports = {
 		getItemData: function ( state ) {
 			/**
 			 * @param {string} id
-			 * @return {Object|undefined}
+			 * @return {Object|null|undefined}
 			 */
 			const findItemData = ( id ) => state.items[ id ];
 			return findItemData;
@@ -53,7 +54,8 @@ module.exports = {
 		 * Returns a promise that resolves to the Wikidata Item data given its Id.
 		 * If the item is already cached, returns a resolved promise.
 		 * If the item is being fetched, waits for that request.
-		 * If the item hasn't been requested, returns a rejected promise.
+		 * If the item hasn't been requested, or Wikidata has no such item,
+		 * returns a rejected promise.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -61,11 +63,15 @@ module.exports = {
 		getItemDataAsync: function () {
 			/**
 			 * @param {string} id
-			 * @return {Promise<Object|undefined>} The item data, or undefined if
-			 *   the request which was fetching it did not return the item
+			 * @return {Promise<Object|null|undefined>} The item data, or null or
+			 *   undefined if the request which was fetching it did not return the item
 			 */
 			const getItemDataAsync = ( id ) => {
 				const itemData = this.getItemData( id );
+
+				if ( itemData === null ) {
+					return Promise.reject( new Error( `Item ${ id } does not exist` ) );
+				}
 
 				// If item is already cached, return resolved promise
 				if ( itemData !== undefined ) {
@@ -148,13 +154,13 @@ module.exports = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.id
-		 * @param {Object} payload.data
+		 * @param {Object|null} payload.data null if Wikidata has no such Item
 		 * @return {undefined}
 		 */
 		setItemData: function ( payload ) {
 			// Unwrap the data to select only subset of Wikidata Item data; title, labels and descriptions
 			const unwrap = ( { title, labels, descriptions } ) => ( { title, labels, descriptions } );
-			this.items[ payload.id ] = unwrap( payload.data );
+			this.items[ payload.id ] = payload.data ? unwrap( payload.data ) : null;
 		},
 
 		/**
@@ -177,7 +183,8 @@ module.exports = {
 		 * @return {Promise}
 		 */
 		fetchItemLabelInLanguage: function ( { id, langCode } ) {
-			if ( !id || !langCode ) {
+			// An item which Wikidata does not have has no label to fetch
+			if ( !id || !langCode || this.getItemData( id ) === null ) {
 				return Promise.resolve();
 			}
 			// First check the item data from cache; if it's missing this

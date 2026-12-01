@@ -365,6 +365,11 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 			it( 'returns rejected promise if lexeme is not present', async () => {
 				expect( store.getLexemeDataAsync( 'L_NOT_PRESENT' ) ).rejects.toThrow( 'Lexeme L_NOT_PRESENT not found' );
 			} );
+
+			it( 'returns rejected promise if Wikidata has no such lexeme', async () => {
+				store.lexemes.L333333 = null;
+				await expect( store.getLexemeDataAsync( 'L333333' ) ).rejects.toThrow( 'Lexeme L333333 does not exist' );
+			} );
 		} );
 	} );
 
@@ -467,6 +472,22 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
+			} );
+
+			it( 'caches null for an id which Wikidata does not have, and does not ask again', async () => {
+				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( { L111111: null } );
+
+				const promise = store.fetchLexemes( { ids: [ 'L111111' ] } );
+				jest.runAllTimers();
+				await promise;
+
+				expect( store.lexemes.L111111 ).toBeNull();
+
+				const retry = store.fetchLexemes( { ids: [ 'L111111' ] } );
+				jest.runAllTimers();
+				await retry;
+
+				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
 			} );
 
 			it( 'resolves the promise after the time window', async () => {
