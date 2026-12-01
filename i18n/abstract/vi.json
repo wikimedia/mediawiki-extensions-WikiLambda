@@ -1,0 +1,11 @@
+{
+	"@metadata": {
+		"authors": [
+			"Thingofme"
+		]
+	},
+	"wikilambda-abstract-reorder": "Sắp xếp lại",
+	"wikilambda-abstract-reorder-done": "Xong",
+	"wikilambda-abstract-reorder-move-up": "Chuyển lên",
+	"wikilambda-abstract-reorder-moved": "Di chuyển đến vị trí $1 hoặc $2."
+}
