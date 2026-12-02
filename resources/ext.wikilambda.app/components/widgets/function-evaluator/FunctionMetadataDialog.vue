@@ -137,7 +137,7 @@ const LabelData = require( '../../../store/classes/LabelData.js' );
 const ErrorData = require( '../../../store/classes/ErrorData.js' );
 const useMainStore = require( '../../../store/index.js' );
 const { extractErrorData, extractWarningsData, escapeHtml } = require( '../../../utils/errorUtils.js' );
-const { isValidZidFormat } = require( '../../../utils/typeUtils.js' );
+const { isGlobalKey, isValidZidFormat } = require( '../../../utils/typeUtils.js' );
 const { extractZIDs } = require( '../../../utils/schemata.js' );
 const urlUtils = require( '../../../utils/urlUtils.js' );
 const icons = require( '../../../../lib/icons.json' );
@@ -983,6 +983,30 @@ module.exports = exports = defineComponent( {
 
 		/**
 		 * Transform method.
+		 * Given the value of implementationType, the Z14 key of the
+		 * implementation content (e.g. Z14K2), returns its label.
+		 * Results cached before the orchestrator sent keys hold an
+		 * English word instead, which is returned unchanged.
+		 *
+		 * @param {Mixed} value
+		 * @return {Object|string}
+		 */
+		function getImplementationType( value ) {
+			const key = getStringValue( value );
+			if ( !isGlobalKey( key ) ) {
+				return key;
+			}
+			const labelData = store.getLabelData( key );
+			return {
+				type: Constants.METADATA_CONTENT_TYPE.TEXT,
+				value: labelData.label,
+				lang: labelData.langCode,
+				dir: labelData.langDir
+			};
+		}
+
+		/**
+		 * Transform method.
 		 * Returns the raw zobject value for test results (expected/actual)
 		 * with a special type flag to render it with the toggle component.
 		 *
@@ -1046,6 +1070,7 @@ module.exports = exports = defineComponent( {
 			getErrorStringArgs,
 			getErrorType,
 			getImplementationLink,
+			getImplementationType,
 			getLinksOfTestKey,
 			getListOfWikidataIds,
 			getStringValue,

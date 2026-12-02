@@ -132,6 +132,23 @@ describe( 'dialog', () => {
 			expect( keys[ 2 ].text() ).toContain( 'Evaluated' );
 		} );
 
+		it( 'renders the implementation type as the label of its Z14 key', () => {
+			store.getLabelData = createLabelDataMock( { Z14K3: 'code' } );
+			const wrapper = renderFunctionMetadataDialog( {
+				metadata: metadata.convertSetToMap( {
+					implementationId: { Z1K1: 'Z6', Z6K1: 'Z902' },
+					implementationType: 'Z14K3'
+				} )
+			} );
+			const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
+			const keys = section.findAll( '.ext-wikilambda-app-function-metadata-item' );
+
+			expect( keys[ 2 ].text() ).toContain( 'Type:' );
+			const type = keys[ 2 ].find( 'bdi' );
+			expect( type.text() ).toBe( 'code' );
+			expect( type.attributes().lang ).toBe( 'en' );
+		} );
+
 		it( 'renders the duration section', () => {
 			// Set fake timer
 			vi.useFakeTimers().setSystemTime( new Date( '2024-02-16T12:30:00.000Z' ) );

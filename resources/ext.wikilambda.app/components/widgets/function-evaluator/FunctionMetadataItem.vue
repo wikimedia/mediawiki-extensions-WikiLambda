@@ -24,7 +24,11 @@
 				:key-string="keyString"
 			></wl-function-metadata-test-result>
 			<!-- Isolate the value, so that a value such as "70 ms" keeps its order on RTL pages -->
-			<bdi v-else-if="item.data.type === METADATA_CONTENT_TYPE.TEXT">{{ item.data.value }}</bdi>
+			<bdi
+				v-else-if="item.data.type === METADATA_CONTENT_TYPE.TEXT"
+				:lang="item.data.lang"
+				:dir="item.data.dir"
+			>{{ item.data.value }}</bdi>
 			<wl-safe-message
 				v-else-if="item.data.type === METADATA_CONTENT_TYPE.ERROR_MESSAGE"
 				:error="item.data.value"

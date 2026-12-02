@@ -45,7 +45,7 @@ const metadataUtils = {
 			keys: [
 				{ key: 'implementationId', title: 'wikilambda-functioncall-metadata-implementation-name', transform: 'getImplementationLink' },
 				{ key: 'implementationId', title: 'wikilambda-functioncall-metadata-implementation-id', transform: 'getStringValue' },
-				{ key: 'implementationType', title: 'wikilambda-functioncall-metadata-implementation-type' }
+				{ key: 'implementationType', title: 'wikilambda-functioncall-metadata-implementation-type', transform: 'getImplementationType' }
 			],
 			link: 'getImplementationHelpLink'
 		},
