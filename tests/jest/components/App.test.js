@@ -110,4 +110,28 @@ describe( 'App.vue', () => {
 			expect( wrapper.findComponent( { name: 'wl-function-editor-view' } ).exists() ).toBe( true );
 		} );
 	} );
+
+	it( 'Shows the error message and does not load the view when prefetching data fails', async () => {
+		store.prefetchData.mockRejectedValue( 'API error' );
+
+		const wrapper = renderApp();
+
+		await waitFor( () => {
+			expect( wrapper.findComponent( { name: 'cdx-message' } ).exists() ).toBe( true );
+		} );
+		expect( store.initializeView ).not.toHaveBeenCalled();
+		expect( wrapper.componentVM.isAppSetup ).toBe( false );
+	} );
+
+	it( 'Shows the error message and does not evaluate the URL when initializing the view fails', async () => {
+		store.initializeView.mockRejectedValue( 'API error' );
+
+		const wrapper = renderApp();
+
+		await waitFor( () => {
+			expect( wrapper.findComponent( { name: 'cdx-message' } ).exists() ).toBe( true );
+		} );
+		expect( store.evaluateUri ).not.toHaveBeenCalled();
+		expect( wrapper.componentVM.isAppSetup ).toBe( false );
+	} );
 } );

@@ -72,21 +72,26 @@ module.exports = exports = defineComponent( {
 			]
 		} );
 
+		// Actions
+		/**
+		 * Loads the shared data and the current page's object,
+		 * then shows the view for the URL.
+		 */
+		async function setupApp() {
+			try {
+				await store.prefetchData();
+				await store.initializeView();
+				store.evaluateUri();
+				isAppSetup.value = true;
+			} catch ( e ) {
+				hasError.value = true;
+			}
+		}
+
 		// Lifecycle
 		onMounted( () => {
 			store.fetchUserRights();
-			store.prefetchData().then( () => {
-				store.initializeView()
-					.then( () => {
-						store.evaluateUri();
-						isAppSetup.value = true;
-					} )
-					.catch( () => {
-						hasError.value = true;
-					} );
-			} ).catch( () => {
-				hasError.value = true;
-			} );
+			setupApp();
 
 			window.onpopstate = function ( event ) {
 				/**
