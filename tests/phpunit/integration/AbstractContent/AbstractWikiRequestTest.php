@@ -963,7 +963,7 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 				json_encode( [ 'error' => [ 'code' => 'ratelimited', 'info' => 'Rate limited' ] ] ),
 				HttpStatus::TOO_MANY_REQUESTS,
 				HttpStatus::TOO_MANY_REQUESTS,
-				'apierror-abstractwiki_run_fragment-service-unavailable'
+				'apierror-abstractwiki_run_fragment-rate-limited'
 			],
 			'non-JSON response causes unknown error' => [
 				'this is not JSON at all',

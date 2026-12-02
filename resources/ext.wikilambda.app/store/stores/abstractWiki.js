@@ -17,7 +17,11 @@ const { isValidZidFormat } = require( '../../utils/typeUtils.js' );
 const { createParserCall, hasArgumentReference, walkAndTransformZObject } = require( '../../utils/zobjectUtils.js' );
 const { sha256, stabilize } = require( '../../utils/miscUtils.js' );
 const storeUtils = require( '../../utils/storeUtils.js' );
-const { isContentFragmentFailure, isUnavailableFragmentFailure } = require( '../../utils/errorUtils.js' );
+const {
+	isContentFragmentFailure,
+	isRateLimitedFragmentFailure,
+	isUnavailableFragmentFailure
+} = require( '../../utils/errorUtils.js' );
 
 /* Time (ms) between processing jobs in the queue */
 const FRAGMENT_QUEUE_TIMEOUT = 2000;
@@ -32,6 +36,8 @@ const MAX_FRAGMENT_RETRIES = 3;
  * Keep it small: a fragment that needs too much work fails in the same way.
  */
 const MAX_UNAVAILABLE_FRAGMENT_RETRIES = 2;
+/* Notice for a fragment that waits because Wikifunctions limits how much we request at once */
+const RATE_LIMITED_NOTICE = 'wikilambda-abstract-preview-fragment-rate-limited';
 
 const abstractWikiStore = {
 	state: {
@@ -978,6 +984,13 @@ const abstractWikiStore = {
 				!!fragmentStatus &&
 				!!fragmentStatus.isUnavailable;
 			const isWaitingForService = isUnavailableFragmentFailure( result ) || isUnavailableFragmentPending;
+			// A rate limit says nothing about the load of the service, so do not call it busy.
+			// A pending result does not say the cause, so keep the cause of the notice.
+			const isRateLimited = isRateLimitedFragmentFailure( result ) || (
+				isUnavailableFragmentPending &&
+				!!fragmentStatus.error &&
+				fragmentStatus.error.code === RATE_LIMITED_NOTICE
+			);
 			// If reached max retries, the branches below show the result
 			const noUnavailableRetry = !fragmentStatus ||
 				fragmentStatus.unavailableRetryCount === undefined ||
@@ -990,7 +1003,7 @@ const abstractWikiStore = {
 				fragmentPayload.isUnavailable = true;
 				fragmentPayload.error = {
 					type: Constants.ERROR_TYPES.NOTICE,
-					code: 'wikilambda-abstract-preview-fragment-unavailable',
+					code: isRateLimited ? RATE_LIMITED_NOTICE : 'wikilambda-abstract-preview-fragment-unavailable',
 					params: [ mw.language.convertNumber( Constants.UNAVAILABLE_FRAGMENT_RETRY_MINUTES ) ],
 					retry: false
 				};
@@ -1003,7 +1016,9 @@ const abstractWikiStore = {
 				fragmentStatus.unavailableRetryCount = 0;
 				fragmentPayload.error = {
 					type: Constants.ERROR_TYPES.ERROR,
-					code: 'wikilambda-abstract-preview-fragment-retries-failed',
+					code: isRateLimited ?
+						'wikilambda-abstract-preview-fragment-rate-limited-failed' :
+						'wikilambda-abstract-preview-fragment-retries-failed',
 					params: [],
 					retry: true
 				};

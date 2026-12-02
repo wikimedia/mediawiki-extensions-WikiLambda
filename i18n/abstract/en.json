@@ -89,6 +89,8 @@
 	"wikilambda-abstract-preview-fragment-max-retries": "Reached max retries. Try again later.",
 	"wikilambda-abstract-preview-fragment-missing": "Missing",
 	"wikilambda-abstract-preview-fragment-pending": "Pending",
+	"wikilambda-abstract-preview-fragment-rate-limited": "Too many fragments were requested at once. Checking again in {{PLURAL:$1|$1 minute|$1 minutes}}.",
+	"wikilambda-abstract-preview-fragment-rate-limited-failed": "This fragment could not be fetched, despite several tries, because too many fragments were requested at once. Please try again later.",
 	"wikilambda-abstract-preview-fragment-replicate": "View details in Wikifunctions",
 	"wikilambda-abstract-preview-fragment-retry": "Retry",
 	"wikilambda-abstract-preview-fragment-unavailable": "This fragment is not yet available. Checking again in {{PLURAL:$1|$1 minute|$1 minutes}}.",

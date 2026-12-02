@@ -27,6 +27,7 @@
 	"apierror-abstractwiki_run_fragment-fresh-not-enabled": "Unable to render Abstract Wikipedia content fragments with the latest data: this feature is not enabled.",
 	"apierror-abstractwiki_run_fragment-not-enabled": "Unable to render Abstract Wikipedia content fragments: this feature is not enabled.",
 	"apierror-abstractwiki_run_fragment-returned-zerror": "Wikifunctions returned a failed response: $1",
+	"apierror-abstractwiki_run_fragment-rate-limited": "Wikifunctions refused the request, because too many requests were sent at the same time. Please try again later.",
 	"apierror-abstractwiki_run_fragment-service-unavailable": "The rendering service is temporarily unavailable. Please, try again later.",
 	"apierror-abstractwiki_run_fragment-unknown-error": "Unable to render this fragment due to an unknown error.",
 	"apihelp-abstractwiki_run_fragment-summary": "Render an Abstract Wikipedia content fragment for the given Wikidata Item Id, language Zid and date",

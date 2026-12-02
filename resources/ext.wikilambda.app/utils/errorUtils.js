@@ -26,6 +26,19 @@ const errorUtils = {
 	},
 
 	/**
+	 * Returns whether an Abstract Wiki fragment value is a failure because Wikifunctions
+	 * limits how much Abstract Wikipedia requests at once. This does not tell us whether
+	 * the service is busy. It is also an unavailable fragment failure.
+	 *
+	 * @param {Object|undefined} result fragment value from the abstractwiki APIs
+	 * @return {boolean}
+	 */
+	isRateLimitedFragmentFailure: function ( result ) {
+		return errorUtils.isUnavailableFragmentFailure( result ) &&
+			result.value.msg === 'apierror-abstractwiki_run_fragment-rate-limited';
+	},
+
+	/**
 	 * Returns whether an Abstract Wiki fragment value is a failure caused by its
 	 * content (HTTP 400, 404, 409 or 422), as HttpStatus::CONTENT_ERROR_CODES on the
 	 * server. The server stores such a failure in place of a stored render; it does

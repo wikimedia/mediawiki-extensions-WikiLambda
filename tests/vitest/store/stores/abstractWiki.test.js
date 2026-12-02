@@ -1841,6 +1841,60 @@ describe( 'abstractWiki Pinia store', () => {
 					expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, unavailableError );
 				} );
 
+				describe( 'fragment that Wikifunctions rate-limited', () => {
+					const rateLimited = {
+						success: false,
+						value: {
+							msg: 'apierror-abstractwiki_run_fragment-rate-limited',
+							httpStatusCode: 429,
+							zerror: null,
+							params: []
+						}
+					};
+					const rateLimitedNotice = {
+						language: mockLang,
+						isUnavailable: true,
+						error: {
+							type: Constants.ERROR_TYPES.NOTICE,
+							code: 'wikilambda-abstract-preview-fragment-rate-limited',
+							params: [ '2' ],
+							retry: false
+						}
+					};
+
+					it( 'shows the rate limit notice, not the busy one', () => {
+						store.processFragmentResponse( fragmentKey, rateLimited );
+
+						expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, rateLimitedNotice );
+					} );
+
+					it( 'keeps the rate limit notice if the fragment is still pending', () => {
+						store.fragments[ fragmentKey ].isUnavailable = true;
+						store.fragments[ fragmentKey ].error = rateLimitedNotice.error;
+
+						store.processFragmentResponse( fragmentKey, { success: true, pending: true }, vi.fn() );
+
+						expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, rateLimitedNotice );
+					} );
+
+					it( 'shows the rate limit error at the retry limit', () => {
+						store.fragments[ fragmentKey ].isUnavailable = true;
+						store.fragments[ fragmentKey ].unavailableRetryCount = 2;
+
+						store.processFragmentResponse( fragmentKey, rateLimited );
+
+						expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, {
+							language: mockLang,
+							error: {
+								type: Constants.ERROR_TYPES.ERROR,
+								code: 'wikilambda-abstract-preview-fragment-rate-limited-failed',
+								params: [],
+								retry: true
+							}
+						} );
+					} );
+				} );
+
 				describe( 'at the retry limit, while the fragment waits', () => {
 					const retriesFailedError = {
 						language: mockLang,

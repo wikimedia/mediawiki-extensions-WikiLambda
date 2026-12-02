@@ -64,6 +64,27 @@ describe( 'errorUtils', () => {
 		} );
 	} );
 
+	describe( 'isRateLimitedFragmentFailure', () => {
+		it( 'returns true for a failed fragment that Wikifunctions rate-limited', () => {
+			expect( errorUtils.isRateLimitedFragmentFailure( {
+				success: false,
+				value: { msg: 'apierror-abstractwiki_run_fragment-rate-limited', httpStatusCode: 429 }
+			} ) ).toBe( true );
+		} );
+
+		it( 'returns false for a rate limit of the orchestrator or the evaluator', () => {
+			expect( errorUtils.isRateLimitedFragmentFailure( {
+				success: false,
+				value: { msg: 'apierror-abstractwiki_run_fragment-returned-zerror', httpStatusCode: 429 }
+			} ) ).toBe( false );
+		} );
+
+		it( 'returns false for a successful or missing fragment', () => {
+			expect( errorUtils.isRateLimitedFragmentFailure( { success: true, value: '<p>ok</p>' } ) ).toBe( false );
+			expect( errorUtils.isRateLimitedFragmentFailure( undefined ) ).toBe( false );
+		} );
+	} );
+
 	describe( 'extractErrorData', () => {
 		it( 'returns undefined if object is not a zerror but a string', () => {
 			expect( errorUtils.extractErrorData( 'not a zerror' ) ).toBe( undefined );

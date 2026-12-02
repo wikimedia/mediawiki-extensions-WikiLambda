@@ -494,12 +494,18 @@ class AbstractWikiRequest {
 		//   * 400/Z518 - ZObject type mismatch
 		if ( array_key_exists( 'error', $responseData ) ) {
 			$errorCode = (string)( $responseData[ 'error' ][ 'code' ] ?? '' );
-			// For 503 and 429, currently unavailable, try again later. Keep the code, so that
-			// we can tell a rate limit from an outage.
-			if (
-				$apiHttpStatusCode === HttpStatus::SERVICE_UNAVAILABLE ||
-				$apiHttpStatusCode === HttpStatus::TOO_MANY_REQUESTS
-			) {
+			// For 429, Wikifunctions limits how much we request at once; this does not tell us
+			// its load. Try again later.
+			if ( $apiHttpStatusCode === HttpStatus::TOO_MANY_REQUESTS ) {
+				throw new WikifunctionCallException(
+					'apierror-abstractwiki_run_fragment-rate-limited',
+					$apiHttpStatusCode,
+					apiErrorCode: $errorCode
+				);
+			}
+
+			// For 503, currently unavailable, try again later.
+			if ( $apiHttpStatusCode === HttpStatus::SERVICE_UNAVAILABLE ) {
 				throw new WikifunctionCallException(
 					'apierror-abstractwiki_run_fragment-service-unavailable',
 					$apiHttpStatusCode,
