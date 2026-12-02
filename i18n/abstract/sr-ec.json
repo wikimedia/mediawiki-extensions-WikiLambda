@@ -6,5 +6,9 @@
 	},
 	"wikilambda-abstract-fragment-output-show-more": "Прикажи више",
 	"wikilambda-abstract-menu-option-add-section": "Додај одељак",
-	"wikilambda-abstract-preview-fragment-retry": "Покушај поново"
+	"wikilambda-abstract-preview-fragment-retry": "Покушај поново",
+	"wikilambda-abstract-reorder-card-image": "Слика",
+	"wikilambda-abstract-reorder-done": "Готово",
+	"wikilambda-abstract-reorder-move-down": "Помери надоле",
+	"wikilambda-abstract-reorder-retry": "Покушај поново"
 }

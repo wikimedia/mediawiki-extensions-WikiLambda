@@ -1,0 +1,14 @@
+{
+	"@metadata": {
+		"authors": [
+			"Eleassar"
+		]
+	},
+	"wikilambda-abstract-reorder": "Prerazvrsti",
+	"wikilambda-abstract-reorder-card-image": "Slika",
+	"wikilambda-abstract-reorder-done": "Opravljeno",
+	"wikilambda-abstract-reorder-move-down": "Pomakni dol",
+	"wikilambda-abstract-reorder-move-up": "Pomakni gor",
+	"wikilambda-abstract-reorder-moved": "Premaknjeno na položaj $1 od $2.",
+	"wikilambda-abstract-reorder-retry": "Poskusi znova"
+}

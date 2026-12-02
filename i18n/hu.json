@@ -43,7 +43,6 @@
 	"wikilambda-function-viewer-details-table-view-less": "Mutass kevesebbet",
 	"wikilambda-invalidcontenttype": "A megadott tartalom nem sorolható be egyetlen ZObject osztályba sem.",
 	"wikilambda-labelclash": "A megadott tartalom címe ütközik a '$1' ZObjecttel '$2' cím miatt.",
-	"wikilambda-metadata-labels-table-label": "Címkék",
 	"wikilambda-nojs": "Az oldal használatához JavaScript szükséges.",
 	"wikilambda-persistentzobject-contents": "Tartalomjegyzék",
 	"wikilambda-publishchanges": "Változtatások közzététele",

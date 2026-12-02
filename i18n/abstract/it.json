@@ -23,6 +23,11 @@
 	"wikilambda-abstract-preview-fragment-max-retries": "Raggiunto il numero massimo di tentativi. Riprova più tardi.",
 	"wikilambda-abstract-preview-fragment-retry": "Riprova",
 	"wikilambda-abstract-preview-in-language": "Testo generato",
+	"wikilambda-abstract-reorder-card-image": "Immagine",
+	"wikilambda-abstract-reorder-done": "Fatto",
+	"wikilambda-abstract-reorder-move-down": "Sposta più giù",
+	"wikilambda-abstract-reorder-move-up": "Sposta più su",
+	"wikilambda-abstract-reorder-retry": "Riprova",
 	"wikilambda-abstract-special-create-existing-redirected": "Sei stato reindirizzato perché esiste già un articolo astratto.",
 	"wikilambda-abstract-special-create-intro": "Assicurati di seguire le [[$1|politiche della comunità]], incluse le regole sul copyright.",
 	"wikilambda-abstract-special-preview-unsupported-qid-title": "Questo argomento non è ancora supportato."

@@ -15,8 +15,6 @@
 	"wikilambda-function-typeselector-label": "Vælg en funktion",
 	"wikilambda-implementation-selector-code": "Kode",
 	"wikilambda-literal-type": "Bogstavelig $1",
-	"wikilambda-metadata-aka-column": "Også kendt som",
-	"wikilambda-metadata-language-column": "Sprog",
 	"wikilambda-persistentzobject-contents": "Indhold",
 	"wikilambda-publish-lose-changes-prompt": "Hvis du forlader siden uden at udgive først mister du dine ændringer.",
 	"wikilambda-savenew": "Gem",

@@ -106,7 +106,6 @@
 	"wikilambda-fallback": "เครื่องมือแก้ไขสำรอง",
 	"wikilambda-function-are-you-sure-dialog-header": "ท่านแน่ใจหรือไม่?",
 	"wikilambda-function-typeselector-label": "เลือกฟังก์ชัน",
-	"wikilambda-functioncall": "เรียกใช้ฟังก์ชัน",
 	"wikilambda-helplink-button": "วิธีใช้",
 	"wikilambda-helplink-tooltip": "คุณสามารถอ่านคำอธิบายของข้อมูลอภิพันธุ์ได้ที่หน้าวิธีใช้",
 	"wikilambda-history-title": "ประวัติรุ่นแก้ไขของ \"$1\" ($2)",

@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Ashay vb",
+			"Srf123",
 			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ"
 		]
 	},
@@ -10,6 +11,7 @@
 	"wikilambda-argument-reference-selector-placeholder": "ವಾದವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
 	"wikilambda-reference": "ಉಲ್ಲೇಖ",
 	"wikilambda-savenew": "ಉಳಿಸಿ",
+	"wikilambda-special-listduplicateobjectlabels-language": "ಭಾಷೆ",
 	"wikilambda-ztester-missing-call-function": "ಕರೆ ಖಾಲಿಯಾಗಿದೆ. ದಯವಿಟ್ಟು ಕಾರ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
 	"wikilambda-ztester-missing-validation-function": "ಫಲಿತಾಂಶದ ಮೌಲ್ಯೀಕರಣವು ಖಾಲಿಯಾಗಿದೆ. ದಯವಿಟ್ಟು ಕಾರ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
 }
