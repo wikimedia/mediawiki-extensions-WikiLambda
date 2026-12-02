@@ -4,18 +4,16 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { createPinia } from 'pinia';
+import * as vueTestUtils from '@vue/test-utils';
 
-const { createPinia } = require( 'pinia' );
-const vueTestUtils = require( '@vue/test-utils' );
-
-const ApiMock = require( './apiMock.js' );
-const apiGetMock = require( './apiGetMock.js' );
-const mockMWConfigGet = require( './mwConfigMock.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const existingFunctionFromApi = require( '../objects/existingFunctionFromApi.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
+import ApiMock from './apiMock.js';
+import * as apiGetMock from './apiGetMock.js';
+import mockMWConfigGet from './mwConfigMock.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import existingFunctionFromApi from '../objects/existingFunctionFromApi.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
 
 const initializeRootZObject =
 	new ApiMock( apiGetMock.loadZObjectsRequest, apiGetMock.loadZObjectsResponse, apiGetMock.loadZObjectsMatcher );
@@ -26,7 +24,7 @@ const performTest =
 const functionZid = existingFunctionFromApi[ Constants.Z_PERSISTENTOBJECT_ID ][ Constants.Z_STRING_VALUE ];
 
 const runSetup = function () {
-	jest.useFakeTimers();
+	vi.useFakeTimers();
 
 	// Create a real Pinia store or a testing one
 	global.store = createPinia();
@@ -53,12 +51,12 @@ const runSetup = function () {
 		}
 	} );
 
-	const apiPostWithEditTokenMock = jest.fn( () => Promise.resolve( {
+	const apiPostWithEditTokenMock = vi.fn( () => Promise.resolve( {
 		wikilambda_edit: {
 			page: 'newPage'
 		}
 	} ) );
-	mw.Api = jest.fn( function () {
+	mw.Api = vi.fn( function () {
 		return {
 			postWithEditToken: apiPostWithEditTokenMock,
 			get: apiGetMock.createMockApi( [
@@ -76,11 +74,11 @@ const runSetup = function () {
 
 const runTeardown = () => {
 	restoreWindowLocation();
-	jest.runOnlyPendingTimers();
-	jest.useRealTimers();
+	vi.runOnlyPendingTimers();
+	vi.useRealTimers();
 };
 
-module.exports = {
-	runSetup: runSetup,
-	runTeardown: runTeardown
+export {
+	runSetup,
+	runTeardown
 };

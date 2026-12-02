@@ -1,12 +1,10 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const FunctionInputEnum = require( '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputEnum.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
-const { mockEnumValues } = require( '../../../fixtures/mocks.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import FunctionInputEnum from '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputEnum.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
+import { mockEnumValues } from '../../../fixtures/mocks.js';
 
 describe( 'FunctionInputEnum', () => {
 
@@ -117,7 +115,7 @@ describe( 'FunctionInputEnum', () => {
 	} );
 
 	it( 'prepends the seleted value if not present in the batch', async () => {
-		store.getEnumValues = jest.fn().mockImplementation( ( zid, selected ) => {
+		store.getEnumValues = vi.fn().mockImplementation( ( zid, selected ) => {
 			const selectedValue = { page_title: 'Z30004', label: 'April' };
 			return ( selected === 'Z30004' ) ? [ selectedValue, ...mockEnumValues ] : mockEnumValues;
 		} );

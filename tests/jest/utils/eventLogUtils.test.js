@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const eventLogUtils = require( '../../../resources/ext.wikilambda.app/utils/eventLogUtils.js' );
+import eventLogUtils from '../../../resources/ext.wikilambda.app/utils/eventLogUtils.js';
 
 describe( 'eventLogUtils', () => {
 	describe( 'removeNullUndefined', () => {

@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const WikidataEnum = require( '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Enum.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import WikidataEnum from '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Enum.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 const enumType = 'Z111111'; // Example enum type
 const entityType = Constants.Z_WIKIDATA_REFERENCE_ITEM;
@@ -44,9 +42,9 @@ describe( 'WikidataEnum', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		// Getters
-		store.getTypeOfWikidataEnum = jest.fn().mockReturnValue( entityType );
-		store.getReferencesIdsOfWikidataEnum = jest.fn().mockReturnValue( wikidataIds );
-		store.getWikidataEntityLabelData = jest.fn().mockImplementation( ( type, id ) => ( {
+		store.getTypeOfWikidataEnum = vi.fn().mockReturnValue( entityType );
+		store.getReferencesIdsOfWikidataEnum = vi.fn().mockReturnValue( wikidataIds );
+		store.getWikidataEntityLabelData = vi.fn().mockImplementation( ( type, id ) => ( {
 			label: `Label for ${ id }`
 		} ) );
 	} );

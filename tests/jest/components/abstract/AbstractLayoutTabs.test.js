@@ -4,13 +4,11 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { defineComponent, h, nextTick, ref } = require( 'vue' );
-const useFragmentSelection = require( '../../../../resources/ext.wikilambda.app/composables/useFragmentSelection.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractLayoutTabs = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractLayoutTabs.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { defineComponent, h, nextTick, ref } from 'vue';
+import useFragmentSelection from '../../../../resources/ext.wikilambda.app/composables/useFragmentSelection.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractLayoutTabs from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractLayoutTabs.vue';
 
 describe( 'AbstractLayoutTabs', () => {
 	const originalScrollTo = window.scrollTo;
@@ -86,12 +84,12 @@ describe( 'AbstractLayoutTabs', () => {
 	}
 
 	beforeEach( () => {
-		window.scrollTo = jest.fn( ( x, y ) => setScrollY( y ) );
+		window.scrollTo = vi.fn( ( x, y ) => setScrollY( y ) );
 		setScrollY( 0 );
 		store = useMainStore();
 		store.getSelectedFragment = undefined;
 		fragmentRects = { content: { top: 0, height: 0 }, preview: { top: 0, height: 0 } };
-		jest.spyOn( document, 'createRange' ).mockImplementation( () => {
+		vi.spyOn( document, 'createRange' ).mockImplementation( () => {
 			let measured;
 			return {
 				selectNodeContents: ( node ) => {
@@ -105,7 +103,7 @@ describe( 'AbstractLayoutTabs', () => {
 	afterEach( () => {
 		window.scrollTo = originalScrollTo;
 		setScrollY( 0 );
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	} );
 
 	it( 'shows the fragments and the generated text in two tabs', () => {
@@ -184,7 +182,7 @@ describe( 'AbstractLayoutTabs', () => {
 
 	it( 'opens a new tab no lower than the top of the tabs', async () => {
 		const wrapper = renderAbstractLayoutTabs();
-		jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: -300 } );
+		vi.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: -300 } );
 		setScrollY( 500 );
 
 		await selectTab( wrapper, 'preview' );
@@ -195,7 +193,7 @@ describe( 'AbstractLayoutTabs', () => {
 
 	it( 'keeps the scroll position of each tab', async () => {
 		const wrapper = renderAbstractLayoutTabs();
-		jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+		vi.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
 
 		setScrollY( 800 );
 		await selectTab( wrapper, 'preview' );
@@ -253,7 +251,7 @@ describe( 'AbstractLayoutTabs', () => {
 
 		it( 'does not show a fragment that is not selected', async () => {
 			const wrapper = renderAbstractLayoutTabs();
-			jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+			vi.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
 			store.getSelectedFragment = 'abstractwiki.sections.Q8776414.fragments.4';
 			fragmentRects.preview = { top: 1000, height: 100 };
 
@@ -265,7 +263,7 @@ describe( 'AbstractLayoutTabs', () => {
 
 		it( 'opens a tab where the user left it when the selection did not change', async () => {
 			const wrapper = renderAbstractLayoutTabs();
-			jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+			vi.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
 			store.getSelectedFragment = keyPath;
 			fragmentRects.preview = { top: 1000, height: 100 };
 
@@ -280,7 +278,7 @@ describe( 'AbstractLayoutTabs', () => {
 
 		it( 'opens a tab where the user left it when the selected fragment shows nothing', async () => {
 			const wrapper = renderAbstractLayoutTabs();
-			jest.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
+			vi.spyOn( wrapper.element, 'getBoundingClientRect' ).mockReturnValue( { top: 0 } );
 			store.getSelectedFragment = keyPath;
 
 			await selectTab( wrapper, 'preview' );

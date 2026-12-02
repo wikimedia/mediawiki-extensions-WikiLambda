@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { createGettersWithFunctionsMock } = require( '../../helpers/getterHelpers.js' );
-const LabelData = require( '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const LocalizedLabel = require( '../../../../resources/ext.wikilambda.app/components/base/LocalizedLabel.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import LocalizedLabel from '../../../../resources/ext.wikilambda.app/components/base/LocalizedLabel.vue';
 
 describe( 'LocalizedLabel', () => {
 	let store;

@@ -4,17 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { flushPromises, shallowMount } = require( '@vue/test-utils' );
-const { dialogGlobalStubs } = require( '../../helpers/dialogTestHelpers.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const convertSetToMap = require( '../../fixtures/metadata.js' ).convertSetToMap;
-const createGettersWithFunctionsMock = require( '../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZObjectStringRenderer = require( '../../../../resources/ext.wikilambda.app/components/types/ZObjectStringRenderer.vue' );
+import { waitFor } from '@testing-library/vue';
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import { dialogGlobalStubs } from '../../helpers/dialogTestHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { convertSetToMap } from '../../fixtures/metadata.js';
+import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZObjectStringRenderer from '../../../../resources/ext.wikilambda.app/components/types/ZObjectStringRenderer.vue';
 
 // General use
 const keyPath = 'main.Z2K2';
@@ -56,7 +54,7 @@ const parserResponse = {
 		Z22K1: parsedObject,
 		Z22K2: convertSetToMap( {} )
 	},
-	resolver: { resolve: jest.fn() }
+	resolver: { resolve: vi.fn() }
 };
 const parserBadResponse = {
 	response: {
@@ -64,7 +62,7 @@ const parserBadResponse = {
 		Z22K1: 'some other type',
 		Z22K2: convertSetToMap( {} )
 	},
-	resolver: { resolve: jest.fn() }
+	resolver: { resolve: vi.fn() }
 };
 
 const canonicalBlankObject = {
@@ -94,7 +92,7 @@ const errorResponse = {
 		Z22K2: convertSetToMap( { errors: customError } )
 	},
 	resolver: {
-		resolve: jest.fn()
+		resolve: vi.fn()
 	}
 };
 
@@ -171,7 +169,7 @@ describe( 'ZObjectStringRenderer', () => {
 	}
 
 	beforeEach( () => {
-		jest.clearAllMocks();
+		vi.clearAllMocks();
 		store = useMainStore();
 
 		store.createObjectByType = createGettersWithFunctionsMock( canonicalBlankObject );
@@ -181,17 +179,17 @@ describe( 'ZObjectStringRenderer', () => {
 		store.getParserZid = createGettersWithFunctionsMock( parserZid );
 		store.getRendererZid = createGettersWithFunctionsMock( rendererZid );
 		store.getRendererExamples = createGettersWithFunctionsMock( [] );
-		store.getStoredObject = jest.fn().mockImplementation( ( zid ) => storedObjects[ zid ] );
+		store.getStoredObject = vi.fn().mockImplementation( ( zid ) => storedObjects[ zid ] );
 		store.getUserLangCode = 'en';
 		store.getUserLangZid = 'Z1002';
 		store.hasParser = createGettersWithFunctionsMock( true );
 		store.isCreateNewPage = false;
 		store.getErrors = createGettersWithFunctionsMock( [] );
 
-		store.getTestResults = jest.fn().mockResolvedValue();
-		store.handleMetadataError = jest.fn();
-		store.runParser = jest.fn().mockResolvedValue( parserResponse );
-		store.runRenderer = jest.fn().mockResolvedValue( rendererResponse );
+		store.getTestResults = vi.fn().mockResolvedValue();
+		store.handleMetadataError = vi.fn();
+		store.runParser = vi.fn().mockResolvedValue( parserResponse );
+		store.runRenderer = vi.fn().mockResolvedValue( rendererResponse );
 	} );
 
 	describe( 'in view and edit mode', () => {
@@ -280,7 +278,7 @@ describe( 'ZObjectStringRenderer', () => {
 
 		it( 'calls render again if call was not successful', async () => {
 			// Mock renderer to return an error
-			store.runRenderer = jest.fn().mockResolvedValue( errorResponse );
+			store.runRenderer = vi.fn().mockResolvedValue( errorResponse );
 
 			const wrapper = renderZObjectStringRenderer( { expanded: true } );
 
@@ -466,7 +464,7 @@ describe( 'ZObjectStringRenderer', () => {
 			] );
 
 			// Make renderer return void to trigger error condition and show examples button
-			store.runRenderer = jest.fn().mockResolvedValue( errorResponse );
+			store.runRenderer = vi.fn().mockResolvedValue( errorResponse );
 
 			const wrapper = renderZObjectStringRenderer( {
 				edit: true
@@ -509,7 +507,7 @@ describe( 'ZObjectStringRenderer', () => {
 			};
 
 			it( 'renderer returns void, no examples - does not show examples link', async () => {
-				store.runRenderer = jest.fn().mockResolvedValue( errorResponse );
+				store.runRenderer = vi.fn().mockResolvedValue( errorResponse );
 
 				const wrapper = renderZObjectStringRenderer( { edit: true } );
 
@@ -531,7 +529,7 @@ describe( 'ZObjectStringRenderer', () => {
 					{ testZid: 'Z30030', result: 'example one' },
 					{ testZid: 'Z30031', result: 'example two' }
 				] );
-				store.runRenderer = jest.fn().mockResolvedValue( errorResponse );
+				store.runRenderer = vi.fn().mockResolvedValue( errorResponse );
 
 				renderZObjectStringRenderer( { edit: true } );
 
@@ -548,7 +546,7 @@ describe( 'ZObjectStringRenderer', () => {
 			} );
 
 			it( 'renderer returns wrong type', async () => {
-				store.runRenderer = jest.fn().mockResolvedValue( parserResponse );
+				store.runRenderer = vi.fn().mockResolvedValue( parserResponse );
 
 				renderZObjectStringRenderer( { edit: true } );
 
@@ -563,7 +561,7 @@ describe( 'ZObjectStringRenderer', () => {
 			} );
 
 			it( 'renderer request fails', async () => {
-				store.runRenderer = jest.fn().mockRejectedValue( new Error( 'network' ) );
+				store.runRenderer = vi.fn().mockRejectedValue( new Error( 'network' ) );
 
 				renderZObjectStringRenderer( { edit: true } );
 
@@ -581,7 +579,7 @@ describe( 'ZObjectStringRenderer', () => {
 			};
 
 			it( 'parser returns void, no examples - does not show examples link', async () => {
-				store.runParser = jest.fn().mockResolvedValue( errorResponse );
+				store.runParser = vi.fn().mockResolvedValue( errorResponse );
 
 				const wrapper = renderZObjectStringRenderer( { edit: true } );
 
@@ -606,7 +604,7 @@ describe( 'ZObjectStringRenderer', () => {
 					{ testZid: 'Z30030', result: 'example one' },
 					{ testZid: 'Z30031', result: 'example two' }
 				] );
-				store.runParser = jest.fn().mockResolvedValue( errorResponse );
+				store.runParser = vi.fn().mockResolvedValue( errorResponse );
 
 				const wrapper = renderZObjectStringRenderer( { edit: true } );
 
@@ -626,7 +624,7 @@ describe( 'ZObjectStringRenderer', () => {
 			} );
 
 			it( 'parser returns wrong type', async () => {
-				store.runParser = jest.fn().mockResolvedValue( parserBadResponse );
+				store.runParser = vi.fn().mockResolvedValue( parserBadResponse );
 
 				const wrapper = renderZObjectStringRenderer( { edit: true } );
 
@@ -644,7 +642,7 @@ describe( 'ZObjectStringRenderer', () => {
 			} );
 
 			it( 'parser request fails', async () => {
-				store.runParser = jest.fn().mockRejectedValue( new Error( 'network' ) );
+				store.runParser = vi.fn().mockRejectedValue( new Error( 'network' ) );
 
 				const wrapper = renderZObjectStringRenderer( { edit: true } );
 
@@ -658,7 +656,7 @@ describe( 'ZObjectStringRenderer', () => {
 			} );
 
 			it( 'parser request is aborted: does not set an error', async () => {
-				store.runParser = jest.fn().mockRejectedValue( { code: 'abort' } );
+				store.runParser = vi.fn().mockRejectedValue( { code: 'abort' } );
 
 				const wrapper = renderZObjectStringRenderer( { edit: true } );
 				// Let the renderer call on mount finish first
@@ -676,8 +674,8 @@ describe( 'ZObjectStringRenderer', () => {
 		} );
 
 		it( 'calls createObjectByType to initialize blank object model', () => {
-			store.runRenderer = jest.fn().mockResolvedValue( rendererResponse );
-			store.createObjectByType = jest.fn().mockReturnValue( blankObjectValue );
+			store.runRenderer = vi.fn().mockResolvedValue( rendererResponse );
+			store.createObjectByType = vi.fn().mockReturnValue( blankObjectValue );
 
 			// Render with blank object value - this should trigger blank object initialization
 			// when generateRenderedValue runs and finds typeObject available
@@ -739,7 +737,7 @@ describe( 'ZObjectStringRenderer', () => {
 		} );
 
 		it( 'shows "No display value" when the renderer fails', async () => {
-			store.runRenderer = jest.fn().mockResolvedValue( errorResponse );
+			store.runRenderer = vi.fn().mockResolvedValue( errorResponse );
 
 			const wrapper = renderZObjectStringRenderer( { edit: true } );
 

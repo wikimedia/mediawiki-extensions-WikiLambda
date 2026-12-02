@@ -12,7 +12,7 @@ const originalAbortController = global.AbortController;
  * @param {string} urlString - Full URL string to mock.
  */
 function mockAbortController() {
-	global.abortSpy = jest.fn();
+	global.abortSpy = vi.fn();
 	global.AbortController = function () {
 		this.abort = global.abortSpy;
 		this.signal = {};
@@ -27,7 +27,7 @@ function restoreAbortController() {
 	delete global.abortSpy;
 }
 
-module.exports = {
+export {
 	mockAbortController,
 	restoreAbortController
 };

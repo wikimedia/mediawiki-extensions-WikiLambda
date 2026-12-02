@@ -638,9 +638,9 @@ To run the extension PHPunit tests, from the MediaWiki installation directory, r
 docker compose exec mediawiki composer phpunit:entrypoint extensions/WikiLambda/tests/phpunit/
 ```
 
-### Jest Tests
+### Vitest Tests
 
-To run the Jest unit and integration tests, from the WikiLambda directory, do:
+To run the Vitest unit and integration tests, from the WikiLambda directory, do:
 
 ```
 # Install npm dependencies

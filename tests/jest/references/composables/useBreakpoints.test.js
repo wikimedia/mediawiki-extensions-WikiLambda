@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../../helpers/loadComposable.js' );
-const useBreakpoints = require( '../../../../resources/ext.wikilambda.references/composables/useBreakpoints.js' );
+import loadComposable from '../../helpers/loadComposable.js';
+import useBreakpoints from '../../../../resources/ext.wikilambda.references/composables/useBreakpoints.js';
 
 const mockBreakpoints = {
 	small: 100,
@@ -25,8 +23,8 @@ describe( 'useBreakpoints', () => {
 	let addEventListenerSpy, removeEventListenerSpy;
 
 	beforeEach( () => {
-		addEventListenerSpy = jest.spyOn( window, 'addEventListener' );
-		removeEventListenerSpy = jest.spyOn( window, 'removeEventListener' );
+		addEventListenerSpy = vi.spyOn( window, 'addEventListener' );
+		removeEventListenerSpy = vi.spyOn( window, 'removeEventListener' );
 	} );
 
 	afterEach( () => {

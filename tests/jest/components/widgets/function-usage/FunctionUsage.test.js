@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const FunctionUsage = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-usage/FunctionUsage.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import FunctionUsage from '../../../../../resources/ext.wikilambda.app/components/widgets/function-usage/FunctionUsage.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'FunctionUsage', () => {
 	const functionZid = 'Z10000';
@@ -54,8 +52,8 @@ describe( 'FunctionUsage', () => {
 		store = useMainStore();
 		store.getUserLangCode = 'en';
 
-		getMock = jest.fn().mockResolvedValue( mockUsageResponse( { pages: 143201, wikis: 87 } ) );
-		mw.Api = jest.fn( function () {
+		getMock = vi.fn().mockResolvedValue( mockUsageResponse( { pages: 143201, wikis: 87 } ) );
+		mw.Api = vi.fn( function () {
 			return { get: getMock };
 		} );
 	} );

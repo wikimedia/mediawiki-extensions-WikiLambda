@@ -4,17 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import FunctionExplorer from '../../../../../resources/ext.wikilambda.app/components/widgets/function-explorer/FunctionExplorer.vue';
 
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const FunctionExplorer = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-explorer/FunctionExplorer.vue' );
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
 
 const reverseStringFunctionZid = 'Z10004';
 const reverseStringFunction = {
@@ -63,7 +61,7 @@ describe( 'FunctionExplorer', () => {
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.fetchZids = jest.fn().mockResolvedValue();
+		store.fetchZids = vi.fn().mockResolvedValue();
 		store.getLabelData = createLabelDataMock( {
 			Z6: 'String',
 			Z40: 'Boolean',
@@ -91,7 +89,7 @@ describe( 'FunctionExplorer', () => {
 				reverseStringFunctionArguments :
 				isReverseStringFunctionArguments;
 		};
-		window.open = jest.fn();
+		window.open = vi.fn();
 	} );
 
 	it( 'renders without errors', () => {
@@ -120,7 +118,7 @@ describe( 'FunctionExplorer', () => {
 
 			const buttonViewFunction = wrapper.find( '[data-testid="button-view-function"]' );
 
-			const spy = jest.spyOn( window, 'open' );
+			const spy = vi.spyOn( window, 'open' );
 
 			buttonViewFunction.trigger( 'click' );
 
@@ -176,10 +174,10 @@ describe( 'FunctionExplorer', () => {
 			describe( 'when a valid functionZid is provided', () => {
 				beforeAll( () => {
 					navigator.clipboard = {
-						writeText: jest.fn().mockResolvedValue()
+						writeText: vi.fn().mockResolvedValue()
 					};
 
-					jest.spyOn( navigator.clipboard, 'writeText' );
+					vi.spyOn( navigator.clipboard, 'writeText' );
 
 				} );
 

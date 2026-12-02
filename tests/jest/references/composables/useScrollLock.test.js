@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { ref } = require( 'vue' );
-const { waitFor } = require( '@testing-library/vue' );
-const loadComposable = require( '../../helpers/loadComposable.js' );
-const useScrollLock = require( '../../../../resources/ext.wikilambda.references/composables/useScrollLock.js' );
+import { ref } from 'vue';
+import { waitFor } from '@testing-library/vue';
+import loadComposable from '../../helpers/loadComposable.js';
+import useScrollLock from '../../../../resources/ext.wikilambda.references/composables/useScrollLock.js';
 
 describe( 'useScrollLock', () => {
 	let originalOverflow, originalPaddingRight;

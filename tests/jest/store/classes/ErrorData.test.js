@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const ErrorData = require( '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
+import ErrorData from '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
 
 describe( 'ErrorData class', () => {
 

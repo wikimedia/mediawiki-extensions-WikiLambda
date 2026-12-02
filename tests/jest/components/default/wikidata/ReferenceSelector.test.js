@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const ReferenceSelector = require( '../../../../../resources/ext.wikilambda.app/components/types/wikidata/ReferenceSelector.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import ReferenceSelector from '../../../../../resources/ext.wikilambda.app/components/types/wikidata/ReferenceSelector.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'ReferenceSelector', () => {
 	let store;
@@ -31,8 +29,8 @@ describe( 'ReferenceSelector', () => {
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.fetchZids = jest.fn().mockResolvedValue();
-		store.getStoredObject = jest.fn( ( zid ) => {
+		store.fetchZids = vi.fn().mockResolvedValue();
+		store.getStoredObject = vi.fn( ( zid ) => {
 			const referenceData = {
 				[ Constants.Z_WIKIDATA_REFERENCE_ITEM ]: {},
 				[ Constants.Z_WIKIDATA_REFERENCE_PROPERTY ]: {},
@@ -42,7 +40,7 @@ describe( 'ReferenceSelector', () => {
 			};
 			return referenceData[ zid ] || null;
 		} );
-		store.getLabelData = jest.fn( ( zid ) => {
+		store.getLabelData = vi.fn( ( zid ) => {
 			const labelData = {
 				[ Constants.Z_WIKIDATA_REFERENCE_ITEM ]: { label: 'Wikidata item reference' },
 				[ Constants.Z_WIKIDATA_REFERENCE_PROPERTY ]: { label: 'Wikidata property reference' },

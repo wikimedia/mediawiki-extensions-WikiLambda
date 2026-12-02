@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const createGettersWithFunctionsMock = require( '../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const { createJQueryZObjectPageTitleMocks, createJQueryAbstractCreateTitleMocks } = require( '../helpers/jqueryHelpers.js' );
-const createLabelDataMock = require( '../helpers/getterHelpers.js' ).createLabelDataMock;
-const usePageTitle = require( '../../../resources/ext.wikilambda.app/composables/usePageTitle.js' );
-const { canonicalToHybrid } = require( '../../../resources/ext.wikilambda.app/utils/schemata.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import { createGettersWithFunctionsMock } from '../helpers/getterHelpers.js';
+import { createJQueryZObjectPageTitleMocks, createJQueryAbstractCreateTitleMocks } from '../helpers/jqueryHelpers.js';
+import { createLabelDataMock } from '../helpers/getterHelpers.js';
+import usePageTitle from '../../../resources/ext.wikilambda.app/composables/usePageTitle.js';
+import { canonicalToHybrid } from '../../../resources/ext.wikilambda.app/utils/schemata.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'usePageTitle', () => {
 	let pageTitle, store;
@@ -30,11 +28,11 @@ describe( 'usePageTitle', () => {
 		const [ result ] = loadComposable( () => usePageTitle() );
 		pageTitle = result;
 
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 	} );
 
 	afterEach( () => {
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	it( 'updates page title when name is provided', async () => {
@@ -43,8 +41,8 @@ describe( 'usePageTitle', () => {
 		const value = 'Name in main language';
 
 		// Set the main language name to be defined:
-		store.getZPersistentName = jest.fn().mockReturnValue( { keyPath: 'main.Z2K3.Z12K1.1.Z11K2.Z6K1', value } );
-		store.getZObjectByKeyPath = jest.fn().mockImplementation( ( keyPath ) => Number( keyPath[ keyPath.length - 1 ] ) ?
+		store.getZPersistentName = vi.fn().mockReturnValue( { keyPath: 'main.Z2K3.Z12K1.1.Z11K2.Z6K1', value } );
+		store.getZObjectByKeyPath = vi.fn().mockImplementation( ( keyPath ) => Number( keyPath[ keyPath.length - 1 ] ) ?
 			canonicalToHybrid( { Z1K1: 'Z11', Z11K1: 'Z1003', Z11K2: value } ) : undefined );
 
 		await pageTitle.updateZObjectPageTitle();
@@ -61,9 +59,9 @@ describe( 'usePageTitle', () => {
 
 		const value = 'New name in fallback language';
 
-		store.getZPersistentName = jest.fn().mockImplementation( ( lang ) => ( lang === 'Z1002' ) ?
+		store.getZPersistentName = vi.fn().mockImplementation( ( lang ) => ( lang === 'Z1002' ) ?
 			{ keyPath: 'main.Z2K3.Z12K1.1.Z11K2.Z6K1', value } : undefined );
-		store.getZObjectByKeyPath = jest.fn().mockImplementation( ( keyPath ) => Number( keyPath[ keyPath.length - 1 ] ) ?
+		store.getZObjectByKeyPath = vi.fn().mockImplementation( ( keyPath ) => Number( keyPath[ keyPath.length - 1 ] ) ?
 			canonicalToHybrid( { Z1K1: 'Z11', Z11K1: 'Z1002', Z11K2: value } ) : undefined );
 
 		await pageTitle.updateZObjectPageTitle();

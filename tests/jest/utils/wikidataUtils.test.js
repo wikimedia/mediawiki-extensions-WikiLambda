@@ -5,9 +5,7 @@
  * @license MIT
  */
 
-'use strict';
-
-const wikidataUtils = require( '../../../resources/ext.wikilambda.app/utils/wikidataUtils.js' );
+import wikidataUtils from '../../../resources/ext.wikilambda.app/utils/wikidataUtils.js';
 
 describe( 'wikidataUtils', () => {
 	describe( 'extractWikidataLexemeIds', () => {

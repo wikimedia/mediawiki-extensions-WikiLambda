@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const ApiError = require( '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
+import ApiError from '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
 
 describe( 'ApiError class', () => {
 
@@ -284,8 +282,8 @@ describe( 'ApiError class', () => {
 
 	describe( 'messageOrFallback', () => {
 		beforeEach( () => {
-			global.mw.message = jest.fn().mockReturnValue( {
-				text: jest.fn().mockReturnValue( 'Fallback error message' )
+			global.mw.message = vi.fn().mockReturnValue( {
+				text: vi.fn().mockReturnValue( 'Fallback error message' )
 			} );
 		} );
 

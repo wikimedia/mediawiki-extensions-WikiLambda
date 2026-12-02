@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const createGettersWithFunctionsMock = require( '../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const useError = require( '../../../resources/ext.wikilambda.app/composables/useError.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import { createGettersWithFunctionsMock } from '../helpers/getterHelpers.js';
+import useError from '../../../resources/ext.wikilambda.app/composables/useError.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'useError', () => {
 	let store;
@@ -52,7 +50,7 @@ describe( 'useError', () => {
 				{ type: 'global_error', code: 'GLOBAL', message: 'Global error' },
 				{ type: 'local_error', code: 'LOCAL', message: 'Local error' }
 			];
-			store.getErrors = jest.fn().mockImplementation( ( id ) => ( id === 'main.Z2K2' ) ? errors : [] );
+			store.getErrors = vi.fn().mockImplementation( ( id ) => ( id === 'main.Z2K2' ) ? errors : [] );
 
 			const [ errorComposable ] = loadComposable( () => useError( { keyPath: 'main.Z2K2' } ) );
 
@@ -60,7 +58,7 @@ describe( 'useError', () => {
 		} );
 
 		it( 'should return empty array for main keyPath', async () => {
-			store.getErrors = jest.fn().mockReturnValue( [] );
+			store.getErrors = vi.fn().mockReturnValue( [] );
 
 			const [ errorComposable ] = loadComposable( () => useError( { keyPath: 'main' } ) );
 
@@ -74,7 +72,7 @@ describe( 'useError', () => {
 				{ type: 'global_error', code: 'GLOBAL', message: 'Global error' },
 				{ type: 'local_error', code: 'LOCAL', message: 'Local error' }
 			];
-			store.getErrors = jest.fn().mockImplementation( ( id ) => ( id === 'main.Z2K2' ) ? errors : [] );
+			store.getErrors = vi.fn().mockImplementation( ( id ) => ( id === 'main.Z2K2' ) ? errors : [] );
 
 			const [ errorComposable ] = loadComposable( () => useError( { keyPath: 'main.Z2K2' } ) );
 
@@ -82,7 +80,7 @@ describe( 'useError', () => {
 		} );
 
 		it( 'should return false if there are no fieldErrors', () => {
-			store.getErrors = jest.fn().mockReturnValue( [] );
+			store.getErrors = vi.fn().mockReturnValue( [] );
 
 			const [ errorComposable ] = loadComposable( () => useError( { keyPath: 'main.Z2K2' } ) );
 
@@ -93,7 +91,7 @@ describe( 'useError', () => {
 	describe( 'hasChildErrors', () => {
 		it( 'returns true if there are error keys that are child of current keypath', () => {
 			// Mock the store getter to return a function that returns the array
-			store.getChildErrorKeys = jest.fn().mockReturnValue( [
+			store.getChildErrorKeys = vi.fn().mockReturnValue( [
 				'main.Z2K2.Z12K1',
 				'main.Z2K2.Z12K1.2'
 			] );
@@ -105,7 +103,7 @@ describe( 'useError', () => {
 
 		it( 'returns false if there are no error keys that are child of current keypath', () => {
 			// Mock the store getter to return a function that returns empty array
-			store.getChildErrorKeys = jest.fn().mockReturnValue( [] );
+			store.getChildErrorKeys = vi.fn().mockReturnValue( [] );
 
 			const [ errorComposable ] = loadComposable( () => useError( { keyPath: 'main.Z2K2' } ) );
 

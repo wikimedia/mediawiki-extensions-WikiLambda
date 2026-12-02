@@ -5,12 +5,10 @@
  * @license MIT
  */
 
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const LabelData = require( '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import LabelData from '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 
 const propertyId = 'P642';
 const propertyData = {
@@ -125,13 +123,13 @@ describe( 'Wikidata Properties Pinia store', () => {
 				store.propertyPromises = new Map();
 				store.scheduledProps = [];
 				store.scheduledPropsPromise = null;
-				jest.useFakeTimers();
+				vi.useFakeTimers();
 				Object.defineProperty( store, 'getUserLangCode', { value: 'en' } );
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( {} );
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( {} );
 			} );
 
 			afterEach( () => {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'opens a window and schedules the ids on the first call', () => {
@@ -169,7 +167,7 @@ describe( 'Wikidata Properties Pinia store', () => {
 				store.fetchProperties( { ids: [ 'P111111' ] } );
 				store.fetchProperties( { ids: [ 'P222222' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledWith( {
 					ids: [ 'P111111', 'P222222' ]
@@ -177,12 +175,12 @@ describe( 'Wikidata Properties Pinia store', () => {
 			} );
 
 			it( 'caches the properties which the request returned', async () => {
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( {
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( {
 					P111111: { ...propertyData, extra: 'should not be stored' }
 				} );
 
 				const promise = store.fetchProperties( { ids: [ 'P111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.properties.P111111 ).toEqual( propertyData );
@@ -191,30 +189,30 @@ describe( 'Wikidata Properties Pinia store', () => {
 
 			it( 'does not cache an id which the request left out, and asks again', async () => {
 				const promise = store.fetchProperties( { ids: [ 'P111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.properties.P111111 ).toBeUndefined();
 				expect( store.propertyPromises.size ).toBe( 0 );
 
 				const retry = store.fetchProperties( { ids: [ 'P111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
 			} );
 
 			it( 'caches null for an id which Wikidata does not have, and does not ask again', async () => {
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( { P111111: null } );
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( { P111111: null } );
 
 				const promise = store.fetchProperties( { ids: [ 'P111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.properties.P111111 ).toBeNull();
 
 				const retry = store.fetchProperties( { ids: [ 'P111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
@@ -223,7 +221,7 @@ describe( 'Wikidata Properties Pinia store', () => {
 			it( 'resolves the promise after the time window', async () => {
 				const promise = store.fetchProperties( { ids: [ 'P111111' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
@@ -232,7 +230,7 @@ describe( 'Wikidata Properties Pinia store', () => {
 			it( 'resets scheduledProps and scheduledPropsPromise after the time window', async () => {
 				const promise = store.fetchProperties( { ids: [ 'P111111' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.scheduledProps ).toEqual( [] );
@@ -241,11 +239,11 @@ describe( 'Wikidata Properties Pinia store', () => {
 
 			it( 'allows a new window to start after the previous one resolves', async () => {
 				const promise1 = store.fetchProperties( { ids: [ 'P111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise1;
 
 				const promise2 = store.fetchProperties( { ids: [ 'P222222' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise2;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );

@@ -5,9 +5,7 @@
  * @license MIT
  */
 
-'use strict';
-
-const {
+import {
 	getParameterByName,
 	getZidParameterByName,
 	removeHashFromURL,
@@ -18,8 +16,8 @@ const {
 	generateShareUrl,
 	buildAbstractWikiTitle,
 	extractIdFromUrl
-} = require( '../../../resources/ext.wikilambda.app/utils/urlUtils.js' );
-const { mockWindowLocation } = require( '../fixtures/location.js' );
+} from '../../../resources/ext.wikilambda.app/utils/urlUtils.js';
+import { mockWindowLocation } from '../fixtures/location.js';
 
 describe( 'urlUtils', () => {
 	const defaultConfigGetter = mw.config.get.getMockImplementation();

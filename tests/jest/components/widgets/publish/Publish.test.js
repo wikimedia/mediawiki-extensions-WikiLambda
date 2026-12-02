@@ -5,14 +5,12 @@
  * @license MIT
  */
 
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const PublishWidget = require( '../../../../../resources/ext.wikilambda.app/components/widgets/publish/Publish.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import PublishWidget from '../../../../../resources/ext.wikilambda.app/components/widgets/publish/Publish.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'Publish widget', () => {
 	let store;
@@ -44,7 +42,7 @@ describe( 'Publish widget', () => {
 		store.waitForRunningParsers = Promise.resolve();
 		store.clearValidationErrors.mockReturnValue( true );
 		store.validateZObject.mockReturnValue( true );
-		store.getErrors = jest.fn().mockReturnValue( [] );
+		store.getErrors = vi.fn().mockReturnValue( [] );
 		store.getErrorPaths = [];
 	} );
 
@@ -256,7 +254,7 @@ describe( 'Publish widget', () => {
 		it( 'adds empty reference warning when empty references exist', async () => {
 			// Mock empty reference warnings in errors
 			store.getErrorPaths = [ 'main.Z2K2.Z8K2' ];
-			store.getErrors = jest.fn().mockReturnValue( [
+			store.getErrors = vi.fn().mockReturnValue( [
 				{ messageKey: 'wikilambda-empty-reference-warning', type: 'warning' }
 			] );
 

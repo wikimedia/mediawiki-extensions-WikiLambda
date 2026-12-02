@@ -4,10 +4,8 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useFragmentHighlightRegistry = require( '../../../resources/ext.wikilambda.app/composables/useFragmentHighlightRegistry.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useFragmentHighlightRegistry from '../../../resources/ext.wikilambda.app/composables/useFragmentHighlightRegistry.js';
 
 describe( 'useFragmentHighlightRegistry', () => {
 	it( 'returns registerFragmentNodes, unregisterFragmentNodes, and getFragmentNodes', () => {

@@ -1,8 +1,6 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const FunctionInputString = require( '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputString.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import FunctionInputString from '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputString.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'FunctionInputString', () => {
 	let store;

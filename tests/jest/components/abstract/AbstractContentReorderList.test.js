@@ -4,13 +4,11 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { reactive } = require( 'vue' );
-const { firePointer } = require( '../../helpers/dragHelpers.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractContentReorderList = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentReorderList.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { reactive } from 'vue';
+import { firePointer } from '../../helpers/dragHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractContentReorderList from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentReorderList.vue';
 
 const benjaminType = { Z1K1: 'Z9', Z9K1: 'Z89' };
 const fragmentCall = {
@@ -32,11 +30,11 @@ describe( 'AbstractContentReorderList', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		previews = reactive( {} );
-		store.getFragmentPreview = jest.fn().mockImplementation( ( hash ) => previews[ hash ] );
+		store.getFragmentPreview = vi.fn().mockImplementation( ( hash ) => previews[ hash ] );
 		store.getPreviewLanguageZid = 'Z1002';
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
-		store.getFunctionCallLink = jest.fn().mockReturnValue( null );
-		store.renderFragmentPreview = jest.fn();
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
+		store.getFunctionCallLink = vi.fn().mockReturnValue( null );
+		store.renderFragmentPreview = vi.fn();
 	} );
 
 	function renderList( mountOptions = {} ) {
@@ -126,8 +124,8 @@ describe( 'AbstractContentReorderList', () => {
 		await wrapper.vm.$nextTick();
 
 		expect( cards[ 2 ].props( 'dragged' ) ).toBe( true );
-		expect( cards[ 2 ].attributes( 'style' ) ).toContain( 'translateY( -25px )' );
-		expect( cards[ 1 ].attributes( 'style' ) ).toContain( 'translateY( 20px )' );
+		expect( cards[ 2 ].attributes( 'style' ) ).toContain( 'translateY(-25px)' );
+		expect( cards[ 1 ].attributes( 'style' ) ).toContain( 'translateY(20px)' );
 		expect( cards[ 0 ].attributes( 'style' ) ).toBeUndefined();
 
 		firePointer( 'pointercancel' );
@@ -144,7 +142,7 @@ describe( 'AbstractContentReorderList', () => {
 		await wrapper.vm.$nextTick();
 
 		// The card stops at the bottom of the last card
-		expect( cards[ 0 ].attributes( 'style' ) ).toContain( 'translateY( 40px )' );
+		expect( cards[ 0 ].attributes( 'style' ) ).toContain( 'translateY(40px)' );
 
 		firePointer( 'pointercancel' );
 	} );
@@ -163,7 +161,7 @@ describe( 'AbstractContentReorderList', () => {
 		await wrapper.vm.$nextTick();
 
 		// The card stops at the bottom of the list, not 8px before it
-		expect( cards[ 0 ].attributes( 'style' ) ).toContain( 'translateY( 40px )' );
+		expect( cards[ 0 ].attributes( 'style' ) ).toContain( 'translateY(40px)' );
 
 		firePointer( 'pointercancel' );
 	} );
@@ -179,7 +177,7 @@ describe( 'AbstractContentReorderList', () => {
 
 		// The pointer left the card at 96px, and its place is at 100px
 		const card = cards[ 2 ].element;
-		card.getBoundingClientRect = jest.fn()
+		card.getBoundingClientRect = vi.fn()
 			.mockReturnValueOnce( { top: 96, height: 20 } )
 			.mockReturnValue( { top: 100, height: 20 } );
 		firePointer( 'pointerup', { clientX: 50, clientY: 106 } );
@@ -194,16 +192,16 @@ describe( 'AbstractContentReorderList', () => {
 	} );
 
 	it( 'starts a drag when the user holds a card', async () => {
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 		const wrapper = renderList();
 		setLayout( wrapper );
 
 		getCards( wrapper )[ 0 ].vm.$emit( 'holdstart', { pointerId: 1, button: 0, pointerType: 'touch', clientX: 50, clientY: 110 } );
-		jest.advanceTimersByTime( 300 );
+		vi.advanceTimersByTime( 300 );
 		firePointer( 'pointermove', { clientX: 50, clientY: 155 } );
 		firePointer( 'pointerup', { clientX: 50, clientY: 155 } );
-		jest.runOnlyPendingTimers();
-		jest.useRealTimers();
+		vi.runOnlyPendingTimers();
+		vi.useRealTimers();
 		await wrapper.vm.$nextTick();
 
 		expect( wrapper.emitted( 'update:cardOrder' ) ).toEqual( [ [ [ 2, 3, 1 ] ] ] );
@@ -334,7 +332,7 @@ describe( 'AbstractContentReorderList', () => {
 		it( 'keeps the selected card in view after a move', async () => {
 			const wrapper = renderList();
 			await selectCard( wrapper, 2 );
-			const scrollIntoView = jest.fn();
+			const scrollIntoView = vi.fn();
 			Array.from( wrapper.vm.listRef.children ).forEach( ( card ) => {
 				card.scrollIntoView = scrollIntoView;
 			} );
@@ -440,7 +438,7 @@ describe( 'AbstractContentReorderList', () => {
 
 		it( 'gives the focus to the card when the retry button goes away', async () => {
 			previews[ 'two#' ] = pending;
-			store.renderFragmentPreview = jest.fn().mockImplementation( () => {
+			store.renderFragmentPreview = vi.fn().mockImplementation( () => {
 				previews[ 'two#' ] = { isLoading: true };
 			} );
 			const cardStub = {

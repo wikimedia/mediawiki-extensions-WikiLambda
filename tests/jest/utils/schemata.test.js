@@ -5,31 +5,25 @@
  * @license MIT
  */
 
-'use strict';
-
-const fs = require( 'fs' );
-const path = require( 'path' );
-
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const schemata = require( '../../../resources/ext.wikilambda.app/utils/schemata.js' );
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import schemata from '../../../resources/ext.wikilambda.app/utils/schemata.js';
+import hybridInitialZObject from './schemata/hybridInitialZObject.json';
+import canonicalInitialZObject from './schemata/canonicalInitialZObject.json';
+import canonicalResultWithLargeZQuote from './schemata/canonicalResultWithLargeZQuote.json';
+import hybridResultWithLargeZQuote from './schemata/hybridResultWithLargeZQuote.json';
+import hybridZFunction from './schemata/hybridZFunction.json';
+import canonicalZFunction from './schemata/canonicalZFunction.json';
+import hybridZList from './schemata/hybridZList.json';
+import canonicalZList from './schemata/canonicalZList.json';
+import normalZList from './schemata/normalZList.json';
+import normalFunctionCall from './schemata/normalFunctionCall.json';
+import canonicalFunctionCall from './schemata/canonicalFunctionCall.json';
 
 const extractZIDs = schemata.extractZIDs;
 const hybridToCanonical = schemata.hybridToCanonical;
 const canonicalToHybrid = schemata.canonicalToHybrid;
 
 describe( 'schemata', () => {
-	const hybridInitialZObject = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/hybridInitialZObject.json' ) ) ),
-		canonicalInitialZObject = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/canonicalInitialZObject.json' ) ) ),
-		canonicalResultWithLargeZQuote = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/canonicalResultWithLargeZQuote.json' ) ) ),
-		hybridResultWithLargeZQuote = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/hybridResultWithLargeZQuote.json' ) ) ),
-		hybridZFunction = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/hybridZFunction.json' ) ) ),
-		canonicalZFunction = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/canonicalZFunction.json' ) ) ),
-		hybridZList = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/hybridZList.json' ) ) ),
-		canonicalZList = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/canonicalZList.json' ) ) ),
-		normalZList = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/normalZList.json' ) ) ),
-		normalFunctionCall = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/normalFunctionCall.json' ) ) ),
-		canonicalFunctionCall = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/canonicalFunctionCall.json' ) ) );
-
 	describe( 'extractZIDs', () => {
 		it( 'extracts ZID from normal string', () => {
 			expect( extractZIDs( { Z1K1: Constants.Z_STRING, Z6K1: 'Hello, Test!' } ) ).toEqual(

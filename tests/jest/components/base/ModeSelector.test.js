@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { mount, shallowMount } = require( '@vue/test-utils' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ModeSelector = require( '../../../../resources/ext.wikilambda.app/components/base/ModeSelector.vue' );
+import { waitFor } from '@testing-library/vue';
+import { mount, shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ModeSelector from '../../../../resources/ext.wikilambda.app/components/base/ModeSelector.vue';
 
 const mockLabels = {
 	Z18: 'Argument reference',
@@ -613,7 +611,7 @@ describe( 'ModeSelector', () => {
 			const clipboardItem = { Z1K1: 'Z6', Z6K1: 'some dirty value' };
 			const cleanItem = { Z1K1: 'Z6', Z6K1: 'some clean value' };
 
-			store.cleanClipboardItem = jest.fn().mockReturnValue( cleanItem );
+			store.cleanClipboardItem = vi.fn().mockReturnValue( cleanItem );
 
 			const menu = wrapper.findComponent( { name: 'cdx-menu-button' } );
 			const dialog = wrapper.findComponent( { name: 'wl-clipboard-dialog' } );
@@ -783,7 +781,7 @@ describe( 'ModeSelector', () => {
 		beforeEach( () => {
 			keyPath = `${ fragmentPath }.Z444K1`;
 			objectValue = functionCall;
-			store.getFunctionCallLink = jest.fn().mockReturnValue( callLink );
+			store.getFunctionCallLink = vi.fn().mockReturnValue( callLink );
 		} );
 
 		it( 'does not build the link before the menu opens', () => {
@@ -839,7 +837,7 @@ describe( 'ModeSelector', () => {
 		} );
 
 		it( 'does not show the try option when there is no link', async () => {
-			store.getFunctionCallLink = jest.fn().mockReturnValue( null );
+			store.getFunctionCallLink = vi.fn().mockReturnValue( null );
 			const wrapper = renderModeSelector( { keyPath, objectValue } );
 
 			await openMenu( wrapper );

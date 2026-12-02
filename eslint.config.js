@@ -31,7 +31,7 @@ module.exports = defineConfig( [
 		'maintenance/initial-content/'
 	] ),
 
-	// Gruntfile.js, Jest setup, etc.
+	// Gruntfile.js, Vitest set-up, etc.
 	{
 		ignores: Object.values( rootDirs ).flat(),
 		extends: [ wikimedia( 'server' ) ]
@@ -135,14 +135,17 @@ module.exports = defineConfig( [
 		}
 	},
 	{
-		files: [ 'tests/jest/**' ],
+		files: [ 'vitest.config.mjs', 'vitest.setup.js', 'tests/jest/**' ],
 		languageOptions: {
+			sourceType: 'module',
 			globals: {
-				...globals.jest,
+				...globals.vitest,
 				global: 'writable'
 			}
 		},
 		rules: {
+			// Vitest runs on Node 22.12 or later, which has import.meta.dirname.
+			'n/no-unsupported-features/node-builtins': [ 'error', { ignores: [ 'import.meta.dirname' ] } ],
 			// A mock that the code calls with `new` needs a function, not an arrow function.
 			'prefer-arrow-callback': 'off'
 		}

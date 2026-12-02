@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
-const FunctionEditorDescription = require( '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditorDescription.vue' );
-const LabelData = require( '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import FunctionEditorDescription from '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditorDescription.vue';
+import LabelData from '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 const langLabelData = new LabelData( 'Z1002', 'English', 'Z1002', 'en', 'ltr' );
 

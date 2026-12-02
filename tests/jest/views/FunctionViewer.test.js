@@ -4,28 +4,28 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
+import { buildUrl } from '../helpers/urlHelpers.js';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import { mockWindowLocation, restoreWindowLocation } from '../fixtures/location.js';
+import About from '../../../resources/ext.wikilambda.app/components/widgets/about/About.vue';
+import FunctionViewer from '../../../resources/ext.wikilambda.app/views/FunctionViewer.vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
-const { buildUrl } = require( '../helpers/urlHelpers.js' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../fixtures/location.js' );
+const mockToast = vi.hoisted( () => ( {
+	success: vi.fn(),
+	error: vi.fn(),
+	info: vi.fn(),
+	warning: vi.fn(),
+	dismiss: vi.fn()
+} ) );
 
-const mockToast = {
-	success: jest.fn(),
-	error: jest.fn(),
-	info: jest.fn(),
-	warning: jest.fn(),
-	dismiss: jest.fn()
-};
-
-const codex = require( '../helpers/loadCodexComponents.js' );
-jest.spyOn( codex, 'useToast' ).mockReturnValue( mockToast );
-
-const About = require( '../../../resources/ext.wikilambda.app/components/widgets/about/About.vue' );
-const FunctionViewer = require( '../../../resources/ext.wikilambda.app/views/FunctionViewer.vue' );
+// The component takes useToast() from Codex when it loads, so replace it in the module.
+vi.mock( '../helpers/loadCodexComponents.js', async ( importOriginal ) => {
+	const codex = ( await importOriginal() ).default;
+	return { default: { ...codex, useToast: () => mockToast } };
+} );
 
 describe( 'FunctionViewer', () => {
 	const functionZid = 'Z12345';
@@ -39,7 +39,7 @@ describe( 'FunctionViewer', () => {
 	}
 
 	beforeEach( () => {
-		jest.clearAllMocks();
+		vi.clearAllMocks();
 		store = useMainStore();
 		store.getCurrentZObjectId = functionZid;
 		store.getUserLangZid = 'Z1002';
@@ -120,7 +120,7 @@ describe( 'FunctionViewer', () => {
 
 	it( 'calls clearShowPublishSuccess when toast is dismissed', () => {
 		store.showPublishSuccess = true;
-		store.checkPublishSuccess = jest.fn();
+		store.checkPublishSuccess = vi.fn();
 		renderFunctionViewer();
 
 		const onDismissSuccessToast = mockToast.success.mock.calls[ 0 ][ 1 ].onUserDismissed;
@@ -131,7 +131,7 @@ describe( 'FunctionViewer', () => {
 
 	it( 'dismisses success toast when pageshow fires with persisted (bfcache restore)', () => {
 		store.showPublishSuccess = true;
-		store.checkPublishSuccess = jest.fn();
+		store.checkPublishSuccess = vi.fn();
 		mockToast.success.mockReturnValue( 'toast-123' );
 		renderFunctionViewer();
 
@@ -141,7 +141,7 @@ describe( 'FunctionViewer', () => {
 	} );
 
 	it( 'removes pageshow listener on unmount', () => {
-		const removeSpy = jest.spyOn( window, 'removeEventListener' );
+		const removeSpy = vi.spyOn( window, 'removeEventListener' );
 		const wrapper = renderFunctionViewer();
 
 		wrapper.unmount();

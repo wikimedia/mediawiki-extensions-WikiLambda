@@ -4,11 +4,9 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPreviewLanguage = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewLanguage.vue' );
+import { shallowMount } from '@vue/test-utils';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPreviewLanguage from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewLanguage.vue';
 
 describe( 'AbstractPreviewLanguage', () => {
 	let store;
@@ -16,7 +14,7 @@ describe( 'AbstractPreviewLanguage', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.getPreviewLanguageZid = 'Z1002';
-		store.setPreviewLanguageZid = jest.fn();
+		store.setPreviewLanguageZid = vi.fn();
 		store.getInteractionData = {
 			zobjectid: 'Q42',
 			zobjecttype: 'abstractwiki',

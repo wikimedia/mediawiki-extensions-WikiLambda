@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useEventLog = require( '../../../resources/ext.wikilambda.app/composables/useEventLog.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useEventLog from '../../../resources/ext.wikilambda.app/composables/useEventLog.js';
 
 describe( 'useEventLog composable', () => {
 	let eventLog;

@@ -85,10 +85,10 @@ substitute; `composer test` already runs parallel-lint.
 # JS/CSS, from this directory
 npm run lint              # grunt: eslint + banana (i18n) + stylelint
 npm run lint:fix
-npm run test:unit         # Jest with coverage; floors in jest.config.js
-npx jest path/to/file.test.js
-npx jest -t "name of the test"
-npm test                  # lint, then Jest
+npm run test:unit         # Vitest with coverage; floors in vitest.config.mjs
+npx vitest run path/to/file.test.js
+npx vitest run -t "name of the test"
+npm test                  # lint, then Vitest
 
 # PHP, from this directory
 composer test             # parallel-lint + phpcs + minus-x
@@ -102,7 +102,7 @@ docker compose exec mediawiki composer phpunit:entrypoint extensions/WikiLambda/
 
 * The banana check needs every message in `i18n/en.json` to have a
   documentation entry in `i18n/qqq.json`.
-* Jest coverage floors are set per directory in `jest.config.js`; new code
+* Vitest coverage floors are set per directory in `vitest.config.mjs`; new code
   in `resources/ext.wikilambda.app/` must not drop coverage below them.
 
 ### In a wmf-claude sandbox
@@ -120,15 +120,15 @@ mwdocker vendor/bin/phpunit extensions/WikiLambda/tests/phpunit/
 mwdocker vendor/bin/phpunit extensions/WikiLambda/tests/phpunit/integration/ActionAPI/ApiFunctionCallTest.php
 ```
 
-The container has no `npm`; run Jest and ESLint on the host with
-`node_modules/.bin/jest` and `node_modules/.bin/eslint`.
+The container has no `npm`; run Vitest and ESLint on the host with
+`node_modules/.bin/vitest` and `node_modules/.bin/eslint`.
 
 ## Submodule: function-schemata
 
 `function-schemata/` is a git submodule with the canonical JSON schemas and
 built-in ZObject definitions (`function-schemata/data/definitions/`). These
 are the source of truth for built-in objects, loaded by
-`maintenance/loadPreDefinedObject.php`. Many PHPUnit and Jest failures come
+`maintenance/loadPreDefinedObject.php`. Many PHPUnit and Vitest failures come
 from a stale submodule; run `git submodule update --init --recursive` first.
 
 ## Architecture
@@ -201,8 +201,8 @@ The PHP code follows the life of a ZObject: JSON → typed PHP objects → stora
 * `tests/jest/` has one directory per area (`components/`, `store/`,
   `composables/`, `abstractpreview/`, …). Mocks are in `tests/jest/helpers/`;
   ZObject fixtures in `tests/jest/fixtures/`. Global `mw.*` mocks are in
-  `jest.setup.js` and `jest.setupAfterEnv.js`; add to them when a test fails
-  on an undefined `mw.something`.
+  `vitest.setup.js`; add to it when a test fails on an undefined
+  `mw.something`.
 * `tests/selenium/` — WebdriverIO end-to-end tests and a `stress-test/`
   harness.
 

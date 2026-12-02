@@ -4,27 +4,27 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import { createLabelDataMock } from '../../../helpers/getterHelpers.js';
+import ApiError from '../../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import FunctionViewerDetails from '../../../../../resources/ext.wikilambda.app/components/function/viewer/FunctionViewerDetails.vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
+const mockToast = vi.hoisted( () => ( {
+	success: vi.fn(),
+	error: vi.fn(),
+	info: vi.fn(),
+	warning: vi.fn(),
+	dismiss: vi.fn()
+} ) );
 
-const mockToast = {
-	success: jest.fn(),
-	error: jest.fn(),
-	info: jest.fn(),
-	warning: jest.fn(),
-	dismiss: jest.fn()
-};
-
-const codex = require( '../../../helpers/loadCodexComponents.js' );
-jest.spyOn( codex, 'useToast' ).mockReturnValue( mockToast );
-
-const createGettersWithFunctionsMock = require( '../../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const createLabelDataMock = require( '../../../helpers/getterHelpers.js' ).createLabelDataMock;
-const ApiError = require( '../../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const FunctionViewerDetails = require( '../../../../../resources/ext.wikilambda.app/components/function/viewer/FunctionViewerDetails.vue' );
+// The component takes useToast() from Codex when it loads, so replace it in the module.
+vi.mock( '../../../helpers/loadCodexComponents.js', async ( importOriginal ) => {
+	const codex = ( await importOriginal() ).default;
+	return { default: { ...codex, useToast: () => mockToast } };
+} );
 
 const mockLanguages = {
 	Z444: 'javascript',
@@ -62,10 +62,10 @@ describe( 'FunctionViewerDetails', () => {
 	}
 
 	beforeEach( () => {
-		jest.clearAllMocks();
+		vi.clearAllMocks();
 		actionsThrowError = false;
 
-		const createMockAction = () => jest.fn( () => actionsThrowError ?
+		const createMockAction = () => vi.fn( () => actionsThrowError ?
 			Promise.reject( new ApiError( 'code', { error: { message: 'error!' } } ) ) :
 			Promise.resolve()
 		);
@@ -78,8 +78,8 @@ describe( 'FunctionViewerDetails', () => {
 		store.getConnectedImplementations = [ 'Z444' ];
 		store.getUserLangCode = 'Z1002';
 		store.getCurrentZObjectId = 'Z666';
-		store.getLanguageOfImplementation = jest.fn( ( zid ) => mockLanguages[ zid ] );
-		store.getTypeOfImplementation = jest.fn( ( zid ) => mockTypes[ zid ] );
+		store.getLanguageOfImplementation = vi.fn( ( zid ) => mockLanguages[ zid ] );
+		store.getTypeOfImplementation = vi.fn( ( zid ) => mockTypes[ zid ] );
 		store.getLabelData = createLabelDataMock( mockLabels );
 		store.getZTesterPercentage = createGettersWithFunctionsMock( {
 			passing: 1,

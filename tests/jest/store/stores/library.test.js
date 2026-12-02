@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const LabelData = require( '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { canonicalToHybrid } = require( '../../../../resources/ext.wikilambda.app/utils/schemata.js' );
-const { mockApiResponseFor, mockStoredObjects, mockEnumValues } = require( '../../fixtures/mocks.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { canonicalToHybrid } from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
+import { mockApiResponseFor, mockStoredObjects, mockEnumValues } from '../../fixtures/mocks.js';
 
 const mockLabels = {
 	Z1: new LabelData( 'Z1', 'Object', 'Z1002' ),
@@ -29,17 +27,17 @@ describe( 'library Pinia store', () => {
 		store.zidPromises = new Map();
 		store.enums = {};
 		store.languages = {};
-		getMock = jest.fn().mockResolvedValue( mockApiResponseFor( [ 'Z1', 'Z2', 'Z6' ] ) );
-		searchFunctionsGetMock = jest.fn().mockResolvedValue( {
+		getMock = vi.fn().mockResolvedValue( mockApiResponseFor( [ 'Z1', 'Z2', 'Z6' ] ) );
+		searchFunctionsGetMock = vi.fn().mockResolvedValue( {
 			query: {
 				wikilambdasearch_functions: [
 					{ page_title: 'Z100', label: 'Test Function' }
 				]
 			}
 		} );
-		mw.Api = jest.fn( function () {
+		mw.Api = vi.fn( function () {
 			return {
-				get: jest.fn( ( params ) => {
+				get: vi.fn( ( params ) => {
 					if ( params.list === 'wikilambdasearch_functions' ) {
 						return searchFunctionsGetMock( params );
 					}
@@ -52,7 +50,7 @@ describe( 'library Pinia store', () => {
 	describe( 'Getters', () => {
 
 		beforeEach( () => {
-			global.$.uls = { data: { getDir: jest.fn( () => 'ltr' ) } };
+			global.$.uls = { data: { getDir: vi.fn( () => 'ltr' ) } };
 		} );
 
 		describe( 'getLabelData', () => {
@@ -72,7 +70,7 @@ describe( 'library Pinia store', () => {
 			it( 'Returns the label data if userlang is available in the state', () => {
 				store.labels = mockLabels;
 				Object.defineProperty( store, 'getLanguageIsoCodeOfZLang', {
-					value: jest.fn().mockReturnValue( 'en' )
+					value: vi.fn().mockReturnValue( 'en' )
 				} );
 
 				mw.language.getFallbackLanguageChain = () => [ 'en' ];
@@ -95,7 +93,7 @@ describe( 'library Pinia store', () => {
 			it( 'Returns the label data if fallback lang is available in the state', () => {
 				store.labels = mockLabels;
 				Object.defineProperty( store, 'getLanguageIsoCodeOfZLang', {
-					value: jest.fn().mockReturnValue( 'en' )
+					value: vi.fn().mockReturnValue( 'en' )
 				} );
 
 				mw.language.getFallbackLanguageChain = () => [ 'es', 'en' ];
@@ -118,7 +116,7 @@ describe( 'library Pinia store', () => {
 			it( 'Returns the label data if other than fallback lang is available in the state', () => {
 				store.labels = mockLabels;
 				Object.defineProperty( store, 'getLanguageIsoCodeOfZLang', {
-					value: jest.fn().mockReturnValue( 'en' )
+					value: vi.fn().mockReturnValue( 'en' )
 				} );
 
 				mw.language.getFallbackLanguageChain = () => [ 'es' ];
@@ -455,7 +453,7 @@ describe( 'library Pinia store', () => {
 				beforeEach( () => {
 					store.objects = mockStoredObjects;
 					Object.defineProperty( store, 'isEnumType', {
-						value: jest.fn().mockReturnValue( true )
+						value: vi.fn().mockReturnValue( true )
 					} );
 				} );
 
@@ -548,7 +546,7 @@ describe( 'library Pinia store', () => {
 			} );
 			it( 'returns empty array if references are not present', () => {
 				Object.defineProperty( store, 'getReferencesOfWikidataEnum', {
-					value: jest.fn().mockReturnValue( undefined )
+					value: vi.fn().mockReturnValue( undefined )
 				} );
 				expect( store.getReferencesIdsOfWikidataEnum( 'Z20009' ) ).toEqual( [] );
 			} );
@@ -562,7 +560,7 @@ describe( 'library Pinia store', () => {
 			beforeEach( () => {
 				store.objects = mockStoredObjects;
 				Object.defineProperty( store, 'getLanguageIsoCodeOfZLang', {
-					value: jest.fn().mockReturnValue( 'en' )
+					value: vi.fn().mockReturnValue( 'en' )
 				} );
 			} );
 
@@ -614,7 +612,7 @@ describe( 'library Pinia store', () => {
 
 		describe( 'lookupFunctions', () => {
 			beforeEach( () => {
-				jest.useFakeTimers(); // Fake timers for debounce control
+				vi.useFakeTimers(); // Fake timers for debounce control
 			} );
 			it( 'Debounces and calls the API with the correct parameters', async () => {
 				const payload = { search: 'Test', renderable: true };
@@ -623,7 +621,7 @@ describe( 'library Pinia store', () => {
 				const promise = store.lookupFunctions( payload );
 
 				// Fast-forward time to simulate debounce delay
-				jest.runAllTimers();
+				vi.runAllTimers();
 
 				// Ensure searchFunctionsGetMock is called after debounce timeout
 				expect( mw.Api ).toHaveBeenCalledTimes( 1 );
@@ -689,7 +687,7 @@ describe( 'library Pinia store', () => {
 
 			it( 'returns unaltered enums when selected item was not found', () => {
 				Object.defineProperty( store, 'getStoredObject', {
-					value: jest.fn().mockReturnValue( undefined )
+					value: vi.fn().mockReturnValue( undefined )
 				} );
 
 				expect( store.getEnumValues( 'Z30000', 'Z12345' ) ).toEqual( mockEnumValues );
@@ -697,7 +695,7 @@ describe( 'library Pinia store', () => {
 
 			it( 'returns unaltered enums when selected item is not an instance of the enum type', () => {
 				Object.defineProperty( store, 'getStoredObject', {
-					value: jest.fn().mockReturnValue( { Z2K2: { Z1K1: 'Z4' } } )
+					value: vi.fn().mockReturnValue( { Z2K2: { Z1K1: 'Z4' } } )
 				} );
 
 				expect( store.getEnumValues( 'Z30000', 'Z11' ) ).toEqual( mockEnumValues );
@@ -705,10 +703,10 @@ describe( 'library Pinia store', () => {
 
 			it( 'returns selected enum and existing enums when selected value is valid but not present', () => {
 				Object.defineProperty( store, 'getStoredObject', {
-					value: jest.fn().mockReturnValue( { Z2K2: { Z1K1: 'Z30000' } } )
+					value: vi.fn().mockReturnValue( { Z2K2: { Z1K1: 'Z30000' } } )
 				} );
 				Object.defineProperty( store, 'getLabelData', {
-					value: jest.fn().mockReturnValue( { label: 'April' } )
+					value: vi.fn().mockReturnValue( { label: 'April' } )
 				} );
 
 				const allEnumValues = [ { page_title: 'Z30004', label: 'April' }, ...mockEnumValues ];
@@ -979,7 +977,7 @@ describe( 'library Pinia store', () => {
 
 		describe( 'prefetchData', () => {
 			it( 'prefetchData function performs expected actions', () => {
-				store.fetchZids = jest.fn();
+				store.fetchZids = vi.fn();
 				Object.defineProperty( store, 'getUserLangZid', {
 					value: 'Z1002'
 				} );
@@ -1089,7 +1087,7 @@ describe( 'library Pinia store', () => {
 			} );
 
 			it( 'Will Update the stored collection with the objects in the API response', () => {
-				store.setStoredObject = jest.fn();
+				store.setStoredObject = vi.fn();
 				const zids = [ 'Z1', 'Z2', 'Z6' ];
 				const expectedAddZ1 = expect.objectContaining( {
 					zid: 'Z1',
@@ -1159,7 +1157,7 @@ describe( 'library Pinia store', () => {
 				const first = [ 'Z1', 'Z2', 'Z3', 'Z4' ];
 				const second = [ 'Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6' ];
 
-				store.performFetchZids = jest.fn().mockResolvedValue( true );
+				store.performFetchZids = vi.fn().mockResolvedValue( true );
 
 				// Run two inmediate calls with repeated zids
 				store.fetchZids( { zids: first } );
@@ -1170,7 +1168,7 @@ describe( 'library Pinia store', () => {
 			} );
 
 			it( 'never requests the new-object placeholder zid', async () => {
-				store.performFetchZids = jest.fn().mockResolvedValue( true );
+				store.performFetchZids = vi.fn().mockResolvedValue( true );
 
 				await store.fetchZids( { zids: [ Constants.NEW_ZID_PLACEHOLDER, 'Z6' ] } );
 
@@ -1178,7 +1176,7 @@ describe( 'library Pinia store', () => {
 			} );
 
 			it( 'clears the in-flight entries once the request settles', async () => {
-				store.performFetchZids = jest.fn().mockResolvedValue( true );
+				store.performFetchZids = vi.fn().mockResolvedValue( true );
 
 				await store.fetchZids( { zids: [ 'Z6' ] } );
 
@@ -1186,7 +1184,7 @@ describe( 'library Pinia store', () => {
 			} );
 
 			it( 'clears the in-flight entries when the request fails, so a later call retries', async () => {
-				store.performFetchZids = jest.fn()
+				store.performFetchZids = vi.fn()
 					.mockRejectedValueOnce( new Error( 'network' ) )
 					.mockResolvedValueOnce( true );
 
@@ -1199,7 +1197,7 @@ describe( 'library Pinia store', () => {
 			} );
 
 			it( 'rejects and stores nothing when the request for the objects fails', async () => {
-				getMock = jest.fn().mockRejectedValue( 'API error' );
+				getMock = vi.fn().mockRejectedValue( 'API error' );
 
 				await expect( store.fetchZids( { zids: [ 'Z6' ] } ) ).rejects.toHaveProperty( 'code', 'API error' );
 				expect( store.getStoredObject( 'Z6' ) ).toBeUndefined();
@@ -1207,8 +1205,8 @@ describe( 'library Pinia store', () => {
 
 			it( 'updates the languages state property when language is retrieved', () => {
 				const zids = [ 'Z1003' ];
-				getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
-				store.setLanguageCode = jest.fn();
+				getMock = vi.fn().mockResolvedValue( mockApiResponseFor( zids ) );
+				store.setLanguageCode = vi.fn();
 
 				return store.fetchZids( { zids } ).then( () => {
 					expect( store.setLanguageCode ).toHaveBeenCalledWith( { zid: 'Z1003', code: 'es' } );
@@ -1218,8 +1216,8 @@ describe( 'library Pinia store', () => {
 			describe( 'Fetch dependencies', () => {
 				it( 'requests the language Zids of the returned labels', async () => {
 					const zids = [ 'Z20001' ];
-					getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
-					const fetchZidsSpy = jest.spyOn( store, 'fetchZids' );
+					getMock = vi.fn().mockResolvedValue( mockApiResponseFor( zids ) );
+					const fetchZidsSpy = vi.spyOn( store, 'fetchZids' );
 
 					await store.fetchZids( { zids } );
 
@@ -1230,10 +1228,10 @@ describe( 'library Pinia store', () => {
 
 				it( 'requests the renderer/parser Zids of the returned type', async () => {
 					const zids = [ 'Z20002' ];
-					getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
-					const fetchZidsSpy = jest.spyOn( store, 'fetchZids' );
-					store.setRenderer = jest.fn();
-					store.setParser = jest.fn();
+					getMock = vi.fn().mockResolvedValue( mockApiResponseFor( zids ) );
+					const fetchZidsSpy = vi.spyOn( store, 'fetchZids' );
+					store.setRenderer = vi.fn();
+					store.setParser = vi.fn();
 
 					await store.fetchZids( { zids } );
 					expect( fetchZidsSpy ).toHaveBeenCalledWith( { zids: [ 'Z1002', 'Z20020', 'Z20030' ] } );
@@ -1245,8 +1243,8 @@ describe( 'library Pinia store', () => {
 			describe( 'setLabel', () => {
 				it( 'stores error type key labels when fetching an error type', async () => {
 					const zids = [ 'Z500' ];
-					getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
-					store.setLabel = jest.fn();
+					getMock = vi.fn().mockResolvedValue( mockApiResponseFor( zids ) );
+					store.setLabel = vi.fn();
 
 					await store.fetchZids( { zids } );
 
@@ -1259,8 +1257,8 @@ describe( 'library Pinia store', () => {
 
 				it( 'stores type key labels when fetching a type', async () => {
 					const zids = [ 'Z31' ];
-					getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
-					store.setLabel = jest.fn();
+					getMock = vi.fn().mockResolvedValue( mockApiResponseFor( zids ) );
+					store.setLabel = vi.fn();
 
 					await store.fetchZids( { zids } );
 
@@ -1275,8 +1273,8 @@ describe( 'library Pinia store', () => {
 
 				it( 'stores argument labels when fetching a function', async () => {
 					const zids = [ 'Z802' ];
-					getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
-					store.setLabel = jest.fn();
+					getMock = vi.fn().mockResolvedValue( mockApiResponseFor( zids ) );
+					store.setLabel = vi.fn();
 
 					await store.fetchZids( { zids } );
 
@@ -1316,11 +1314,11 @@ describe( 'library Pinia store', () => {
 					} );
 
 					beforeEach( () => {
-						store.setLabel = jest.fn();
+						store.setLabel = vi.fn();
 					} );
 
 					it( 'stores the object label as a string', async () => {
-						getMock = jest.fn().mockResolvedValue( mockApiResponse( 'Z40978', {
+						getMock = vi.fn().mockResolvedValue( mockApiResponse( 'Z40978', {
 							Z1K1: 'Z20',
 							Z20K1: 'Z801'
 						} ) );
@@ -1331,7 +1329,7 @@ describe( 'library Pinia store', () => {
 					} );
 
 					it( 'stores the type key labels as strings', async () => {
-						getMock = jest.fn().mockResolvedValue( mockApiResponse( 'Z40980', {
+						getMock = vi.fn().mockResolvedValue( mockApiResponse( 'Z40980', {
 							Z1K1: 'Z4',
 							Z4K1: wrapped( 'Z40980' ),
 							Z4K2: [ 'Z3', { Z1K1: 'Z3', Z3K1: 'Z6', Z3K2: 'Z40980K1', Z3K3: multilingual( 'Z10001' ) } ]
@@ -1343,7 +1341,7 @@ describe( 'library Pinia store', () => {
 					} );
 
 					it( 'stores the error type key labels as strings', async () => {
-						getMock = jest.fn().mockResolvedValue( mockApiResponse( 'Z40981', {
+						getMock = vi.fn().mockResolvedValue( mockApiResponse( 'Z40981', {
 							Z1K1: 'Z50',
 							Z50K1: [ 'Z3', { Z1K1: 'Z3', Z3K1: 'Z6', Z3K2: 'Z40981K1', Z3K3: multilingual( 'Z10002' ) } ]
 						} ) );
@@ -1354,7 +1352,7 @@ describe( 'library Pinia store', () => {
 					} );
 
 					it( 'stores the argument labels as strings', async () => {
-						getMock = jest.fn().mockResolvedValue( mockApiResponse( 'Z40982', {
+						getMock = vi.fn().mockResolvedValue( mockApiResponse( 'Z40982', {
 							Z1K1: 'Z8',
 							Z8K1: [ 'Z17', { Z1K1: 'Z17', Z17K1: 'Z6', Z17K2: 'Z40982K1', Z17K3: multilingual( 'Z10003' ) } ],
 							Z8K2: 'Z6',
@@ -1373,8 +1371,8 @@ describe( 'library Pinia store', () => {
 
 		describe( 'fetchEnumValues', () => {
 			beforeEach( () => {
-				store.setEnumData = jest.fn();
-				getMock = jest.fn( () => new Promise( ( resolve ) => {
+				store.setEnumData = vi.fn();
+				getMock = vi.fn( () => new Promise( ( resolve ) => {
 					const data = { query: { wikilambdasearch_labels: mockEnumValues } };
 					resolve( data );
 				} ) );
@@ -1382,7 +1380,7 @@ describe( 'library Pinia store', () => {
 
 			it( 'exits early if enum type is already fetched', () => {
 				Object.defineProperty( store, 'getEnum', {
-					value: jest.fn().mockReturnValue( { data: [] } )
+					value: vi.fn().mockReturnValue( { data: [] } )
 				} );
 
 				store.fetchEnumValues( { type: 'Z30000' } );
@@ -1393,7 +1391,7 @@ describe( 'library Pinia store', () => {
 
 			it( 'calls the lookup api with the requested zid and saves the pending and final states', async () => {
 				Object.defineProperty( store, 'getEnum', {
-					value: jest.fn().mockReturnValue( undefined )
+					value: vi.fn().mockReturnValue( undefined )
 				} );
 				const promise = store.fetchEnumValues( { type: 'Z30000' } );
 
@@ -1426,7 +1424,7 @@ describe( 'library Pinia store', () => {
 
 		describe( 'fetchEnumValues with a failed request', () => {
 			it( 'requests the first page again on the next call', async () => {
-				getMock = jest.fn()
+				getMock = vi.fn()
 					.mockRejectedValueOnce( 'API error' )
 					.mockResolvedValueOnce( { query: { wikilambdasearch_labels: mockEnumValues } } );
 
@@ -1440,7 +1438,7 @@ describe( 'library Pinia store', () => {
 
 			it( 'keeps the loaded values and the continuation token when the next page fails', async () => {
 				store.enums = { Z30000: { data: mockEnumValues, searchContinue: 10 } };
-				getMock = jest.fn().mockRejectedValue( 'API error' );
+				getMock = vi.fn().mockRejectedValue( 'API error' );
 
 				await store.fetchEnumValues( { type: 'Z30000' } );
 				expect( store.getEnum( 'Z30000' ) ).toEqual( { data: mockEnumValues, searchContinue: 10 } );

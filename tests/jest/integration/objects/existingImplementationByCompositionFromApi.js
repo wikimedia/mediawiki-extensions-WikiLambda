@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
 const compositionFunctionOne = 'Z9999';
 const functionZid = 'Z12345';
 const implementationByCompositionZid = 'Z2222';
 
-module.exports = {
+export default {
 	[ Constants.Z_OBJECT_TYPE ]: Constants.Z_PERSISTENTOBJECT,
 	[ Constants.Z_PERSISTENTOBJECT_ID ]: {
 		[ Constants.Z_OBJECT_TYPE ]: Constants.Z_STRING,

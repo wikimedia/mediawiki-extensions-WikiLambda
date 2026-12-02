@@ -4,17 +4,14 @@
  * @copyright 2024– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { fireEvent, render, waitFor } from '@testing-library/vue';
+import { within } from '@testing-library/dom';
 
-const { fireEvent, render, waitFor } = require( '@testing-library/vue' );
-const { within } = require( '@testing-library/dom' );
-require( '@testing-library/jest-dom' );
-
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const App = require( '../../../resources/ext.wikilambda.app/components/App.vue' );
-const { lookupSearchAndSelect, clickMenuOption } = require( './helpers/interactionHelpers.js' );
-const { runSetup, runTeardown } = require( './helpers/defaultViewTestHelpers.js' );
-const { wikidataEnumZObject } = require( './objects/expectedNewWikidataEnumPostedToApi.js' );
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import App from '../../../resources/ext.wikilambda.app/components/App.vue';
+import { lookupSearchAndSelect, clickMenuOption } from './helpers/interactionHelpers.js';
+import { runSetup, runTeardown } from './helpers/defaultViewTestHelpers.js';
+import { wikidataEnumZObject } from './objects/expectedNewWikidataEnumPostedToApi.js';
 
 describe( 'WikiLambda frontend, create Wikidata enum', () => {
 	let apiPostWithEditTokenMock;

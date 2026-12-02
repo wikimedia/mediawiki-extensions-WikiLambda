@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-
-module.exports = {
+export default {
 	[ Constants.Z_OBJECT_TYPE ]: Constants.Z_RESPONSEENVELOPE,
 	[ Constants.Z_RESPONSEENVELOPE_VALUE ]: 'the function call result',
 	[ Constants.Z_RESPONSEENVELOPE_METADATA ]: {

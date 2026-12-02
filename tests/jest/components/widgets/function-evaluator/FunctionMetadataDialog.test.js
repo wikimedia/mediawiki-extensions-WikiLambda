@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const createGettersWithFunctionsMock = require( '../../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const createLabelDataMock = require( '../../../helpers/getterHelpers.js' ).createLabelDataMock;
-const metadata = require( '../../../fixtures/metadata.js' );
-const { dialogGlobalStubs } = require( '../../../helpers/dialogTestHelpers.js' );
-const FunctionMetadataDialog = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/FunctionMetadataDialog.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import { createLabelDataMock } from '../../../helpers/getterHelpers.js';
+import * as metadata from '../../../fixtures/metadata.js';
+import { dialogGlobalStubs } from '../../../helpers/dialogTestHelpers.js';
+import FunctionMetadataDialog from '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/FunctionMetadataDialog.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'dialog', () => {
 	let store;
@@ -39,7 +37,7 @@ describe( 'dialog', () => {
 		store = useMainStore();
 
 		store.sanitiseHtml.mockImplementation( ( html ) => Promise.resolve( html ) );
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
 		store.getFunctionZidOfImplementation = createGettersWithFunctionsMock( 'Z801' );
 		store.getUserLangCode = 'en';
 		store.getLabelData = createLabelDataMock( {
@@ -51,7 +49,7 @@ describe( 'dialog', () => {
 			Z802: 'If',
 			Z41: 'true'
 		} );
-		mw.internalWikiUrlencode = jest.fn( ( url ) => url );
+		mw.internalWikiUrlencode = vi.fn( ( url ) => url );
 	} );
 
 	it( 'renders without errors', () => {
@@ -136,7 +134,7 @@ describe( 'dialog', () => {
 
 		it( 'renders the duration section', () => {
 			// Set fake timer
-			jest.useFakeTimers().setSystemTime( new Date( '2024-02-16T12:30:00.000Z' ) );
+			vi.useFakeTimers().setSystemTime( new Date( '2024-02-16T12:30:00.000Z' ) );
 			const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataBasic } );
 			const sections = wrapper.findAllComponents( { name: 'cdx-accordion' } );
 			const section = sections[ 1 ];
@@ -254,7 +252,7 @@ describe( 'dialog', () => {
 		describe( 'Provenance', () => {
 			it( 'renders the caching section for performed test', () => {
 				// Set fake timer
-				jest.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
+				vi.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
 
 				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataCachedTest } );
 				const sections = wrapper.findAllComponents( { name: 'cdx-accordion' } );
@@ -297,7 +295,7 @@ describe( 'dialog', () => {
 			} );
 
 			it( 'does not link a cache key part which is not a Zid', () => {
-				jest.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
+				vi.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
 
 				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataCachedTestOddKey } );
 				const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
@@ -324,7 +322,7 @@ describe( 'dialog', () => {
 				store.userHasRight = createGettersWithFunctionsMock( true );
 
 				// Set fake timer
-				jest.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
+				vi.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
 
 				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataCachedCall } );
 				const sections = wrapper.findAllComponents( { name: 'cdx-accordion' } );
@@ -386,7 +384,7 @@ describe( 'dialog', () => {
 				store.userHasRight = createGettersWithFunctionsMock( true );
 
 				// Set fake timer
-				jest.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
+				vi.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
 
 				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataFreshCall } );
 				const sections = wrapper.findAllComponents( { name: 'cdx-accordion' } );
@@ -532,7 +530,7 @@ describe( 'dialog', () => {
 			} );
 
 			it( 'renders the caching section for a test whose calls were both newly generated (T445782)', () => {
-				jest.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
+				vi.useFakeTimers().setSystemTime( new Date( '2026-06-06T00:00:00.000Z' ) );
 
 				const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataFreshTest } );
 				const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];
@@ -546,7 +544,7 @@ describe( 'dialog', () => {
 					expect.stringContaining( 'Validation call run with latest data:' )
 				] );
 				expect( keys[ 0 ].text() ).toContain( '4 minutes ago' );
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'says that a newly run test used cached Wikidata entities, when it did (T445782)', () => {
@@ -687,7 +685,7 @@ describe( 'dialog', () => {
 
 		it( 'renders the localised error message as an item in the section body, not in the header', async () => {
 			const htmlErrorMessage = 'Please <a href="/wiki/Special:NewLexeme">create a new lexeme</a>';
-			store.getHtmlErrorMessage = jest.fn().mockReturnValue( htmlErrorMessage );
+			store.getHtmlErrorMessage = vi.fn().mockReturnValue( htmlErrorMessage );
 
 			const wrapper = renderFunctionMetadataDialog( { metadata: metadata.metadataErrors } );
 			const section = wrapper.findAllComponents( { name: 'cdx-accordion' } )[ 0 ];

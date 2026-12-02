@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZArgumentReference = require( '../../../../resources/ext.wikilambda.app/components/types/ZArgumentReference.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZArgumentReference from '../../../../resources/ext.wikilambda.app/components/types/ZArgumentReference.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
 
 // General use
 const keyPath = 'main.Z2K2.Z14K2';
@@ -177,7 +175,7 @@ describe( 'ZArgumentReference', () => {
 			const expandedKeyPath = 'abstractwiki.sections.Q8776414.fragments.2.Z444K1.Z18K1';
 
 			beforeEach( () => {
-				store.isAbstractContent = jest.fn().mockReturnValue( true );
+				store.isAbstractContent = vi.fn().mockReturnValue( true );
 				store.getCurrentTargetFunctionZid = 'Z825';
 				store.getInputsOfFunctionZid = createGettersWithFunctionsMock( [
 					{ Z17K2: 'Z825K1', Z17K1: 'Z6091' },

@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const {
+import {
 	allowedTags,
 	allowedCustomElements,
 	customElementDefinitions,
 	findHtmlProblems
-} = require( '../../../resources/ext.wikilambda.app/utils/htmlValidationUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/htmlValidationUtils.js';
 
 describe( 'htmlValidationUtils', () => {
 

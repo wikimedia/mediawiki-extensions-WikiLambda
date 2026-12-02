@@ -5,27 +5,25 @@
  * @license MIT
  */
 
-'use strict';
-
-const wikidataSearch = require( '../../../resources/ext.wikilambda.search/wikidata.js' );
+import wikidataSearch from '../../../resources/ext.wikilambda.search/wikidata.js';
 
 describe( 'ext.wikilambda.search.wikidata', () => {
 	let wikidataApiGetMock;
 	let apiGetMock;
 
 	beforeEach( () => {
-		wikidataApiGetMock = jest.fn();
-		mw.ForeignApi = jest.fn( function () {
+		wikidataApiGetMock = vi.fn();
+		mw.ForeignApi = vi.fn( function () {
 			return {
 				get: wikidataApiGetMock
 			};
 		} );
 
-		apiGetMock = jest.fn();
-		mw.Api = jest.fn( function () {
+		apiGetMock = vi.fn();
+		mw.Api = vi.fn( function () {
 			return {
 				get: apiGetMock,
-				abort: jest.fn()
+				abort: vi.fn()
 			};
 		} );
 	} );
@@ -85,7 +83,7 @@ describe( 'ext.wikilambda.search.wikidata', () => {
 			const payload = await client.fetchByTitle( 'Paris', 10, true ).fetch;
 
 			expect( payload.results[ 0 ].class ).toBe( 'ext-wikilambda-search-result--new' );
-			// mw.msg returns a string in production, but an object in the jest mock.
+			// mw.msg returns a string in production, but an object in the test mock.
 			expect( String( payload.results[ 0 ].supportingText ) ).toBe( '– No article yet' );
 			expect( payload.results[ 0 ].url ).toBe( '/wiki/Special:CreateAbstract/Q90' );
 		} );

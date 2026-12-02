@@ -5,11 +5,9 @@
  * @license MIT
  */
 
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 const mockZProgrammingLanguages = [
 	{

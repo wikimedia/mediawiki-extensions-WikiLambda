@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
 
 describe( 'Router Pinia store', () => {
 	let store;
@@ -29,7 +27,7 @@ describe( 'Router Pinia store', () => {
 
 	afterEach( () => {
 		restoreWindowLocation();
-		jest.resetModules();
+		vi.resetModules();
 	} );
 
 	describe( 'Getters', () => {
@@ -50,7 +48,7 @@ describe( 'Router Pinia store', () => {
 		describe( 'getViewMode', () => {
 			it( 'gets current view mode', () => {
 				window.mw.config = {
-					get: jest.fn( () => ( {
+					get: vi.fn( () => ( {
 						viewmode: true
 					} ) )
 				};
@@ -62,7 +60,7 @@ describe( 'Router Pinia store', () => {
 			it( 'Returns the WikiLambda configuration', () => {
 				const mockConfig = { someKey: 'someValue' };
 				window.mw.config = {
-					get: jest.fn( () => mockConfig )
+					get: vi.fn( () => mockConfig )
 				};
 
 				expect( store.getWikilambdaConfig ).toEqual( mockConfig );
@@ -74,21 +72,21 @@ describe( 'Router Pinia store', () => {
 		describe( 'isAbstractCreatePage', () => {
 			it( 'Returns true when creating a new Abstract Wiki page', () => {
 				window.mw.config = {
-					get: jest.fn( () => ( { abstractContent: true, createNewPage: true } ) )
+					get: vi.fn( () => ( { abstractContent: true, createNewPage: true } ) )
 				};
 				expect( store.isAbstractCreatePage() ).toBe( true );
 			} );
 
 			it( 'Returns false when not creating a new page', () => {
 				window.mw.config = {
-					get: jest.fn( () => ( { abstractContent: true, createNewPage: false } ) )
+					get: vi.fn( () => ( { abstractContent: true, createNewPage: false } ) )
 				};
 				expect( store.isAbstractCreatePage() ).toBe( false );
 			} );
 
 			it( 'Returns false when not on Abstract content', () => {
 				window.mw.config = {
-					get: jest.fn( () => ( { abstractContent: false, createNewPage: true } ) )
+					get: vi.fn( () => ( { abstractContent: false, createNewPage: true } ) )
 				};
 				expect( store.isAbstractCreatePage() ).toBe( false );
 			} );
@@ -198,13 +196,13 @@ describe( 'Router Pinia store', () => {
 					Object.defineProperty( store, 'getCurrentZObjectType', {
 						value: Constants.Z_FUNCTION
 					} );
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock function edit config
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
 					} );
 					window.mw.config = {
-						get: jest.fn( () => ( {
+						get: vi.fn( () => ( {
 							createNewPage: false,
 							viewmode: false,
 							title: 'Z0',
@@ -300,13 +298,13 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'Edit ZObject Route loads Default View', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock non-function edit config
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
 					} );
 					window.mw.config = {
-						get: jest.fn( () => ( {
+						get: vi.fn( () => ( {
 							createNewPage: false,
 							viewmode: false,
 							title: 'Z0',
@@ -344,7 +342,7 @@ describe( 'Router Pinia store', () => {
 
 				describe( 'with URL Format Two (/wiki/{{title}})', () => {
 					beforeEach( () => {
-						store.changeCurrentView = jest.fn();
+						store.changeCurrentView = vi.fn();
 					} );
 
 					it( 'When action is edit and view is not passed', () => {
@@ -378,14 +376,14 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'View Function Route loads Function Viewer', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock function view config
 					Object.defineProperty( store, 'getCurrentZObjectType', {
 						value: Constants.Z_FUNCTION
 					} );
 
 					window.mw.config = {
-						get: jest.fn( () => ( {
+						get: vi.fn( () => ( {
 							createNewPage: false,
 							viewmode: true,
 							title: 'Z0',
@@ -499,10 +497,10 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'View ZObject Route loads ZObject Viewer', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock non-function view config
 					window.mw.config = {
-						get: jest.fn( () => ( {
+						get: vi.fn( () => ( {
 							createNewPage: true,
 							viewmode: true,
 							title: 'Z0',
@@ -567,7 +565,7 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'Create Function Route loads Function Editor', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock function create config
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
@@ -582,7 +580,7 @@ describe( 'Router Pinia store', () => {
 						},
 						wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.CREATE_OBJECT
 					};
-					window.mw.config = { get: jest.fn( ( key ) => config[ key ] ) };
+					window.mw.config = { get: vi.fn( ( key ) => config[ key ] ) };
 				} );
 
 				describe( 'with URL Format One (/w/index.php)', () => {
@@ -625,7 +623,7 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'Create ZObject Route loads ZObject Editor', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock non-function create config
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
@@ -639,7 +637,7 @@ describe( 'Router Pinia store', () => {
 						},
 						wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.CREATE_OBJECT
 					};
-					window.mw.config = { get: jest.fn( ( key ) => config[ key ] ) };
+					window.mw.config = { get: vi.fn( ( key ) => config[ key ] ) };
 				} );
 
 				it( 'with URL Format One (/w/index.php)', () => {
@@ -666,7 +664,7 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'Evaluate Function Route loads Function Evaluator view', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					// Mock function create config
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
@@ -679,7 +677,7 @@ describe( 'Router Pinia store', () => {
 						},
 						wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.RUN_FUNCTION
 					};
-					window.mw.config = { get: jest.fn( ( key ) => config[ key ] ) };
+					window.mw.config = { get: vi.fn( ( key ) => config[ key ] ) };
 				} );
 
 				it( 'with URL Format One (/w/index.php)', () => {
@@ -713,9 +711,9 @@ describe( 'Router Pinia store', () => {
 
 			describe( 'Abstract Content route loads Abstract view', () => {
 				beforeEach( () => {
-					store.changeCurrentView = jest.fn();
+					store.changeCurrentView = vi.fn();
 					window.mw.config = {
-						get: jest.fn( () => ( {
+						get: vi.fn( () => ( {
 							abstractContent: true
 						} ) )
 					};

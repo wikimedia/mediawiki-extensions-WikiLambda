@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPreviewProvenance = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewProvenance.vue' );
+import { shallowMount } from '@vue/test-utils';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPreviewProvenance from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewProvenance.vue';
 
 describe( 'AbstractPreviewProvenance', () => {
 	let store;
@@ -59,7 +57,7 @@ describe( 'AbstractPreviewProvenance', () => {
 		store.getLexemeSenseUrl = () => null;
 		// Fresh results are off by default, as on a wiki
 		store.getWikilambdaConfig = {};
-		store.userHasRight = jest.fn().mockReturnValue( false );
+		store.userHasRight = vi.fn().mockReturnValue( false );
 	} );
 
 	it( 'is a popover titled "Provenance", with a close button and an arrow below the fragment', () => {
@@ -232,7 +230,7 @@ describe( 'AbstractPreviewProvenance', () => {
 		 */
 		function allowFreshResults() {
 			store.getWikilambdaConfig = { freshResultEnabled: true };
-			store.userHasRight = jest.fn( ( right ) => right === 'wikilambda-abstract-request-fresh-result' );
+			store.userHasRight = vi.fn( ( right ) => right === 'wikilambda-abstract-request-fresh-result' );
 		}
 
 		it.each( [
@@ -271,7 +269,7 @@ describe( 'AbstractPreviewProvenance', () => {
 
 		it( 'does not offer the button to a user without the right', () => {
 			allowFreshResults();
-			store.userHasRight = jest.fn().mockReturnValue( false );
+			store.userHasRight = vi.fn().mockReturnValue( false );
 			const wrapper = renderProvenance( { fromFragmentStore: true } );
 
 			expect( findButton( wrapper ).exists() ).toBe( false );

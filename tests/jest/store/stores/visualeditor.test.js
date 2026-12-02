@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
 describe( 'Visual Editor Pinia store', () => {
 	let store;
@@ -132,7 +130,7 @@ describe( 'Visual Editor Pinia store', () => {
 
 		describe( 'getDefaultValueForType', () => {
 			it( 'returns the callback result for a type that has a default value', () => {
-				mw.config.get = jest.fn().mockReturnValue( 'Q42' );
+				mw.config.get = vi.fn().mockReturnValue( 'Q42' );
 				expect( store.getDefaultValueForType( Constants.Z_WIKIDATA_ITEM ) ).toBe( 'Q42' );
 			} );
 
@@ -195,14 +193,14 @@ describe( 'Visual Editor Pinia store', () => {
 		} );
 
 		it( 'setSuggestedFunctions sets the suggested functions and fetches them', () => {
-			store.fetchZids = jest.fn().mockResolvedValue();
+			store.fetchZids = vi.fn().mockResolvedValue();
 			store.setSuggestedFunctions( [ 'Z456', 'Z789' ] );
 			expect( store.suggestedFunctions ).toEqual( [ 'Z456', 'Z789' ] );
 			expect( store.fetchZids ).toHaveBeenCalledWith( { zids: [ 'Z456', 'Z789' ] } );
 		} );
 
 		it( 'initializeVEFunctionCallEditor initializes the store with given payload', () => {
-			store.fetchZids = jest.fn().mockResolvedValue();
+			store.fetchZids = vi.fn().mockResolvedValue();
 			store.initializeVEFunctionCallEditor( {
 				functionId: 'Z801',
 				functionParams: [ 'param1', 'param2' ],

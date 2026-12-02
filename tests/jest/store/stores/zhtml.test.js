@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const { waitFor } = require( '@testing-library/vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import { waitFor } from '@testing-library/vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'zhtml store', () => {
 	let store;
@@ -22,10 +20,10 @@ describe( 'zhtml store', () => {
 		store.sanitizationPromises = new Map();
 
 		// Mock mw.Api's postWithEditToken method
-		mockPostWithEditToken = jest.fn().mockResolvedValue( {
+		mockPostWithEditToken = vi.fn().mockResolvedValue( {
 			wikifunctions_html_sanitiser: { value: '' }
 		} );
-		mw.Api = jest.fn( function () {
+		mw.Api = vi.fn( function () {
 			return {
 				postWithEditToken: mockPostWithEditToken
 			};

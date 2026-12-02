@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { dialogGlobalStubs } = require( '../../../helpers/dialogTestHelpers.js' );
-const { createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
-const { mockLookupLanguages } = require( '../../../fixtures/mocks.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const AboutLanguagesDialog = require( '../../../../../resources/ext.wikilambda.app/components/widgets/about/AboutLanguagesDialog.vue' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { dialogGlobalStubs } from '../../../helpers/dialogTestHelpers.js';
+import { createLabelDataMock } from '../../../helpers/getterHelpers.js';
+import { mockLookupLanguages } from '../../../fixtures/mocks.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import AboutLanguagesDialog from '../../../../../resources/ext.wikilambda.app/components/widgets/about/AboutLanguagesDialog.vue';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
 
 // Note: Using custom teleport stub to render content inline instead of teleporting to document body
 // This allows us to test dialog content within the component wrapper

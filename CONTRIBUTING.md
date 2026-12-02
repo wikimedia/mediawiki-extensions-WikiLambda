@@ -49,7 +49,7 @@ LLM-assisted code. The key points:
 * **One logical change per commit.** Small, focused patches are faster to
   review and safer to revert. Split refactors from behaviour changes.
 * **Tests.** New behaviour and bug fixes come with tests at the right level
-  (PHPUnit unit or integration tests; Jest for front-end code).
+  (PHPUnit unit or integration tests; Vitest for front-end code).
 * **All four feature modes considered.** Repo, client, abstract, and abstract
   client modes each change behaviour in many code paths; say in the commit
   message which ones your change affects.
@@ -79,7 +79,7 @@ CI runs all of these; please run them before you upload.
 ```bash
 # From this directory
 npm ci
-npm test                  # ESLint, Stylelint, banana i18n check, then Jest
+npm test                  # ESLint, Stylelint, banana i18n check, then Vitest
 npm run lint:fix          # auto-fix JS/CSS lint
 
 composer install
@@ -91,7 +91,7 @@ composer fix              # auto-fix phpcs and minus-x
 docker compose exec mediawiki composer phpunit:entrypoint extensions/WikiLambda/tests/phpunit/
 ```
 
-Jest coverage floors (in `jest.config.js`) and ResourceLoader bundle size
+Vitest coverage floors (in `vitest.config.mjs`) and ResourceLoader bundle size
 budgets (in `bundlesize.config.json`) are enforced in CI.
 
 ## Code review is a conversation

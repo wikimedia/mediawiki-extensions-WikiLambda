@@ -5,11 +5,9 @@
  * @license MIT
  */
 
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'Wikidata Entities Pinia store', () => {
 	let store;
@@ -26,7 +24,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 			it( 'returns lexeme label data for lexeme types', () => {
 				const expected = { label: 'foo' };
 				Object.defineProperty( store, 'getLexemeLabelData', {
-					value: jest.fn().mockReturnValue( expected )
+					value: vi.fn().mockReturnValue( expected )
 				} );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_LEXEME, 'L111111' ) ).toEqual( expected );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_REFERENCE_LEXEME, 'L222222' ) ).toEqual( expected );
@@ -35,7 +33,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 			it( 'returns lexeme form label data for lexeme form types', () => {
 				const expected = { label: 'bar' };
 				Object.defineProperty( store, 'getLexemeFormLabelData', {
-					value: jest.fn().mockReturnValue( expected )
+					value: vi.fn().mockReturnValue( expected )
 				} );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_LEXEME_FORM, 'L111111-F1' ) ).toEqual( expected );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_REFERENCE_LEXEME_FORM, 'L222222-F2' ) ).toEqual( expected );
@@ -44,7 +42,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 			it( 'returns item label data for item types', () => {
 				const expected = { label: 'baz' };
 				Object.defineProperty( store, 'getItemLabelData', {
-					value: jest.fn().mockReturnValue( expected )
+					value: vi.fn().mockReturnValue( expected )
 				} );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_ITEM, 'Q111111' ) ).toEqual( expected );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_REFERENCE_ITEM, 'Q222222' ) ).toEqual( expected );
@@ -53,7 +51,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 			it( 'returns property label data for property types', () => {
 				const expected = { label: 'qux' };
 				Object.defineProperty( store, 'getPropertyLabelData', {
-					value: jest.fn().mockReturnValue( expected )
+					value: vi.fn().mockReturnValue( expected )
 				} );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_PROPERTY, 'P111111' ) ).toEqual( expected );
 				expect( store.getWikidataEntityLabelData( Constants.Z_WIKIDATA_REFERENCE_PROPERTY, 'P222222' ) ).toEqual( expected );
@@ -167,8 +165,8 @@ describe( 'Wikidata Entities Pinia store', () => {
 			let getMock;
 
 			beforeEach( () => {
-				getMock = jest.fn().mockResolvedValue( {} );
-				mw.ForeignApi = jest.fn( function () {
+				getMock = vi.fn().mockResolvedValue( {} );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 				// Mock the getters
@@ -186,11 +184,11 @@ describe( 'Wikidata Entities Pinia store', () => {
 				const batch2Response = { entities: { Q555555: 'data 3', Q666666: 'data 4' } };
 				const batch3Response = { entities: { Q777777: 'data 5' } };
 
-				getMock = jest.fn()
+				getMock = vi.fn()
 					.mockResolvedValueOnce( batch1Response )
 					.mockResolvedValueOnce( batch2Response )
 					.mockResolvedValueOnce( batch3Response );
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -226,8 +224,8 @@ describe( 'Wikidata Entities Pinia store', () => {
 			} );
 
 			it( 'leaves out a whole batch when the API answers with an error', async () => {
-				getMock = jest.fn().mockResolvedValue( { error: 'Some error' } );
-				mw.ForeignApi = jest.fn( function () {
+				getMock = vi.fn().mockResolvedValue( { error: 'Some error' } );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -241,13 +239,13 @@ describe( 'Wikidata Entities Pinia store', () => {
 			} );
 
 			it( 'returns null for an entity which Wikidata does not have', async () => {
-				getMock = jest.fn().mockResolvedValue( {
+				getMock = vi.fn().mockResolvedValue( {
 					entities: {
 						Q333333: { missing: '' }, // Simulate missing entity
 						Q444444: { title: 'Q444444', labels: {} }
 					}
 				} );
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -264,8 +262,8 @@ describe( 'Wikidata Entities Pinia store', () => {
 			} );
 
 			it( 'leaves out a whole batch when the request fails', async () => {
-				getMock = jest.fn().mockRejectedValue( 'Network error' );
-				mw.ForeignApi = jest.fn( function () {
+				getMock = vi.fn().mockRejectedValue( 'Network error' );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -279,17 +277,17 @@ describe( 'Wikidata Entities Pinia store', () => {
 			} );
 
 			it( 'clears the failed state when the entity is requested again', async () => {
-				getMock = jest.fn().mockRejectedValue( 'Network error' );
-				mw.ForeignApi = jest.fn( function () {
+				getMock = vi.fn().mockRejectedValue( 'Network error' );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 				await store.fetchWikidataEntitiesBatched( { ids: [ 'Q333333' ] } );
 				expect( store.getWikidataEntityFetchFailed( 'Q333333' ) ).toBe( true );
 
-				getMock = jest.fn().mockResolvedValue( {
+				getMock = vi.fn().mockResolvedValue( {
 					entities: { Q333333: { title: 'Q333333', labels: {} } }
 				} );
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 				await store.fetchWikidataEntitiesBatched( { ids: [ 'Q333333' ] } );
@@ -298,10 +296,10 @@ describe( 'Wikidata Entities Pinia store', () => {
 			} );
 
 			it( 'keeps the entities of the batches which did work', async () => {
-				getMock = jest.fn()
+				getMock = vi.fn()
 					.mockRejectedValueOnce( 'Network error' )
 					.mockResolvedValueOnce( { entities: { Q555555: 'data 3' } } );
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -324,8 +322,8 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 		describe( 'lookupWikidataEntities', () => {
 			beforeEach( () => {
-				getMock = jest.fn().mockResolvedValue( { search: 'some-response' } );
-				mw.ForeignApi = jest.fn( function () {
+				getMock = vi.fn().mockResolvedValue( { search: 'some-response' } );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 				// Mock the getters
@@ -360,7 +358,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 		describe( 'fetchWikidataEntitiesByType', () => {
 			it( 'calls fetchLexemes for lexeme types', () => {
 				const payload = { type: Constants.Z_WIKIDATA_LEXEME, ids: [ 'L111111' ] };
-				const fetchLexemesMock = jest.fn();
+				const fetchLexemesMock = vi.fn();
 				store.fetchLexemes = fetchLexemesMock;
 				store.fetchWikidataEntitiesByType( payload );
 				expect( fetchLexemesMock ).toHaveBeenCalledWith( payload );
@@ -368,7 +366,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'calls fetchLexemes for reference lexeme types', () => {
 				const payload = { type: Constants.Z_WIKIDATA_REFERENCE_LEXEME, ids: [ 'L222222' ] };
-				const fetchLexemesMock = jest.fn();
+				const fetchLexemesMock = vi.fn();
 				store.fetchLexemes = fetchLexemesMock;
 				store.fetchWikidataEntitiesByType( payload );
 				expect( fetchLexemesMock ).toHaveBeenCalledWith( payload );
@@ -376,7 +374,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'transforms ids and calls fetchLexemes for lexeme form types', () => {
 				const payload = { type: Constants.Z_WIKIDATA_LEXEME_FORM, ids: [ 'L111111-F1', 'L222222-F2' ] };
-				const fetchLexemesMock = jest.fn();
+				const fetchLexemesMock = vi.fn();
 				store.fetchLexemes = fetchLexemesMock;
 				store.fetchWikidataEntitiesByType( payload );
 				expect( payload.ids ).toEqual( [ 'L111111', 'L222222' ] );
@@ -385,7 +383,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'calls fetchItems for item types', () => {
 				const payload = { type: Constants.Z_WIKIDATA_ITEM, ids: [ 'Q111111' ] };
-				const fetchItemsMock = jest.fn();
+				const fetchItemsMock = vi.fn();
 				store.fetchItems = fetchItemsMock;
 				store.fetchWikidataEntitiesByType( payload );
 				expect( fetchItemsMock ).toHaveBeenCalledWith( payload );
@@ -393,7 +391,7 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'calls fetchProperties for property types', () => {
 				const payload = { type: Constants.Z_WIKIDATA_PROPERTY, ids: [ 'P111111' ] };
-				const fetchPropertiesMock = jest.fn();
+				const fetchPropertiesMock = vi.fn();
 				store.fetchProperties = fetchPropertiesMock;
 				store.fetchWikidataEntitiesByType( payload );
 				expect( fetchPropertiesMock ).toHaveBeenCalledWith( payload );

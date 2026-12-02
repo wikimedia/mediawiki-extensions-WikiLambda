@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const ZImplementation = require( '../../../../resources/ext.wikilambda.app/components/types/ZImplementation.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
+import ZImplementation from '../../../../resources/ext.wikilambda.app/components/types/ZImplementation.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
 
 // General use (composition implementation)
 const keyPath = 'main.Z2K2';

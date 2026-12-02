@@ -1,11 +1,9 @@
-'use strict';
-
-const { flushPromises, shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const FunctionInputParser = require( '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputParser.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import FunctionInputParser from '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputParser.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
 
 describe( 'FunctionInputParser', () => {
 	let store;
@@ -47,7 +45,7 @@ describe( 'FunctionInputParser', () => {
 					[ `${ typeZid }K1` ]: 'Returned value'
 				}
 			},
-			resolver: { resolve: jest.fn() }
+			resolver: { resolve: vi.fn() }
 
 		} );
 		store.getTestResults.mockResolvedValue();
@@ -98,7 +96,7 @@ describe( 'FunctionInputParser', () => {
 
 	it( 'on model update, debounces validation and emits validate event if succeeds', async () => {
 		// Use fake timers to test debounce
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 
 		const wrapper = renderFunctionInputParser();
 
@@ -116,13 +114,13 @@ describe( 'FunctionInputParser', () => {
 		input.vm.$emit( 'update:model-value', 'New value' );
 
 		// Advance timer 100ms, nothing should have happened
-		jest.advanceTimersByTime( 100 );
+		vi.advanceTimersByTime( 100 );
 
 		// Check that no new validation events were emitted yet
 		expect( wrapper.emitted().validate.length ).toBe( 2 );
 
 		// Advance timer 1000ms, validation should have started
-		jest.advanceTimersByTime( 1000 );
+		vi.advanceTimersByTime( 1000 );
 
 		// Wait for validation to complete
 		await waitFor( async () => expect( wrapper.emitted().validate.length ).toBe( 4 ) );
@@ -192,7 +190,7 @@ describe( 'FunctionInputParser', () => {
 	it( 'emits the error from the metadata when the parser returns void', async () => {
 		store.runParser.mockResolvedValue( {
 			response: { Z1K1: 'Z22', Z22K1: 'Z24', Z22K2: { Z1K1: 'Z883' } },
-			resolver: { resolve: jest.fn() }
+			resolver: { resolve: vi.fn() }
 		} );
 		store.handleMetadataError.mockImplementation( ( { errorHandler } ) => {
 			errorHandler( { errorMessage: 'Not a date' } );
@@ -211,7 +209,7 @@ describe( 'FunctionInputParser', () => {
 	it( 'emits the parser error when the parser returns another type', async () => {
 		store.runParser.mockResolvedValue( {
 			response: { Z1K1: 'Z22', Z22K1: { Z1K1: 'Z6', Z6K1: 'a string' } },
-			resolver: { resolve: jest.fn() }
+			resolver: { resolve: vi.fn() }
 		} );
 
 		const wrapper = renderFunctionInputParser();
@@ -301,7 +299,7 @@ describe( 'FunctionInputParser', () => {
 
 		it( 'shows example placeholder when shouldUseDefaultValue is false and examples are available', () => {
 			// Mock rendered examples
-			store.getRendererExamples = jest.fn().mockReturnValue( [
+			store.getRendererExamples = vi.fn().mockReturnValue( [
 				{ result: 'Example result' }
 			] );
 			const wrapper = renderFunctionInputParser( {
@@ -338,7 +336,7 @@ describe( 'FunctionInputParser', () => {
 			// Cleanup: resolve the parser promise to avoid open handles
 			parserResolve( {
 				response: { Z22K1: { Z1K1: typeZid } },
-				resolver: { resolve: jest.fn() }
+				resolver: { resolve: vi.fn() }
 			} );
 		} );
 	} );
@@ -352,15 +350,15 @@ describe( 'FunctionInputParser', () => {
 					[ `${ typeZid }K1` ]: 'Returned value'
 				}
 			},
-			resolver: { resolve: jest.fn() }
+			resolver: { resolve: vi.fn() }
 		};
 
 		beforeEach( () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 		} );
 
 		afterEach( () => {
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 
 		it( 'does not save the older value when the user clears the field while the parser runs', async () => {
@@ -378,11 +376,11 @@ describe( 'FunctionInputParser', () => {
 
 			const input = wrapper.getComponent( { name: 'cdx-text-input' } );
 			input.vm.$emit( 'update:model-value', 'Older value' );
-			jest.advanceTimersByTime( 1000 );
+			vi.advanceTimersByTime( 1000 );
 			expect( store.runParser ).toHaveBeenCalledTimes( 1 );
 
 			input.vm.$emit( 'update:model-value', '' );
-			jest.advanceTimersByTime( 1000 );
+			vi.advanceTimersByTime( 1000 );
 			await flushPromises();
 
 			resolveParser( parserResponse );
@@ -408,7 +406,7 @@ describe( 'FunctionInputParser', () => {
 
 			const input = wrapper.getComponent( { name: 'cdx-text-input' } );
 			input.vm.$emit( 'update:model-value', 'Older value' );
-			jest.advanceTimersByTime( 1000 );
+			vi.advanceTimersByTime( 1000 );
 			expect( store.runParser ).toHaveBeenCalledTimes( 1 );
 
 			await wrapper.setProps( { shouldUseDefaultValue: true } );

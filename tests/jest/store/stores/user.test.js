@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'User rights Pinia store', () => {
 	let store;
@@ -26,8 +24,8 @@ describe( 'User rights Pinia store', () => {
 
 		beforeEach( () => {
 			// Mock mw.user.getRights
-			const getRightsResolveMock = jest.fn( ( then ) => then( userRights ) );
-			const getRightsMock = jest.fn( () => ( {
+			const getRightsResolveMock = vi.fn( ( then ) => then( userRights ) );
+			const getRightsMock = vi.fn( () => ( {
 				then: getRightsResolveMock
 			} ) );
 			mw.user = {

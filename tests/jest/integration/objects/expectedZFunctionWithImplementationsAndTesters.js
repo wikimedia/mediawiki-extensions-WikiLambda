@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const existingFunctionFromApi = require( './existingFunctionFromApi.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import existingFunctionFromApi from './existingFunctionFromApi.js';
 
 const zid = existingFunctionFromApi[ Constants.Z_PERSISTENTOBJECT_ID ][ Constants.Z_STRING_VALUE ];
 
@@ -92,6 +90,6 @@ const zFunctionWithImplementationsAndTesters = function ( implementations, teste
 	};
 };
 
-module.exports = {
+export {
 	zFunctionWithImplementationsAndTesters
 };

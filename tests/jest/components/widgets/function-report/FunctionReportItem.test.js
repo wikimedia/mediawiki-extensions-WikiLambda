@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount } from '@vue/test-utils';
 
-const { mount } = require( '@vue/test-utils' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import FunctionReportItem from '../../../../../resources/ext.wikilambda.app/components/widgets/function-report/FunctionReportItem.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const FunctionReportItem = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-report/FunctionReportItem.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
 
 describe( 'FunctionReportItem', () => {
 	let store;

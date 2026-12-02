@@ -4,14 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { canonicalToHybrid } = require( '../../../../../resources/ext.wikilambda.app/utils/schemata.js' );
-const FunctionMetadataTestResult = require(
-	'../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/FunctionMetadataTestResult.vue'
-);
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { canonicalToHybrid } from '../../../../../resources/ext.wikilambda.app/utils/schemata.js';
+import FunctionMetadataTestResult from '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/FunctionMetadataTestResult.vue';
 
 describe( 'FunctionMetadataTestResult', () => {
 	function render( props = {} ) {

@@ -4,16 +4,14 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const { firePointer } = require( '../../helpers/dragHelpers.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractContentSection = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentSection.vue' );
-const { sha256, stabilize } = require( '../../../../resources/ext.wikilambda.app/utils/miscUtils.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import { firePointer } from '../../helpers/dragHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractContentSection from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentSection.vue';
+import { sha256, stabilize } from '../../../../resources/ext.wikilambda.app/utils/miscUtils.js';
 
 const keyPath = 'abstractwiki.sections.Q8776414.fragments.1';
 const benjaminType = { Z1K1: 'Z9', Z9K1: 'Z89' };
@@ -77,18 +75,18 @@ describe( 'AbstractContentSection', () => {
 
 	beforeEach( () => {
 		mockMenuActions = {
-			addAfter: jest.fn(),
-			addBefore: jest.fn(),
-			addListItem: jest.fn(),
-			moveAfter: jest.fn(),
-			moveBefore: jest.fn(),
-			moveTo: jest.fn(),
-			deleteListItem: jest.fn(),
-			openFunctionCallLink: jest.fn()
+			addAfter: vi.fn(),
+			addBefore: vi.fn(),
+			addListItem: vi.fn(),
+			moveAfter: vi.fn(),
+			moveBefore: vi.fn(),
+			moveTo: vi.fn(),
+			deleteListItem: vi.fn(),
+			openFunctionCallLink: vi.fn()
 		};
 		store = useMainStore();
-		store.setFunctionCallArguments = jest.fn();
-		store.getStoredObject = jest.fn().mockReturnValue( {
+		store.setFunctionCallArguments = vi.fn();
+		store.getStoredObject = vi.fn().mockReturnValue( {
 			Z2K2: { Z1K1: 'Z8', Z8K2: 'Z89' }
 		} );
 		store.getSuggestedHtmlFunctions = [ 'Z10001', 'Z10002' ];
@@ -96,7 +94,7 @@ describe( 'AbstractContentSection', () => {
 			Z10001: 'section title',
 			Z10002: 'paragraph'
 		} );
-		store.copyToClipboard = jest.fn();
+		store.copyToClipboard = vi.fn();
 		store.reorderingSection = undefined;
 		store.setReorderingSection.mockImplementation( ( fragmentsPath ) => {
 			store.reorderingSection = fragmentsPath;
@@ -209,7 +207,7 @@ describe( 'AbstractContentSection', () => {
 		} );
 
 		it( 'passes the hash of each fragment to the fragment', () => {
-			store.getAbstractSectionHashes = jest.fn().mockReturnValue( [ 'hash1#' ] );
+			store.getAbstractSectionHashes = vi.fn().mockReturnValue( [ 'hash1#' ] );
 			const wrapper = renderSection();
 
 			const fragment = wrapper.findComponent( { name: 'wl-abstract-content-fragment' } );
@@ -379,7 +377,7 @@ describe( 'AbstractContentSection', () => {
 	it( 'refreshes a fragment hash when fragment child component detects a change', async () => {
 		const fragmentHash = await sha256( JSON.stringify( stabilize( fragmentCall ) ) );
 
-		store.setAbstractFragmentHash = jest.fn();
+		store.setAbstractFragmentHash = vi.fn();
 		const wrapper = renderSection();
 
 		const fragment = wrapper.findComponent( { name: 'wl-abstract-content-fragment' } );
@@ -398,9 +396,9 @@ describe( 'AbstractContentSection', () => {
 		};
 		const fragmentHash = await sha256( JSON.stringify( stabilize( storedValue ) ) );
 
-		store.cleanClipboardItem = jest.fn().mockReturnValue( clipboardValue );
-		store.getZObjectByKeyPath = jest.fn().mockReturnValue( storedValue );
-		store.setAbstractFragmentHash = jest.fn();
+		store.cleanClipboardItem = vi.fn().mockReturnValue( clipboardValue );
+		store.getZObjectByKeyPath = vi.fn().mockReturnValue( storedValue );
+		store.setAbstractFragmentHash = vi.fn();
 		const wrapper = renderSection();
 
 		wrapper.findComponent( { name: 'wl-abstract-content-fragment' } )
@@ -520,7 +518,7 @@ describe( 'AbstractContentSection', () => {
 				'ext-wikilambda-app-abstract-content-fragment__dragged',
 				'ext-wikilambda-app-abstract-content-fragment__in-place'
 			);
-			rows[ 0 ].style.transform = 'translateY( 30px )';
+			rows[ 0 ].style.transform = 'translateY(30px)';
 
 			const fragments = wrapper.findAllComponents( { name: 'wl-abstract-content-fragment' } );
 			fragments[ 0 ].vm.$emit( 'dragstart', { pointerId: 1, button: 0, clientX: 50, clientY: 110 } );
@@ -574,7 +572,7 @@ describe( 'AbstractContentSection', () => {
 		} );
 
 		it( 'opens a gap for the copy at the target', async () => {
-			jest.spyOn( HTMLElement.prototype, 'offsetHeight', 'get' ).mockReturnValue( 30 );
+			vi.spyOn( HTMLElement.prototype, 'offsetHeight', 'get' ).mockReturnValue( 30 );
 			const wrapper = renderSection( { section: threeFragments } );
 			setLayout( wrapper );
 
@@ -588,13 +586,13 @@ describe( 'AbstractContentSection', () => {
 			// The gap is the height of the copy, and a little space
 			const rows = wrapper.findAll( '.ext-wikilambda-app-abstract-content-section-fragment' );
 			rows.forEach( ( row ) => {
-				expect( row.attributes( 'style' ) ).toContain( 'translateY( 34px )' );
+				expect( row.attributes( 'style' ) ).toContain( 'translateY(34px)' );
 			} );
 			expect( wrapper.find( '.ext-wikilambda-app-abstract-content-section-fragments' ).attributes( 'style' ) )
 				.toContain( 'padding-bottom: 34px' );
 
 			firePointer( 'pointercancel' );
-			jest.restoreAllMocks();
+			vi.restoreAllMocks();
 		} );
 
 		it( 'shows the line and the copy at the old place when the drop keeps the order', async () => {
@@ -685,7 +683,7 @@ describe( 'AbstractContentSection', () => {
 		it( 'gives the focus back after a move with the actions menu', async () => {
 			const button = document.createElement( 'button' );
 			// The browser takes the focus away from a node that moves
-			mockMenuActions.moveBefore = jest.fn( () => button.blur() );
+			mockMenuActions.moveBefore = vi.fn( () => button.blur() );
 			const wrapper = renderSection( {
 				section: Object.assign( {}, section, { fragments: [ benjaminType, fragmentA, fragmentB ] } )
 			}, { attachTo: document.body } );
@@ -815,7 +813,7 @@ describe( 'AbstractContentSection', () => {
 		} );
 
 		it( 'keeps a rehash of a fragment that the user changed just before the reorder mode', async () => {
-			store.setAbstractFragmentHash = jest.fn();
+			store.setAbstractFragmentHash = vi.fn();
 			const wrapper = renderSection( { section: threeFragments } );
 			await startReorder( wrapper );
 

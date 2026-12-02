@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ApiError = require( '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
-const metadata = require( '../../fixtures/metadata.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ApiError from '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
+import * as metadata from '../../fixtures/metadata.js';
 
 describe( 'testResults Pinia store', () => {
 	let store;
@@ -29,7 +27,7 @@ describe( 'testResults Pinia store', () => {
 		describe( 'getZTesterResult', () => {
 			beforeEach( () => {
 				Object.defineProperty( store, 'getErrors', {
-					value: jest.fn().mockReturnValue( [] )
+					value: vi.fn().mockReturnValue( [] )
 				} );
 			} );
 
@@ -91,7 +89,7 @@ describe( 'testResults Pinia store', () => {
 				store.zTesterResults[ 'Z10009:Z10001:Z10015' ] = 'Z42';
 
 				Object.defineProperty( store, 'getConnectedObjects', {
-					value: jest.fn().mockReturnValue( [ 'Z10001', 'Z10002', 'Z10003' ] )
+					value: vi.fn().mockReturnValue( [ 'Z10001', 'Z10002', 'Z10003' ] )
 				} );
 
 				const result = store.getPassingTestZids( 'Z10000' );
@@ -105,11 +103,11 @@ describe( 'testResults Pinia store', () => {
 				const passingTestZids = [ 'Z10001', 'Z10002', 'Z10003' ];
 
 				Object.defineProperty( store, 'getPassingTestZids', {
-					value: jest.fn().mockReturnValue( passingTestZids )
+					value: vi.fn().mockReturnValue( passingTestZids )
 				} );
 
 				Object.defineProperty( store, 'getStoredObject', {
-					value: jest.fn( ( zid ) => {
+					value: vi.fn( ( zid ) => {
 						if ( zid === 'Z10001' ) {
 							return {
 								[ Constants.Z_PERSISTENTOBJECT_VALUE ]: {
@@ -214,7 +212,7 @@ describe( 'testResults Pinia store', () => {
 		beforeEach( () => {
 			booleanReturn = Constants.Z_BOOLEAN_TRUE;
 			metadataReturn = Constants.Z_VOID;
-			getMock = jest.fn( ( payload ) => {
+			getMock = vi.fn( ( payload ) => {
 				const data = [];
 
 				payload.wikilambda_perform_test_zimplementations.split( '|' ).forEach( ( impl ) => {
@@ -243,7 +241,7 @@ describe( 'testResults Pinia store', () => {
 				value: 'Z0'
 			} );
 
-			mw.Api = jest.fn( function () {
+			mw.Api = vi.fn( function () {
 				return {
 					get: getMock
 				};
@@ -319,14 +317,14 @@ describe( 'testResults Pinia store', () => {
 		describe( 'getTestResults', () => {
 
 			beforeEach( () => {
-				store.fetchZids = jest.fn();
-				store.clearErrors = jest.fn();
-				store.setError = jest.fn();
+				store.fetchZids = vi.fn();
+				store.clearErrors = vi.fn();
+				store.setError = vi.fn();
 			} );
 
 			it( 'exits early if function Zid is not provided', async () => {
-				store.clearZTesterResults = jest.fn();
-				store.setZTesterResult = jest.fn();
+				store.clearZTesterResults = vi.fn();
+				store.setZTesterResult = vi.fn();
 
 				const zFunctionId = undefined;
 
@@ -465,7 +463,7 @@ describe( 'testResults Pinia store', () => {
 				const zImplementations = [ 'Z10001', 'Z10002' ];
 				const zTesters = [ 'Z10003', 'Z10004' ];
 
-				store.clearZTesterResults = jest.fn();
+				store.clearZTesterResults = vi.fn();
 
 				await store.getTestResults( {
 					zFunctionId,
@@ -481,7 +479,7 @@ describe( 'testResults Pinia store', () => {
 				const zImplementations = [ 'Z10001', 'Z10002' ];
 				const zTesters = [ 'Z10003', 'Z10004' ];
 
-				store.clearZTesterResults = jest.fn();
+				store.clearZTesterResults = vi.fn();
 
 				await store.getTestResults( {
 					zFunctionId,
@@ -498,7 +496,7 @@ describe( 'testResults Pinia store', () => {
 				const zImplementations = [ 'Z10001', 'Z10002' ];
 				const zTesters = [ 'Z10003', 'Z10004' ];
 
-				getMock = jest.fn().mockRejectedValue( 'API error' );
+				getMock = vi.fn().mockRejectedValue( 'API error' );
 
 				await store.getTestResults( {
 					zFunctionId,
@@ -535,7 +533,7 @@ describe( 'testResults Pinia store', () => {
 				const promiseKey = 'Z10000:*:*';
 
 				store.testResultsPromises = new Map( [ [ promiseKey, Promise.resolve() ] ] );
-				store.clearZTesterResults = jest.fn();
+				store.clearZTesterResults = vi.fn();
 
 				store.getTestResults( { zFunctionId } );
 
@@ -566,7 +564,7 @@ describe( 'testResults Pinia store', () => {
 			it( 'should perform the tests again while some results are pending', async () => {
 				const zFunctionId = 'Z10000';
 
-				jest.useFakeTimers();
+				vi.useFakeTimers();
 				metadataReturn = metadata.convertSetToMap( { pending: 'true' } );
 				Object.defineProperty( store, 'getViewMode', {
 					value: false
@@ -575,9 +573,9 @@ describe( 'testResults Pinia store', () => {
 				const promise = store.getTestResults( { zFunctionId } );
 
 				// The run stays flying until the last try has finished
-				await jest.advanceTimersByTimeAsync( 1000 );
+				await vi.advanceTimersByTimeAsync( 1000 );
 				expect( store.hasFlyingPromise( zFunctionId ) ).toBe( true );
-				await jest.advanceTimersByTimeAsync( 1000 );
+				await vi.advanceTimersByTimeAsync( 1000 );
 				await promise;
 
 				// One first try, and MAX_PENDING_RETRIES more
@@ -585,13 +583,13 @@ describe( 'testResults Pinia store', () => {
 				expect( store.hasFlyingPromise( zFunctionId ) ).toBe( false );
 				expect( store.completedTestRuns[ 'Z10000:*:*' ] ).toBe( true );
 
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'should forget an aborted run, so that the tests can run again', async () => {
 				const zFunctionId = 'Z10000';
 
-				getMock = jest.fn().mockRejectedValue( new ApiError( 'abort', {} ) );
+				getMock = vi.fn().mockRejectedValue( new ApiError( 'abort', {} ) );
 
 				await store.getTestResults( { zFunctionId } );
 
@@ -688,18 +686,18 @@ describe( 'testResults Pinia store', () => {
 			let postMock, getSpy;
 
 			beforeEach( () => {
-				store.fetchZids = jest.fn();
-				store.clearErrors = jest.fn();
-				store.setError = jest.fn();
+				store.fetchZids = vi.fn();
+				store.clearErrors = vi.fn();
+				store.setError = vi.fn();
 				// The POST answers as the GET would
 				const answer = getMock.getMockImplementation();
-				postMock = jest.fn( ( params ) => answer( params ) );
-				getSpy = jest.fn();
-				mw.Api = jest.fn( function () {
+				postMock = vi.fn( ( params ) => answer( params ) );
+				getSpy = vi.fn();
+				mw.Api = vi.fn( function () {
 					return {
 						get: getSpy,
 						post: postMock,
-						getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+						getToken: vi.fn().mockResolvedValue( 'csrf-token' )
 					};
 				} );
 			} );
@@ -732,12 +730,12 @@ describe( 'testResults Pinia store', () => {
 			} );
 
 			it( 'shows the message of a refusal, e.g. the rate limit', async () => {
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						post: () => Promise.reject( new ApiError( 'ratelimited', {
 							error: { code: 'ratelimited', info: 'You have exceeded your rate limit.' }
 						} ) ),
-						getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+						getToken: vi.fn().mockResolvedValue( 'csrf-token' )
 					};
 				} );
 
@@ -752,12 +750,12 @@ describe( 'testResults Pinia store', () => {
 			} );
 
 			it( 'shows a generic message for an internal error', async () => {
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						post: () => Promise.reject( new ApiError( 'internal_api_error_Exception', {
 							error: { code: 'internal_api_error_Exception', info: '[abc] Exception caught: something' }
 						} ) ),
-						getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+						getToken: vi.fn().mockResolvedValue( 'csrf-token' )
 					};
 				} );
 

@@ -5,10 +5,9 @@
  * @license MIT
  */
 
-'use strict';
-
-const zobjectUtils = require( '../../../resources/ext.wikilambda.app/utils/zobjectUtils.js' );
-const { canonicalToHybrid } = require( '../../../resources/ext.wikilambda.app/utils/schemata.js' );
+import { computed, reactive } from 'vue';
+import zobjectUtils from '../../../resources/ext.wikilambda.app/utils/zobjectUtils.js';
+import { canonicalToHybrid } from '../../../resources/ext.wikilambda.app/utils/schemata.js';
 
 describe( 'zobjectUtils', () => {
 
@@ -2617,7 +2616,6 @@ describe( 'zobjectUtils', () => {
 		} );
 
 		it( 'in a computed, runs again when the structure changes but not when a string changes', () => {
-			const { computed, reactive } = require( 'vue' );
 			const value = reactive( canonicalToHybrid( {
 				Z1K1: 'Z20420',
 				Z20420K1: { Z1K1: 'Z13518', Z13518K1: '2024' },
@@ -2647,26 +2645,26 @@ describe( 'zobjectUtils', () => {
 
 	describe( 'walkZObject', () => {
 		it( 'returns empty array when obj is undefined', () => {
-			const visitor = jest.fn().mockReturnValue( [] );
+			const visitor = vi.fn().mockReturnValue( [] );
 			expect( zobjectUtils.walkZObject( undefined, [], visitor ) ).toEqual( [] );
 			expect( visitor ).not.toHaveBeenCalled();
 		} );
 
 		it( 'returns empty array when obj is a string', () => {
-			const visitor = jest.fn().mockReturnValue( [] );
+			const visitor = vi.fn().mockReturnValue( [] );
 			expect( zobjectUtils.walkZObject( 'hello', [], visitor ) ).toEqual( [] );
 			expect( visitor ).not.toHaveBeenCalled();
 		} );
 
 		it( 'returns empty array when obj is null', () => {
-			const visitor = jest.fn().mockReturnValue( [] );
+			const visitor = vi.fn().mockReturnValue( [] );
 			expect( zobjectUtils.walkZObject( null, [], visitor ) ).toEqual( [] );
 			expect( visitor ).not.toHaveBeenCalled();
 		} );
 
 		it( 'calls visitor on the root object with the initial path', () => {
 			const obj = { Z1K1: 'Z6', Z6K1: 'foo' };
-			const visitor = jest.fn().mockReturnValue( [ 'bar' ] );
+			const visitor = vi.fn().mockReturnValue( [ 'bar' ] );
 
 			const result = zobjectUtils.walkZObject( obj, [ 'main' ], visitor );
 
@@ -2683,7 +2681,7 @@ describe( 'zobjectUtils', () => {
 				Z7K1: ref,
 				Z1000K1: str
 			};
-			const visitor = jest.fn().mockReturnValue( [] );
+			const visitor = vi.fn().mockReturnValue( [] );
 
 			zobjectUtils.walkZObject( call, [ 'main' ], visitor );
 
@@ -2701,7 +2699,7 @@ describe( 'zobjectUtils', () => {
 				Z1K1: 'Z12',
 				Z12K1: [ 'Z11', en, es ]
 			};
-			const visitor = jest.fn().mockReturnValue( [] );
+			const visitor = vi.fn().mockReturnValue( [] );
 
 			zobjectUtils.walkZObject( multi, [ 'main', 'Z2K3' ], visitor );
 
@@ -2717,7 +2715,7 @@ describe( 'zobjectUtils', () => {
 				Z7K1: { Z1K1: 'Z9', Z9K1: 'Z801' },
 				Z801K1: { Z1K1: 'Z6', Z6K1: 'booh!' }
 			};
-			const visitor = jest.fn()
+			const visitor = vi.fn()
 				.mockReturnValueOnce( [ 'call' ] )
 				.mockReturnValueOnce( [ 'ref' ] )
 				.mockReturnValueOnce( [ 'str' ] );
@@ -2730,8 +2728,8 @@ describe( 'zobjectUtils', () => {
 
 	describe( 'walkAndTransformZObject', () => {
 		it( 'returns a terminal value without matching or transforming', () => {
-			const matcher = jest.fn();
-			const transformer = jest.fn();
+			const matcher = vi.fn();
+			const transformer = vi.fn();
 
 			expect( zobjectUtils.walkAndTransformZObject( 'hello', matcher, transformer ) ).toBe( 'hello' );
 			expect( zobjectUtils.walkAndTransformZObject( undefined, matcher, transformer ) ).toBe( undefined );
@@ -2744,8 +2742,8 @@ describe( 'zobjectUtils', () => {
 			const initial = { Z1K1: 'Z6', Z6K1: 'foo' };
 			const transformed = { Z1K1: 'Z6', Z6K1: 'bar' };
 
-			const matcher = jest.fn().mockReturnValue( true );
-			const transformer = jest.fn().mockReturnValue( transformed );
+			const matcher = vi.fn().mockReturnValue( true );
+			const transformer = vi.fn().mockReturnValue( transformed );
 
 			const result = zobjectUtils.walkAndTransformZObject( initial, matcher, transformer );
 
@@ -2762,10 +2760,10 @@ describe( 'zobjectUtils', () => {
 				Z1000K1: str
 			};
 
-			const matcher = jest.fn()
+			const matcher = vi.fn()
 				.mockReturnValueOnce( true ) // root matches; stop here
 				.mockReturnValue( false );
-			const transformer = jest.fn().mockReturnValue( 'bar' );
+			const transformer = vi.fn().mockReturnValue( 'bar' );
 
 			zobjectUtils.walkAndTransformZObject( call, matcher, transformer );
 
@@ -2783,7 +2781,7 @@ describe( 'zobjectUtils', () => {
 			const transformed = { Z1K1: 'Z7', Z7K1: ref, Z1000K1: bar };
 
 			const matcher = ( node ) => node.Z6K1 === 'foo';
-			const transformer = jest.fn().mockReturnValue( bar );
+			const transformer = vi.fn().mockReturnValue( bar );
 
 			const result = zobjectUtils.walkAndTransformZObject( initial, matcher, transformer );
 

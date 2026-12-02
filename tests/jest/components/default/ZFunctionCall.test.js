@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const ZFunctionCall = require( '../../../../resources/ext.wikilambda.app/components/types/ZFunctionCall.vue' );
+import ZFunctionCall from '../../../../resources/ext.wikilambda.app/components/types/ZFunctionCall.vue';
 
 // General use
 const keyPath = 'main.Z2K2';

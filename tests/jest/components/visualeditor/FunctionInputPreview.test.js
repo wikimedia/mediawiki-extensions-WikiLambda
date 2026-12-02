@@ -1,11 +1,9 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const FunctionInputPreview = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputPreview.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const { createGettersWithFunctionsMock } = require( '../../helpers/getterHelpers.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import FunctionInputPreview from '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputPreview.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
 
 describe( 'FunctionInputPreview', () => {
 	let store;
@@ -45,7 +43,7 @@ describe( 'FunctionInputPreview', () => {
 		store.getOutputTypeOfFunctionZid = createGettersWithFunctionsMock( 'Z6' );
 		store.getFetchedObject = createGettersWithFunctionsMock( { success: true } );
 		// Mock createObjectByType for all allowed types:
-		store.createObjectByType = jest.fn().mockImplementation( ( { type, value } ) => {
+		store.createObjectByType = vi.fn().mockImplementation( ( { type, value } ) => {
 			const blanks = {
 				// String
 				Z6: value || '',
@@ -73,12 +71,12 @@ describe( 'FunctionInputPreview', () => {
 		} );
 		// Mock the function call response
 		data = '{"Z1K1":"Z22","Z22K1":"some response"}';
-		postMock = jest.fn( () => new Promise( ( resolve ) => {
+		postMock = vi.fn( () => new Promise( ( resolve ) => {
 			resolve( {
 				wikilambda_function_call: { data }
 			} );
 		} ) );
-		mw.Api = jest.fn( function () {
+		mw.Api = vi.fn( function () {
 			return {
 				post: postMock
 			};
@@ -275,8 +273,8 @@ describe( 'FunctionInputPreview', () => {
 
 	it( 'executes a function call with an empty date and assigns default value', async () => {
 		// Set fake timers
-		jest.useFakeTimers();
-		jest.setSystemTime( new Date( '2001-01-15T12:00:00Z' ) );
+		vi.useFakeTimers();
+		vi.setSystemTime( new Date( '2001-01-15T12:00:00Z' ) );
 
 		store.getRendererZid = createGettersWithFunctionsMock( rendererZid );
 		store.getParserZid = createGettersWithFunctionsMock( parserZid );
@@ -326,7 +324,7 @@ describe( 'FunctionInputPreview', () => {
 		expect( wrapper.get( '.ext-wikilambda-app-function-input-preview__content' ).text() ).toBe( 'some response' );
 
 		// Reset real timers
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	it( 'handles an unsuccessful function call and displays an error message', async () => {
@@ -442,7 +440,7 @@ describe( 'FunctionInputPreview', () => {
 
 	it( 'handles a failed function call and displays an error message', async () => {
 		// Test for handling a failed API call
-		postMock = jest.fn( () => Promise.reject( new Error( 'API call failed' ) ) );
+		postMock = vi.fn( () => Promise.reject( new Error( 'API call failed' ) ) );
 
 		const wrapper = renderFunctionInputPreview( {
 			payload: { functionZid: 'Z123', params: [ { value: 'a', type: 'Z6' } ] }
@@ -542,7 +540,7 @@ describe( 'FunctionInputPreview', () => {
 		// Mock output type as Z89 (HTML fragment)
 		store.getOutputTypeOfFunctionZid = createGettersWithFunctionsMock( 'Z89' );
 		// Mock the function call response to return a Z89 object
-		postMock = jest.fn( () => new Promise( ( resolve ) => {
+		postMock = vi.fn( () => new Promise( ( resolve ) => {
 			resolve( {
 				wikilambda_function_call: {
 					data: JSON.stringify( {
@@ -555,7 +553,7 @@ describe( 'FunctionInputPreview', () => {
 				}
 			} );
 		} ) );
-		mw.Api = jest.fn( function () {
+		mw.Api = vi.fn( function () {
 			return {
 				post: postMock
 			};

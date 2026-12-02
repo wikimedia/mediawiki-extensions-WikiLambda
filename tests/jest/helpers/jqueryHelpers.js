@@ -4,27 +4,25 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 function createJQueryZObjectPageTitleMocks() {
-	global.$ = jest.fn();
+	global.$ = vi.fn();
 
 	const $pageTitle = {
-		text: jest.fn().mockReturnThis(),
-		toggleClass: jest.fn().mockReturnThis()
+		text: vi.fn().mockReturnThis(),
+		toggleClass: vi.fn().mockReturnThis()
 	};
 
 	const $langChip = {
-		text: jest.fn().mockReturnThis(),
-		toggleClass: jest.fn().mockReturnThis(),
-		attr: jest.fn().mockReturnThis()
+		text: vi.fn().mockReturnThis(),
+		toggleClass: vi.fn().mockReturnThis(),
+		attr: vi.fn().mockReturnThis()
 	};
 
 	const $firstHeading = {
-		find: jest.fn().mockImplementation( ( selector ) => {
+		find: vi.fn().mockImplementation( ( selector ) => {
 			if ( selector === '.ext-wikilambda-editpage-header__title--function-name' ) {
 				return {
-					first: jest.fn().mockReturnValue( $pageTitle )
+					first: vi.fn().mockReturnValue( $pageTitle )
 				};
 			} else if ( selector === '.ext-wikilambda-editpage-header__bcp47-code-name' ) {
 				return $langChip;
@@ -49,30 +47,30 @@ function createJQueryZObjectPageTitleMocks() {
  * @return {Object} { $firstHeading, $titleSpan, $qidSpan, $wrapper, $newSpan }
  */
 function createJQueryAbstractCreateTitleMocks( hasQidSpan = false ) {
-	global.$ = jest.fn();
+	global.$ = vi.fn();
 
 	const $titleSpan = {
-		text: jest.fn().mockReturnThis()
+		text: vi.fn().mockReturnThis()
 	};
 
 	const $qidSpan = {
-		text: jest.fn().mockReturnThis(),
+		text: vi.fn().mockReturnThis(),
 		length: hasQidSpan ? 1 : 0
 	};
 
 	const $wrapper = {
-		append: jest.fn().mockReturnThis()
+		append: vi.fn().mockReturnThis()
 	};
 
 	// Chainable mock for newly created <span> elements
 	const $newSpan = {
-		addClass: jest.fn().mockReturnThis(),
-		attr: jest.fn().mockReturnThis(),
-		text: jest.fn().mockReturnThis()
+		addClass: vi.fn().mockReturnThis(),
+		attr: vi.fn().mockReturnThis(),
+		text: vi.fn().mockReturnThis()
 	};
 
 	const $firstHeading = {
-		find: jest.fn().mockImplementation( ( selector ) => {
+		find: vi.fn().mockImplementation( ( selector ) => {
 			if ( selector === '.ext-wikilambda-editpage-header__title' ) {
 				return $titleSpan;
 			} else if ( selector === '.ext-wikilambda-editpage-header__qid' ) {
@@ -94,7 +92,7 @@ function createJQueryAbstractCreateTitleMocks( hasQidSpan = false ) {
 	return { $firstHeading, $titleSpan, $qidSpan, $wrapper, $newSpan };
 }
 
-module.exports = {
+export {
 	createJQueryZObjectPageTitleMocks,
 	createJQueryAbstractCreateTitleMocks
 };

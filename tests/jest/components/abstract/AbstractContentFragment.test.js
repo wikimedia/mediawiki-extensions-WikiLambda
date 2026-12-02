@@ -4,12 +4,10 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractContentFragment = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentFragment.vue' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractContentFragment from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentFragment.vue';
 
 const keyPath = 'abstractwiki.sections.Q8776414.fragments.2';
 const fragmentCall = {
@@ -41,12 +39,12 @@ describe( 'AbstractContentFragment', () => {
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.getParentListCount = jest.fn().mockReturnValue( 3 );
+		store.getParentListCount = vi.fn().mockReturnValue( 3 );
 		store.getHighlightedFragment = undefined;
-		store.setHighlightedFragment = jest.fn();
+		store.setHighlightedFragment = vi.fn();
 		store.getSelectedFragment = undefined;
-		store.setSelectedFragment = jest.fn();
-		store.getFunctionCallLink = jest.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
+		store.setSelectedFragment = vi.fn();
+		store.getFunctionCallLink = vi.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
 	} );
 
 	afterEach( () => {
@@ -143,7 +141,7 @@ describe( 'AbstractContentFragment', () => {
 		} );
 
 		it( 'dims "Show provenance" when the popover would have nothing to show', () => {
-			store.hasFragmentProvenance = jest.fn().mockReturnValue( false );
+			store.hasFragmentProvenance = vi.fn().mockReturnValue( false );
 			const wrapper = renderFragment();
 
 			expect( store.hasFragmentProvenance ).toHaveBeenCalledWith( keyPath );
@@ -151,13 +149,13 @@ describe( 'AbstractContentFragment', () => {
 		} );
 
 		it( 'offers "Show provenance" as soon as there is provenance, also while the menu is open', async () => {
-			store.hasFragmentProvenance = jest.fn().mockReturnValue( false );
+			store.hasFragmentProvenance = vi.fn().mockReturnValue( false );
 			const wrapper = renderFragment();
 			const menuButton = wrapper.findComponent( { name: 'cdx-menu-button' } );
 			expect( menuButton.props( 'menuItems' )[ 3 ].items[ 0 ].disabled ).toBe( true );
 
 			// e.g. the pending render arrives
-			store.hasFragmentProvenance = jest.fn().mockReturnValue( true );
+			store.hasFragmentProvenance = vi.fn().mockReturnValue( true );
 			await wrapper.vm.$nextTick();
 
 			expect( menuButton.props( 'menuItems' )[ 3 ].items[ 0 ].disabled ).toBe( false );
@@ -224,7 +222,7 @@ describe( 'AbstractContentFragment', () => {
 		} );
 
 		it( 'offers only copy when there is no link', async () => {
-			store.getFunctionCallLink = jest.fn().mockReturnValue( null );
+			store.getFunctionCallLink = vi.fn().mockReturnValue( null );
 			const wrapper = renderFragment( { edit: false } );
 
 			await openMenu( wrapper );
@@ -305,7 +303,7 @@ describe( 'AbstractContentFragment', () => {
 		} );
 
 		it( 'does not show the try option when there is no link', async () => {
-			store.getFunctionCallLink = jest.fn().mockReturnValue( null );
+			store.getFunctionCallLink = vi.fn().mockReturnValue( null );
 			const wrapper = renderFragment();
 
 			await openMenu( wrapper );
@@ -428,7 +426,7 @@ describe( 'AbstractContentFragment', () => {
 			// The fragment moves into view only at desktop width
 			window.innerWidth = Constants.BREAKPOINTS.DESKTOP;
 			const wrapper = renderFragment();
-			const scrollIntoView = jest.fn();
+			const scrollIntoView = vi.fn();
 			wrapper.element.scrollIntoView = scrollIntoView;
 
 			store.getSelectedFragment = keyPath;
@@ -442,7 +440,7 @@ describe( 'AbstractContentFragment', () => {
 
 		it( 'does not move itself into view while it is not selected', async () => {
 			const wrapper = renderFragment();
-			const scrollIntoView = jest.fn();
+			const scrollIntoView = vi.fn();
 			wrapper.element.scrollIntoView = scrollIntoView;
 
 			store.getSelectedFragment = 'abstractwiki.sections.Q8776414.fragments.1';
@@ -472,11 +470,11 @@ describe( 'AbstractContentFragment', () => {
 
 	describe( 'fragment hashing', () => {
 		beforeEach( () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 		} );
 
 		afterEach( () => {
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 
 		it( 'emits rehash event after debounce when fragment content changes', async () => {
@@ -488,7 +486,7 @@ describe( 'AbstractContentFragment', () => {
 
 			expect( wrapper.emitted( 'rehash' ) ).toBeFalsy();
 
-			jest.advanceTimersByTime( 3000 );
+			vi.advanceTimersByTime( 3000 );
 			await wrapper.vm.$nextTick();
 
 			expect( wrapper.emitted( 'rehash' ) ).toHaveLength( 1 );
@@ -507,7 +505,7 @@ describe( 'AbstractContentFragment', () => {
 
 			expect( wrapper.emitted( 'rehash' ) ).toBeFalsy();
 
-			jest.advanceTimersByTime( 3000 );
+			vi.advanceTimersByTime( 3000 );
 			await wrapper.vm.$nextTick();
 
 			expect( wrapper.emitted( 'rehash' ) ).toHaveLength( 1 );
@@ -517,7 +515,7 @@ describe( 'AbstractContentFragment', () => {
 			const wrapper = renderFragment();
 
 			const waitAndEdit = async ( wait, key, value ) => {
-				jest.advanceTimersByTime( wait );
+				vi.advanceTimersByTime( wait );
 				await wrapper.vm.$nextTick();
 				wrapper.vm.$props.fragment[ key ].Z6K1 = value;
 			};
@@ -538,7 +536,7 @@ describe( 'AbstractContentFragment', () => {
 			await waitAndEdit( 300, 'Z10000K2', 'efg' );
 
 			// Simulate inactivity by waiting a bit longer than the debouncer time
-			jest.advanceTimersByTime( 2100 );
+			vi.advanceTimersByTime( 2100 );
 			await wrapper.vm.$nextTick();
 
 			expect( wrapper.emitted( 'rehash' ) ).toHaveLength( 1 );

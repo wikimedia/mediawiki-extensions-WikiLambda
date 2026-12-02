@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPreviewSection = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewSection.vue' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPreviewSection from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewSection.vue';
 
 const ledeQid = 'Q8776414';
 
@@ -62,18 +60,18 @@ describe( 'AbstractPreviewSection', () => {
 		store.getUserLangZid = 'Z1002';
 		store.getPreviewLanguageZid = 'Z1002';
 
-		store.getAbstractSectionHashes = jest.fn().mockReturnValue( [ 'hash1', 'hash2' ] );
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockReturnValue( 'en' );
+		store.getAbstractSectionHashes = vi.fn().mockReturnValue( [ 'hash1', 'hash2' ] );
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockReturnValue( 'en' );
 		// langCode is baked into the label so the h1 text itself proves which
 		// language was requested.
-		store.getItemLabelData = jest.fn().mockImplementation(
+		store.getItemLabelData = vi.fn().mockImplementation(
 			( id, langCode ) => ( id === 'Q42' ? { label: `Douglas Adams (${ langCode })` } : undefined ) );
-		store.getPendingCount = jest.fn().mockReturnValue( 0 );
+		store.getPendingCount = vi.fn().mockReturnValue( 0 );
 
 		// Actions
-		store.fetchSectionPreview = jest.fn();
-		store.renderFragmentPreview = jest.fn();
-		store.clearErrors = jest.fn();
+		store.fetchSectionPreview = vi.fn();
+		store.renderFragmentPreview = vi.fn();
+		store.clearErrors = vi.fn();
 	} );
 
 	afterEach( () => {
@@ -164,19 +162,19 @@ describe( 'AbstractPreviewSection', () => {
 	} );
 
 	it( 'does not show retry button when pending count is 1 (can refresh only fragment)', () => {
-		store.getPendingCount = jest.fn().mockReturnValue( 1 );
+		store.getPendingCount = vi.fn().mockReturnValue( 1 );
 		wrapper = renderSection();
 		expect( wrapper.find( '.ext-wikilambda-app-abstract-preview-section__button' ).exists() ).toBe( false );
 	} );
 
 	it( 'shows retry button when pending count is greater than 1', () => {
-		store.getPendingCount = jest.fn().mockReturnValue( 2 );
+		store.getPendingCount = vi.fn().mockReturnValue( 2 );
 		wrapper = renderSection();
 		expect( wrapper.find( '.ext-wikilambda-app-abstract-preview-section__button' ).exists() ).toBe( true );
 	} );
 
 	it( 'calls renderSectionPreview when retry button is clicked', async () => {
-		store.getPendingCount = jest.fn().mockReturnValue( 2 );
+		store.getPendingCount = vi.fn().mockReturnValue( 2 );
 		wrapper = renderSection();
 		await wrapper.find( '.ext-wikilambda-app-abstract-preview-section__button' ).trigger( 'click' );
 		expect( store.fetchSectionPreview ).toHaveBeenCalled();
@@ -228,7 +226,7 @@ describe( 'AbstractPreviewSection', () => {
 	} );
 
 	it( 'renders a fragment again with the latest data when it asks for it (T441584)', async () => {
-		store.requestFreshFragmentPreview = jest.fn();
+		store.requestFreshFragmentPreview = vi.fn();
 		wrapper = renderSection();
 		const fragments = wrapper.findAllComponents( { name: 'wl-abstract-preview-fragment' } );
 

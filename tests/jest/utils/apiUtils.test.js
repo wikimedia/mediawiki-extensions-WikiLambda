@@ -1,7 +1,5 @@
-'use strict';
-
-const apiUtils = require( '../../../resources/ext.wikilambda.app/utils/apiUtils.js' );
-const ApiError = require( '../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
+import apiUtils from '../../../resources/ext.wikilambda.app/utils/apiUtils.js';
+import ApiError from '../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
 
 describe( 'apiUtils', () => {
 	let foreignApiGetMock;
@@ -11,18 +9,18 @@ describe( 'apiUtils', () => {
 	let apiGetTokenMock;
 
 	beforeEach( () => {
-		foreignApiGetMock = jest.fn();
-		mw.ForeignApi = jest.fn( function () {
+		foreignApiGetMock = vi.fn();
+		mw.ForeignApi = vi.fn( function () {
 			return {
 				get: foreignApiGetMock
 			};
 		} );
 
-		apiGetMock = jest.fn();
-		apiPostMock = jest.fn();
-		apiPostWithEditTokenMock = jest.fn();
-		apiGetTokenMock = jest.fn();
-		mw.Api = jest.fn( function () {
+		apiGetMock = vi.fn();
+		apiPostMock = vi.fn();
+		apiPostWithEditTokenMock = vi.fn();
+		apiGetTokenMock = vi.fn();
+		mw.Api = vi.fn( function () {
 			return {
 				get: apiGetMock,
 				post: apiPostMock,

@@ -1,9 +1,7 @@
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const ExpandableDescription = require( '../../../../resources/ext.wikilambda.app/components/base/ExpandableDescription.vue' );
-const LabelData = require( '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import ExpandableDescription from '../../../../resources/ext.wikilambda.app/components/base/ExpandableDescription.vue';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 
 function setWindowWidth( width ) {
 	Object.defineProperty( window, 'innerWidth', { writable: true, configurable: true, value: width } );
@@ -29,13 +27,13 @@ describe( 'ExpandableDescription', () => {
 	let description;
 
 	beforeEach( () => {
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 		description = new LabelData( 'Z123', 'Test description', 'Z1002', 'en' );
 		setWindowWidth( 500 );
 	} );
 
 	afterAll( () => {
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	it( 'renders the description text', () => {
@@ -57,7 +55,7 @@ describe( 'ExpandableDescription', () => {
 		mockClamped( textEl, true );
 
 		// advance timers so checkClamped() runs after mount
-		jest.advanceTimersByTime( 300 );
+		vi.advanceTimersByTime( 300 );
 		await waitFor( () => expect( wrapper.find( '.ext-wikilambda-app-expandable-description__toggle-button' ).exists() ).toBe( true ) );
 
 		const button = wrapper.get( '.ext-wikilambda-app-expandable-description__toggle-button' );
@@ -85,7 +83,7 @@ describe( 'ExpandableDescription', () => {
 		const textEl = wrapper.get( '.ext-wikilambda-app-expandable-description__text' ).element;
 		mockClamped( textEl, false );
 
-		jest.advanceTimersByTime( 300 );
+		vi.advanceTimersByTime( 300 );
 		await waitFor( () => expect( wrapper.find( '.ext-wikilambda-app-expandable-description__toggle-button' ).exists() ).toBe( false ) );
 
 	} );
@@ -98,7 +96,7 @@ describe( 'ExpandableDescription', () => {
 		const newDescription = new LabelData( 'Z123', 'Updated description', 'Z1002', 'en' );
 		await wrapper.setProps( { description: newDescription } );
 
-		jest.advanceTimersByTime( 20 );
+		vi.advanceTimersByTime( 20 );
 		await waitFor( () => expect( wrapper.get( '.ext-wikilambda-app-expandable-description__text' ).text() ).toBe( 'Updated description' ) );
 
 	} );
@@ -127,13 +125,13 @@ describe( 'ExpandableDescription', () => {
 
 		// Initially clamped
 		mockClamped( textEl, true );
-		jest.advanceTimersByTime( 300 );
+		vi.advanceTimersByTime( 300 );
 		await waitFor( () => expect( wrapper.find( '.ext-wikilambda-app-expandable-description__toggle-button' ).exists() ).toBe( true ) );
 
 		// Resize and unclamp
 		mockClamped( textEl, false );
 		setWindowWidth( 1200 );
-		jest.advanceTimersByTime( 300 );
+		vi.advanceTimersByTime( 300 );
 		await waitFor( () => expect( wrapper.find( '.ext-wikilambda-app-expandable-description__toggle-button' ).exists() ).toBe( false ) );
 
 	} );

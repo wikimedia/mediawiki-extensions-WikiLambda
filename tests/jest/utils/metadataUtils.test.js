@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const metadataUtils = require( '../../../resources/ext.wikilambda.app/utils/metadataUtils.js' );
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import metadataUtils from '../../../resources/ext.wikilambda.app/utils/metadataUtils.js';
 
 describe( 'metadataUtils', () => {
 	it( 'exports metadataKeys configuration', () => {

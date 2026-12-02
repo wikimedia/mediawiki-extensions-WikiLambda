@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const {
+import {
 	DRAG_THRESHOLD,
 	passesDragThreshold,
 	getInsertionPoint,
@@ -22,7 +20,7 @@ const {
 	SCROLL_EDGE,
 	SCROLL_STEP_MAX,
 	TOUCH_SCROLL_EDGE_SHARE
-} = require( '../../../resources/ext.wikilambda.app/utils/dragUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/dragUtils.js';
 
 describe( 'dragUtils', () => {
 	// A list of three fragments, each 20px high, from y=100 to y=160

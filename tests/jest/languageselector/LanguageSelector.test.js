@@ -4,26 +4,24 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { waitFor } from '@testing-library/vue';
+import { mount, shallowMount } from '@vue/test-utils';
 
-const { waitFor } = require( '@testing-library/vue' );
-const { mount, shallowMount } = require( '@vue/test-utils' );
-
-const {
+import {
 	mockLanguages,
 	mockWfLanguageZids
-} = require( '../fixtures/mocks.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../fixtures/location.js' );
-const LanguageSelector = require( '../../../resources/ext.wikilambda.languageselector/components/LanguageSelector.vue' );
-const { buildUrl } = require( '../helpers/urlHelpers.js' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
+} from '../fixtures/mocks.js';
+import { mockWindowLocation, restoreWindowLocation } from '../fixtures/location.js';
+import LanguageSelector from '../../../resources/ext.wikilambda.languageselector/components/LanguageSelector.vue';
+import { buildUrl } from '../helpers/urlHelpers.js';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
 
 describe( 'LanguageSelector', () => {
 	let getMock;
 	const LABELLED_ZLANGUAGE_ENTRY = [ { code: 'en-us', zid: 'Z1689', label: 'American English' } ];
 
 	function mockUserLanguageConfig( languageCode = 'en', languageName = 'English' ) {
-		mw.config.get = jest.fn( ( param ) => {
+		mw.config.get = vi.fn( ( param ) => {
 			if ( param === 'wgUserLanguage' ) {
 				return languageCode;
 			}
@@ -81,16 +79,16 @@ describe( 'LanguageSelector', () => {
 	beforeEach( () => {
 		// Mock mw.config relevant variables
 		mw.config = {
-			get: jest.fn()
+			get: vi.fn()
 		};
 		mockUserLanguageConfig();
 
 		mockWindowLocation( buildUrl( `/wiki/${ Constants.PATHS.RUN_FUNCTION_TITLE }` ) );
 
 		// Mock mw.Api().get().then( )
-		getMock = jest.fn();
+		getMock = vi.fn();
 		mockApiGet();
-		mw.Api = jest.fn( function () {
+		mw.Api = vi.fn( function () {
 			return {
 				get: getMock
 			};
@@ -209,7 +207,7 @@ describe( 'LanguageSelector', () => {
 	} );
 
 	it( 'removes click listener on unmount', () => {
-		const removeSpy = jest.spyOn( window, 'removeEventListener' );
+		const removeSpy = vi.spyOn( window, 'removeEventListener' );
 		const wrapper = renderLanguageSelector();
 
 		wrapper.unmount();

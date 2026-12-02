@@ -4,14 +4,12 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { nextTick } = require( 'vue' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractView = require( '../../../resources/ext.wikilambda.app/views/Abstract.vue' );
-const { createJQueryAbstractCreateTitleMocks } = require( '../helpers/jqueryHelpers.js' );
+import { shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractView from '../../../resources/ext.wikilambda.app/views/Abstract.vue';
+import { createJQueryAbstractCreateTitleMocks } from '../helpers/jqueryHelpers.js';
 
 describe( 'Abstract view', () => {
 	let store;
@@ -54,18 +52,18 @@ describe( 'Abstract view', () => {
 
 		store.getAbstractWikiId = null;
 		store.getViewMode = false;
-		store.isAbstractCreatePage = jest.fn().mockReturnValue( false );
-		store.getItemLabelData = jest.fn().mockReturnValue( { isUntitled: true } );
+		store.isAbstractCreatePage = vi.fn().mockReturnValue( false );
+		store.getItemLabelData = vi.fn().mockReturnValue( { isUntitled: true } );
 
 		store.getUserLangZid = 'Z1002';
 		store.getFallbackLanguageZids = [];
-		store.getLanguageIsoCodeOfZLang = jest.fn();
-		store.getLabelData = jest.fn();
-		store.getZObjectByKeyPath = jest.fn();
-		store.getZPersistentName = jest.fn();
+		store.getLanguageIsoCodeOfZLang = vi.fn();
+		store.getLabelData = vi.fn();
+		store.getZObjectByKeyPath = vi.fn();
+		store.getZPersistentName = vi.fn();
 
 		store.getSelectedFragment = undefined;
-		store.setSelectedFragment = jest.fn();
+		store.setSelectedFragment = vi.fn();
 
 		store.getInteractionData = {
 			zobjectid: 'Q42',
@@ -91,7 +89,7 @@ describe( 'Abstract view', () => {
 		} );
 
 		it( 'emits create event with no topic when the page has no topic yet', () => {
-			store.isAbstractCreatePage = jest.fn().mockReturnValue( true );
+			store.isAbstractCreatePage = vi.fn().mockReturnValue( true );
 			store.getInteractionData = {
 				zobjecttype: 'abstractwiki',
 				zlang: 'Z1002',
@@ -109,7 +107,7 @@ describe( 'Abstract view', () => {
 		} );
 
 		it( 'emits create event with the topic when the URL names it', () => {
-			store.isAbstractCreatePage = jest.fn().mockReturnValue( true );
+			store.isAbstractCreatePage = vi.fn().mockReturnValue( true );
 			store.getAbstractWikiId = 'Q42';
 
 			renderAbstractView();
@@ -196,8 +194,8 @@ describe( 'Abstract view', () => {
 		const { $titleSpan } = createJQueryAbstractCreateTitleMocks( false );
 
 		store.getAbstractWikiId = null;
-		store.isAbstractCreatePage = jest.fn().mockReturnValue( true );
-		store.getItemLabelData = jest.fn().mockReturnValue( undefined );
+		store.isAbstractCreatePage = vi.fn().mockReturnValue( true );
+		store.getItemLabelData = vi.fn().mockReturnValue( undefined );
 
 		const wrapper = renderAbstractView();
 
@@ -214,8 +212,8 @@ describe( 'Abstract view', () => {
 		const { $titleSpan } = createJQueryAbstractCreateTitleMocks( false );
 
 		store.getAbstractWikiId = null;
-		store.isAbstractCreatePage = jest.fn().mockReturnValue( false );
-		store.getItemLabelData = jest.fn().mockReturnValue( undefined );
+		store.isAbstractCreatePage = vi.fn().mockReturnValue( false );
+		store.getItemLabelData = vi.fn().mockReturnValue( undefined );
 
 		const wrapper = renderAbstractView();
 

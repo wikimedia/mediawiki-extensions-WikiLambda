@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { flushPromises, shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const FunctionEvaluator = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/FunctionEvaluator.vue' );
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import FunctionEvaluator from '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/FunctionEvaluator.vue';
 
 const hybridFunctionCall = {
 	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },

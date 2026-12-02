@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const PlainTextEditor = require( '../../../../resources/ext.wikilambda.app/components/base/PlainTextEditor.vue' );
+import { mount } from '@vue/test-utils';
+import PlainTextEditor from '../../../../resources/ext.wikilambda.app/components/base/PlainTextEditor.vue';
 
 describe( 'PlainTextEditor', () => {
 	it( 'shows the value', () => {

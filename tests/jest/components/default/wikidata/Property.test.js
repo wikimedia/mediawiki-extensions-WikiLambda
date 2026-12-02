@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' ),
-	{ createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' ),
-	Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' ),
-	useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' ),
-	WikidataProperty = require( '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Property.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import WikidataProperty from '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Property.vue';
 
 const propertyId = 'P642';
 const propertyLabel = 'of';

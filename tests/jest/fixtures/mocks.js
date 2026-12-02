@@ -1743,7 +1743,7 @@ const mockLookupLexemes = {
 	]
 };
 
-module.exports = {
+export {
 	mockFunction,
 	mockApiResponseFor,
 	mockStoredObjects,

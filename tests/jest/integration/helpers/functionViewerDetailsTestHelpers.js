@@ -4,20 +4,18 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { render } from '@testing-library/vue';
+import { createPinia } from 'pinia';
+import * as vueTestUtils from '@vue/test-utils';
 
-const { render } = require( '@testing-library/vue' );
-const { createPinia } = require( 'pinia' );
-const vueTestUtils = require( '@vue/test-utils' );
-
-const ApiMock = require( './apiMock.js' );
-const apiGetMock = require( './apiGetMock.js' );
-const mockMWConfigGet = require( './mwConfigMock.js' );
-const App = require( '../../../../resources/ext.wikilambda.app/components/App.vue' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const existingFunctionFromApi = require( '../objects/existingFunctionFromApi.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
+import ApiMock from './apiMock.js';
+import * as apiGetMock from './apiGetMock.js';
+import mockMWConfigGet from './mwConfigMock.js';
+import App from '../../../../resources/ext.wikilambda.app/components/App.vue';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import existingFunctionFromApi from '../objects/existingFunctionFromApi.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
 
 const initializeRootZObject =
 	new ApiMock( apiGetMock.loadZObjectsRequest, apiGetMock.loadZObjectsResponse, apiGetMock.loadZObjectsMatcher );
@@ -34,20 +32,20 @@ const functionZid = existingFunctionFromApi[ Constants.Z_PERSISTENTOBJECT_ID ][ 
 const functionRevisionId = 12345;
 
 const runSetup = function () {
-	jest.useFakeTimers();
+	vi.useFakeTimers();
 
 	// Create a real Pinia store or a testing one
 	global.store = createPinia();
 	// Configure the Vue test utils to use our store
 	vueTestUtils.config.global.plugins = [ global.store ];
 
-	const apiPostWithEditTokenMock = jest.fn( () => Promise.resolve( {
+	const apiPostWithEditTokenMock = vi.fn( () => Promise.resolve( {
 		wikilambda_edit: {
 			page: 'newPage',
 			revisionId: functionRevisionId + 1
 		}
 	} ) );
-	mw.Api = jest.fn( function () {
+	mw.Api = vi.fn( function () {
 		return {
 			postWithEditToken: apiPostWithEditTokenMock,
 			get: apiGetMock.createMockApi( [
@@ -82,8 +80,8 @@ const runSetup = function () {
 
 const runTeardown = () => {
 	restoreWindowLocation();
-	jest.runOnlyPendingTimers();
-	jest.useRealTimers();
+	vi.runOnlyPendingTimers();
+	vi.useRealTimers();
 };
 
 // By default, `render` mounts the app on a <div> element which is a child of document.body. For some reason
@@ -91,15 +89,15 @@ const runTeardown = () => {
 // we pass `render` a parentless <div> to mount on.
 //
 // TODO (T370509): fix the error ' [Vue warn]: App already provides property with key "store". It will be overwritten with the new value.
-// because we already have a store in the global object in jest.config.js
+// because we already have a store in the global object in vi.config.js
 const renderForFunctionViewer = () => render(
 	App,
 	{ container: document.createElement( 'div' ) }
 );
 
-module.exports = {
-	functionRevisionId: functionRevisionId,
-	runSetup: runSetup,
-	runTeardown: runTeardown,
-	renderForFunctionViewer: renderForFunctionViewer
+export {
+	functionRevisionId,
+	runSetup,
+	runTeardown,
+	renderForFunctionViewer
 };

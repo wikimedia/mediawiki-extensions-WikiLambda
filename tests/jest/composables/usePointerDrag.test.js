@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const { firePointer, pointerDown } = require( '../helpers/dragHelpers.js' );
-const usePointerDrag = require( '../../../resources/ext.wikilambda.app/composables/usePointerDrag.js' );
-const { getInsertionPoint, placeRects } = require( '../../../resources/ext.wikilambda.app/utils/dragUtils.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import { firePointer, pointerDown } from '../helpers/dragHelpers.js';
+import usePointerDrag from '../../../resources/ext.wikilambda.app/composables/usePointerDrag.js';
+import { getInsertionPoint, placeRects } from '../../../resources/ext.wikilambda.app/utils/dragUtils.js';
 
 describe( 'usePointerDrag', () => {
 	// A list of three fragments, each 20px high, from y=100 to y=160
@@ -36,7 +34,7 @@ describe( 'usePointerDrag', () => {
 
 	beforeEach( () => {
 		scrolled = 0;
-		onDrop = jest.fn();
+		onDrop = vi.fn();
 		const [ result, testWrapper ] = loadComposable( () => usePointerDrag( {
 			getListRect: () => shift( listRect ),
 			getFragmentRects: () => fragmentRects.map( shift ),
@@ -87,7 +85,7 @@ describe( 'usePointerDrag', () => {
 		} );
 
 		it( 'does not let the pointer down start a text selection', () => {
-			const event = pointerDown( { preventDefault: jest.fn() } );
+			const event = pointerDown( { preventDefault: vi.fn() } );
 			drag.startDrag( event, 1 );
 
 			expect( event.preventDefault ).toHaveBeenCalled();
@@ -227,25 +225,25 @@ describe( 'usePointerDrag', () => {
 		const startHold = ( properties ) => drag.startDrag( holdDown( properties ), 1, { hold: true } );
 
 		beforeEach( () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 		} );
 
 		afterEach( () => {
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 
 		it( 'starts the drag when the touch holds still', () => {
 			startHold();
 			expect( drag.isDragging.value ).toBe( false );
 
-			jest.advanceTimersByTime( 300 );
+			vi.advanceTimersByTime( 300 );
 
 			expect( drag.isDragging.value ).toBe( true );
 		} );
 
 		it( 'follows the touch after the hold', () => {
 			startHold();
-			jest.advanceTimersByTime( 300 );
+			vi.advanceTimersByTime( 300 );
 			firePointer( 'pointermove', { clientX: 50, clientY: 155 } );
 			firePointer( 'pointerup', { clientX: 50, clientY: 155 } );
 
@@ -255,7 +253,7 @@ describe( 'usePointerDrag', () => {
 		it( 'does not start a drag when the touch moves first, because it scrolls the page', () => {
 			startHold();
 			firePointer( 'pointermove', { clientX: 50, clientY: 130 } );
-			jest.advanceTimersByTime( 300 );
+			vi.advanceTimersByTime( 300 );
 
 			expect( drag.isDragging.value ).toBe( false );
 			expect( drag.draggedIndex.value ).toBeNull();
@@ -273,14 +271,14 @@ describe( 'usePointerDrag', () => {
 		it( 'keeps a short tap a tap', () => {
 			startHold();
 			firePointer( 'pointerup', { clientX: 50, clientY: 110 } );
-			jest.advanceTimersByTime( 300 );
+			vi.advanceTimersByTime( 300 );
 
 			expect( drag.isDragging.value ).toBe( false );
 			expect( onDrop ).not.toHaveBeenCalled();
 		} );
 
 		it( 'keeps the action of the pointer down', () => {
-			const event = holdDown( { preventDefault: jest.fn() } );
+			const event = holdDown( { preventDefault: vi.fn() } );
 			drag.startDrag( event, 1, { hold: true } );
 
 			expect( event.preventDefault ).not.toHaveBeenCalled();
@@ -338,7 +336,7 @@ describe( 'usePointerDrag', () => {
 		} );
 
 		it( 'keeps the Escape of a drag from the other listeners', () => {
-			const otherListener = jest.fn();
+			const otherListener = vi.fn();
 			document.addEventListener( 'keydown', otherListener );
 			drag.startDrag( pointerDown(), 1 );
 			firePointer( 'pointermove', { clientX: 50, clientY: 155 } );
@@ -353,7 +351,7 @@ describe( 'usePointerDrag', () => {
 		} );
 
 		it( 'lets the Escape through when the drag did not start', () => {
-			const otherListener = jest.fn();
+			const otherListener = vi.fn();
 			document.addEventListener( 'keydown', otherListener );
 			drag.startDrag( pointerDown(), 1 );
 
@@ -371,16 +369,16 @@ describe( 'usePointerDrag', () => {
 
 		beforeEach( () => {
 			frames = [];
-			jest.spyOn( window, 'requestAnimationFrame' ).mockImplementation( ( callback ) => {
+			vi.spyOn( window, 'requestAnimationFrame' ).mockImplementation( ( callback ) => {
 				frames.push( callback );
 				return frames.length;
 			} );
-			jest.spyOn( window, 'cancelAnimationFrame' ).mockImplementation( () => {} );
-			jest.spyOn( window, 'scrollBy' ).mockImplementation( () => {} );
+			vi.spyOn( window, 'cancelAnimationFrame' ).mockImplementation( () => {} );
+			vi.spyOn( window, 'scrollBy' ).mockImplementation( () => {} );
 		} );
 
 		afterEach( () => {
-			jest.restoreAllMocks();
+			vi.restoreAllMocks();
 		} );
 
 		/**
@@ -463,7 +461,7 @@ describe( 'usePointerDrag', () => {
 		let clickListener;
 
 		beforeEach( () => {
-			clickListener = jest.fn();
+			clickListener = vi.fn();
 			document.body.addEventListener( 'click', clickListener );
 		} );
 

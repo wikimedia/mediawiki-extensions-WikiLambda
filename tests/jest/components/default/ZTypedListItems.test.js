@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const ZTypedListItems = require( '../../../../resources/ext.wikilambda.app/components/types/ZTypedListItems.vue' );
+import { shallowMount } from '@vue/test-utils';
+import ZTypedListItems from '../../../../resources/ext.wikilambda.app/components/types/ZTypedListItems.vue';
 
 // General use
 const keyPath = 'main.Z2K2';

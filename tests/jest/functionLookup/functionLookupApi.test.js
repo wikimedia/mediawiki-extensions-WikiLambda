@@ -4,15 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const functionLookupApi =
-	require( '../../../resources/ext.wikilambda.functionLookup/functionLookupApi.js' );
+import functionLookupApi from '../../../resources/ext.wikilambda.functionLookup/functionLookupApi.js';
 
 describe( 'functionLookupApi', () => {
 	describe( 'newApi', () => {
 		it( 'asks the Wikifunctions repository when this wiki is a client', () => {
-			mw.config.get = jest.fn( ( key ) => (
+			mw.config.get = vi.fn( ( key ) => (
 				key === 'wgWikifunctionsBaseUrl' ? 'https://www.wikifunctions.org' : null
 			) );
 
@@ -22,7 +19,7 @@ describe( 'functionLookupApi', () => {
 		} );
 
 		it( 'asks the local wiki when this wiki is the repository', () => {
-			mw.config.get = jest.fn( () => null );
+			mw.config.get = vi.fn( () => null );
 
 			const api = functionLookupApi.newApi();
 			expect( api ).toBeInstanceOf( mw.Api );
@@ -34,10 +31,10 @@ describe( 'functionLookupApi', () => {
 		let get;
 
 		beforeEach( () => {
-			get = jest.fn().mockResolvedValue( {
+			get = vi.fn().mockResolvedValue( {
 				query: { wikilambdasearch_functions: [ { page_title: 'Z801', label: 'echo' } ] }
 			} );
-			jest.spyOn( functionLookupApi, 'newApi' ).mockReturnValue( { get } );
+			vi.spyOn( functionLookupApi, 'newApi' ).mockReturnValue( { get } );
 		} );
 
 		it( 'returns the matching functions', async () => {

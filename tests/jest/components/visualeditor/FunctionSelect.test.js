@@ -1,11 +1,9 @@
-'use strict';
-
-const { flushPromises, shallowMount } = require( '@vue/test-utils' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const ApiError = require( '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const FunctionSelect = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionSelect.vue' );
-const { waitFor } = require( '@testing-library/vue' );
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import ApiError from '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import FunctionSelect from '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionSelect.vue';
+import { waitFor } from '@testing-library/vue';
 
 describe( 'FunctionSelect', () => {
 	let store;
@@ -26,7 +24,7 @@ describe( 'FunctionSelect', () => {
 			Z2: 'Description for Z2',
 			Z3: 'Description for Z3'
 		} );
-		store.lookupFunctions = jest.fn().mockImplementation( () => new Promise( ( resolve ) => {
+		store.lookupFunctions = vi.fn().mockImplementation( () => new Promise( ( resolve ) => {
 			setTimeout( () => {
 				resolve( {
 					objects: [
@@ -136,7 +134,7 @@ describe( 'FunctionSelect', () => {
 		} );
 
 		it( 'clears the previous lookup results when the lookup fails', async () => {
-			store.lookupFunctions = jest.fn().mockRejectedValue(
+			store.lookupFunctions = vi.fn().mockRejectedValue(
 				new ApiError( 'http', { error: { message: 'mock lookup error' } } )
 			);
 			const wrapper = renderFunctionSelect();
@@ -149,7 +147,7 @@ describe( 'FunctionSelect', () => {
 		} );
 
 		it( 'keeps the previous lookup results when the lookup is aborted', async () => {
-			store.lookupFunctions = jest.fn().mockRejectedValue( new ApiError( 'abort', {} ) );
+			store.lookupFunctions = vi.fn().mockRejectedValue( new ApiError( 'abort', {} ) );
 			const wrapper = renderFunctionSelect();
 
 			const searchInput = wrapper.findComponent( { name: 'cdx-search-input' } );

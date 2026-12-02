@@ -4,15 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount, flushPromises } from '@vue/test-utils';
+import { CdxMultiselectLookup } from '@wikimedia/codex';
 
-const { mount, flushPromises } = require( '@vue/test-utils' );
-const { CdxMultiselectLookup } = require( '@wikimedia/codex' );
-
-const FunctionLookupControl =
-	require( '../../../resources/ext.wikilambda.functionLookup/FunctionLookupControl.vue' );
-const functionLookupApi =
-	require( '../../../resources/ext.wikilambda.functionLookup/functionLookupApi.js' );
+import FunctionLookupControl from '../../../resources/ext.wikilambda.functionLookup/FunctionLookupControl.vue';
+import functionLookupApi from '../../../resources/ext.wikilambda.functionLookup/functionLookupApi.js';
 
 const SCHEMA = {
 	type: 'array',
@@ -45,7 +41,7 @@ function mountControl( { uischema = {}, data = { SuggestedFunctions: [] } } = {}
 
 describe( 'FunctionLookupControl', () => {
 	beforeEach( () => {
-		mw.config.get = jest.fn( ( key ) => {
+		mw.config.get = vi.fn( ( key ) => {
 			switch ( key ) {
 				case 'wgUserLanguage':
 					return 'en';
@@ -57,7 +53,7 @@ describe( 'FunctionLookupControl', () => {
 					return null;
 			}
 		} );
-		jest.spyOn( functionLookupApi, 'searchFunctions' ).mockResolvedValue( RESULTS );
+		vi.spyOn( functionLookupApi, 'searchFunctions' ).mockResolvedValue( RESULTS );
 	} );
 
 	describe( 'search', () => {
@@ -158,7 +154,7 @@ describe( 'FunctionLookupControl', () => {
 			// The message itself belongs to whichever list asks for the hint, so the control must
 			// not care which message it is. Standing in for it here keeps this test from depending
 			// on the messages that happen to exist.
-			mw.message = jest.fn( ( key ) => ( { text: () => `text of ${ key }` } ) );
+			mw.message = vi.fn( ( key ) => ( { text: () => `text of ${ key }` } ) );
 
 			const { wrapper } = mountControl( { uischema: {
 				options: { hintMessage: 'some-list-specific-hint' }
@@ -241,7 +237,7 @@ describe( 'FunctionLookupControl', () => {
 
 	describe( 'offline client mode', () => {
 		beforeEach( () => {
-			mw.config.get = jest.fn( ( key ) => (
+			mw.config.get = vi.fn( ( key ) => (
 				key === 'wgWikiLambdaClientModeOffline' ? true : null
 			) );
 		} );

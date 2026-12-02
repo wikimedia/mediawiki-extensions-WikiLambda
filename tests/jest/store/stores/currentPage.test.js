@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { canonicalToHybrid } = require( '../../../../resources/ext.wikilambda.app/utils/schemata.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { canonicalToHybrid } from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
 
 describe( 'CurrentPage Pinia store', () => {
 	let store;
@@ -108,7 +106,7 @@ describe( 'CurrentPage Pinia store', () => {
 
 			it( 'returns the topic Qid and the content model when the page is abstract content', () => {
 				Object.defineProperty( store, 'isAbstractContent', {
-					value: jest.fn().mockReturnValue( true )
+					value: vi.fn().mockReturnValue( true )
 				} );
 
 				expect( store.getInteractionData ).toEqual( {
@@ -243,7 +241,7 @@ describe( 'CurrentPage Pinia store', () => {
 						] }
 					]
 				};
-				store.setValueByKeyPath = jest.fn();
+				store.setValueByKeyPath = vi.fn();
 				store.multilingualDataCopy = multilingualDataCopy;
 				store.jsonObject.main = canonicalToHybrid( {
 					Z2K2: {

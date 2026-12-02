@@ -4,8 +4,6 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 const buildUrl = ( path, params ) => {
 	const searchParams = new URLSearchParams( params );
 	const queryString = searchParams.toString();
@@ -14,6 +12,6 @@ const buildUrl = ( path, params ) => {
 	return `${ baseUrl }${ fullPath }`;
 };
 
-module.exports = {
+export {
 	buildUrl
 };

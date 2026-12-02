@@ -5,10 +5,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'ztype Pinia store', () => {
 	let store;
@@ -137,7 +135,7 @@ describe( 'ztype Pinia store', () => {
 
 			it( 'returns examples in the order of the connected tests', () => {
 				Object.defineProperty( store, 'getConnectedObjects', {
-					value: jest.fn().mockReturnValue( [ 'Z30010', 'Z30011' ] )
+					value: vi.fn().mockReturnValue( [ 'Z30010', 'Z30011' ] )
 				} );
 				store.rendererExamples = {
 					[ rendererZid ]: {
@@ -175,12 +173,12 @@ describe( 'ztype Pinia store', () => {
 
 		beforeEach( () => {
 			data = '{ "Z1K1": "Z6", "Z6K1": "some response" }';
-			postMock = jest.fn( () => new Promise( ( resolve ) => {
+			postMock = vi.fn( () => new Promise( ( resolve ) => {
 				resolve( {
 					wikilambda_function_call: { data }
 				} );
 			} ) );
-			mw.Api = jest.fn( function () {
+			mw.Api = vi.fn( function () {
 				return {
 					post: postMock
 				};
@@ -377,10 +375,10 @@ describe( 'ztype Pinia store', () => {
 				const error = new Error( 'API call failed' );
 
 				// Mock API to reject with an error
-				postMock = jest.fn( () => new Promise( ( resolve, reject ) => {
+				postMock = vi.fn( () => new Promise( ( resolve, reject ) => {
 					reject( error );
 				} ) );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						post: postMock
 					};
@@ -464,7 +462,7 @@ describe( 'ztype Pinia store', () => {
 			};
 
 			it( 'does not run the test if it has been run', () => {
-				store.setRendererExample = jest.fn();
+				store.setRendererExample = vi.fn();
 				store.rendererExamples = {
 					[ rendererZid ]: {
 						Z30010: 'one'
@@ -483,7 +481,7 @@ describe( 'ztype Pinia store', () => {
 			} );
 
 			it( 'edits and runs the renderer test', () => {
-				store.setRendererExample = jest.fn();
+				store.setRendererExample = vi.fn();
 				// Empty rendererExamples
 				store.rendererExamples = {};
 
@@ -512,7 +510,7 @@ describe( 'ztype Pinia store', () => {
 			} );
 
 			it( 'on successful response, set renderer test', async () => {
-				store.setRendererExample = jest.fn();
+				store.setRendererExample = vi.fn();
 				// Empty rendererExamples
 				store.rendererExamples = {};
 				// Mock successful response
@@ -521,12 +519,12 @@ describe( 'ztype Pinia store', () => {
 					Z22K1: 'example one',
 					Z22K2: 'metadata'
 				};
-				postMock = jest.fn( () => new Promise( ( resolve ) => {
+				postMock = vi.fn( () => new Promise( ( resolve ) => {
 					resolve( {
 						wikilambda_function_call: { data: JSON.stringify( successfulResponse ) }
 					} );
 				} ) );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return { post: postMock };
 				} );
 
@@ -552,19 +550,19 @@ describe( 'ztype Pinia store', () => {
 			} );
 
 			it( 'on failed response, leave renderer test as undefined', async () => {
-				store.setRendererExample = jest.fn();
+				store.setRendererExample = vi.fn();
 				store.rendererExamples = {};
 				const failedResponse = {
 					Z1K1: 'Z22',
 					Z22K1: 'Z24',
 					Z22K2: 'metadata'
 				};
-				postMock = jest.fn( () => new Promise( ( resolve ) => {
+				postMock = vi.fn( () => new Promise( ( resolve ) => {
 					resolve( {
 						wikilambda_function_call: { data: JSON.stringify( failedResponse ) }
 					} );
 				} ) );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return { post: postMock };
 				} );
 

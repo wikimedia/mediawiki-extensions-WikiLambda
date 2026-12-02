@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const FunctionSearchNextSteps = require( '../../../../resources/ext.wikilambda.app/components/base/FunctionSearchNextSteps.vue' );
+import { shallowMount } from '@vue/test-utils';
+import FunctionSearchNextSteps from '../../../../resources/ext.wikilambda.app/components/base/FunctionSearchNextSteps.vue';
 
 describe( 'FunctionSearchNextSteps', () => {
 	const defaultConfigGetter = mw.config.get.getMockImplementation();

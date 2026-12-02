@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
 const functionZid = 'Z12345';
 const validationFunctionZid = 'Z45454';
@@ -70,7 +68,7 @@ const testerZObject = function ( zid ) {
 	};
 };
 
-module.exports = {
+export {
 	testerZObject,
 	successTesterZid,
 	failedTesterZid

@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZTypedList = require( '../../../../resources/ext.wikilambda.app/components/types/ZTypedList.vue' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZTypedList from '../../../../resources/ext.wikilambda.app/components/types/ZTypedList.vue';
 
 // General use
 const keyPath = 'main.Z2K2';

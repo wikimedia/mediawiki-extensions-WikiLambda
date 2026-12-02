@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ExpandedToggle = require( '../../../../resources/ext.wikilambda.app/components/base/ExpandedToggle.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ExpandedToggle from '../../../../resources/ext.wikilambda.app/components/base/ExpandedToggle.vue';
 
 describe( 'ExpandedToggle', () => {
 	let store;

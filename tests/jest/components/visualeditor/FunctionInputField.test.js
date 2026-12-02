@@ -1,11 +1,9 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const FunctionInputField = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputField.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const LabelData = require( '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
-const ErrorData = require( '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
+import { shallowMount } from '@vue/test-utils';
+import FunctionInputField from '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputField.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
+import ErrorData from '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
 
 describe( 'FunctionInputField', () => {
 	const mockErrorData = new ErrorData( null, [], 'An error occurred', 'error' );

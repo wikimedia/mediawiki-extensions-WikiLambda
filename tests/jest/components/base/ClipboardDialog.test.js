@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { nextTick } from 'vue';
+import { shallowMount } from '@vue/test-utils';
+import { dialogGlobalStubs } from '../../helpers/dialogTestHelpers.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
 
-const { nextTick } = require( 'vue' );
-const { shallowMount } = require( '@vue/test-utils' );
-const { dialogGlobalStubs } = require( '../../helpers/dialogTestHelpers.js' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ClipboardDialog = require( '../../../../resources/ext.wikilambda.app/components/base/ClipboardDialog.vue' );
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ClipboardDialog from '../../../../resources/ext.wikilambda.app/components/base/ClipboardDialog.vue';
 
 // Note: Using custom teleport stub to render content inline instead of teleporting to document body
 // This allows us to test dialog content within the component wrapper
@@ -43,7 +41,7 @@ describe( 'ClipboardDialog', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.getClipboardItems = [];
-		store.getClearClipboard = jest.fn();
+		store.getClearClipboard = vi.fn();
 		store.getLabelData = createLabelDataMock( {
 			Z1: 'Object',
 			Z7: 'Function call',

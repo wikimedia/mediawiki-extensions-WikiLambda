@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const {
+import {
 	matchesMedia,
 	prefersReducedMotion
-} = require( '../../../resources/ext.wikilambda.app/utils/mediaUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/mediaUtils.js';
 
 describe( 'mediaUtils', () => {
 	let originalMatchMedia;
@@ -28,7 +26,7 @@ describe( 'mediaUtils', () => {
 	 * @param {string} matchingQuery
 	 */
 	function mockMatchMedia( matchingQuery ) {
-		window.matchMedia = jest.fn( ( query ) => ( { matches: query === matchingQuery } ) );
+		window.matchMedia = vi.fn( ( query ) => ( { matches: query === matchingQuery } ) );
 	}
 
 	describe( 'matchesMedia', () => {

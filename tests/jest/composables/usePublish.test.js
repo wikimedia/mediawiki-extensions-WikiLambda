@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { waitFor } from '@testing-library/vue';
 
-const { waitFor } = require( '@testing-library/vue' );
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const usePublish = require( '../../../resources/ext.wikilambda.app/composables/usePublish.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import usePublish from '../../../resources/ext.wikilambda.app/composables/usePublish.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'usePublish', () => {
 	let store;
@@ -29,9 +27,9 @@ describe( 'usePublish', () => {
 		store.getWikilambdaConfig = {};
 		store.waitForRunningParsers = Promise.resolve();
 		store.getErrorPaths = [];
-		store.getErrors = jest.fn().mockReturnValue( [] );
-		validate = jest.fn().mockReturnValue( true );
-		onPublishStart = jest.fn();
+		store.getErrors = vi.fn().mockReturnValue( [] );
+		validate = vi.fn().mockReturnValue( true );
+		onPublishStart = vi.fn();
 	} );
 
 	describe( 'revertToEdit', () => {
@@ -109,7 +107,7 @@ describe( 'usePublish', () => {
 
 		it( 'adds a warning if there are empty references', async () => {
 			store.getErrorPaths = [ 'main.Z2K2' ];
-			store.getErrors = jest.fn().mockReturnValue( [
+			store.getErrors = vi.fn().mockReturnValue( [
 				{ messageKey: 'wikilambda-empty-reference-warning' }
 			] );
 			const publish = loadPublish();

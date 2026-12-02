@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useVisibleTimeout = require( '../../../resources/ext.wikilambda.app/composables/useVisibleTimeout.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useVisibleTimeout from '../../../resources/ext.wikilambda.app/composables/useVisibleTimeout.js';
 
 describe( 'useVisibleTimeout', () => {
 	let callback;
@@ -26,30 +24,30 @@ describe( 'useVisibleTimeout', () => {
 	}
 
 	beforeEach( () => {
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 		isPageHidden = false;
 		Object.defineProperty( document, 'hidden', { configurable: true, get: () => isPageHidden } );
 
-		callback = jest.fn();
+		callback = vi.fn();
 		[ timeout, wrapper ] = loadComposable( () => useVisibleTimeout( callback, 1000 ) );
 	} );
 
 	afterEach( () => {
 		wrapper.unmount();
-		jest.useRealTimers();
+		vi.useRealTimers();
 		delete document.hidden;
 	} );
 
 	it( 'runs the callback once after the delay', () => {
 		timeout.start();
 
-		jest.advanceTimersByTime( 999 );
+		vi.advanceTimersByTime( 999 );
 		expect( callback ).not.toHaveBeenCalled();
 
-		jest.advanceTimersByTime( 1 );
+		vi.advanceTimersByTime( 1 );
 		expect( callback ).toHaveBeenCalledTimes( 1 );
 
-		jest.advanceTimersByTime( 5000 );
+		vi.advanceTimersByTime( 5000 );
 		expect( callback ).toHaveBeenCalledTimes( 1 );
 	} );
 
@@ -57,18 +55,18 @@ describe( 'useVisibleTimeout', () => {
 		timeout.start();
 		timeout.stop();
 
-		jest.advanceTimersByTime( 5000 );
+		vi.advanceTimersByTime( 5000 );
 		expect( callback ).not.toHaveBeenCalled();
 	} );
 
 	it( 'starts the delay again when it starts again', () => {
 		timeout.start();
-		jest.advanceTimersByTime( 600 );
+		vi.advanceTimersByTime( 600 );
 		timeout.start();
-		jest.advanceTimersByTime( 600 );
+		vi.advanceTimersByTime( 600 );
 		expect( callback ).not.toHaveBeenCalled();
 
-		jest.advanceTimersByTime( 400 );
+		vi.advanceTimersByTime( 400 );
 		expect( callback ).toHaveBeenCalledTimes( 1 );
 	} );
 
@@ -76,7 +74,7 @@ describe( 'useVisibleTimeout', () => {
 		timeout.start();
 		setPageHidden( true );
 
-		jest.advanceTimersByTime( 5000 );
+		vi.advanceTimersByTime( 5000 );
 		expect( callback ).not.toHaveBeenCalled();
 
 		// An event while the page is still hidden: keep waiting
@@ -98,14 +96,14 @@ describe( 'useVisibleTimeout', () => {
 		setPageHidden( false );
 		expect( callback ).not.toHaveBeenCalled();
 
-		jest.advanceTimersByTime( 1000 );
+		vi.advanceTimersByTime( 1000 );
 		expect( callback ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'does not run the callback if it stops while it waits for the page', () => {
 		timeout.start();
 		setPageHidden( true );
-		jest.advanceTimersByTime( 1000 );
+		vi.advanceTimersByTime( 1000 );
 
 		timeout.stop();
 		setPageHidden( false );
@@ -116,14 +114,14 @@ describe( 'useVisibleTimeout', () => {
 		timeout.start();
 		wrapper.unmount();
 
-		jest.advanceTimersByTime( 5000 );
+		vi.advanceTimersByTime( 5000 );
 		expect( callback ).not.toHaveBeenCalled();
 	} );
 
 	it( 'stops waiting for the page when the component unmounts', () => {
 		timeout.start();
 		setPageHidden( true );
-		jest.advanceTimersByTime( 1000 );
+		vi.advanceTimersByTime( 1000 );
 
 		wrapper.unmount();
 		setPageHidden( false );

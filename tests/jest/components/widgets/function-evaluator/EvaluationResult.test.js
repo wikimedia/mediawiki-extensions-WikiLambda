@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const createGettersWithFunctionsMock = require( '../../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const createLabelDataMock = require( '../../../helpers/getterHelpers.js' ).createLabelDataMock;
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const EvaluationResult = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/EvaluationResult.vue' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../../fixtures/location.js' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import { createLabelDataMock } from '../../../helpers/getterHelpers.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import EvaluationResult from '../../../../../resources/ext.wikilambda.app/components/widgets/function-evaluator/EvaluationResult.vue';
+import { mockWindowLocation, restoreWindowLocation } from '../../../fixtures/location.js';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
 
 const responseObject = {
 	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z22' },
@@ -77,7 +75,7 @@ describe( 'EvaluationResult', () => {
 
 		// Mock navigator.clipboard
 		navigator.clipboard = {
-			writeText: jest.fn().mockResolvedValue( undefined )
+			writeText: vi.fn().mockResolvedValue( undefined )
 		};
 
 		mockWindowLocation( 'http://example.com/wiki/Special:RunFunction' );
@@ -222,7 +220,7 @@ describe( 'EvaluationResult', () => {
 		}
 
 		beforeEach( () => {
-			store.getZObjectByKeyPath = jest.fn( ( keyPath ) => {
+			store.getZObjectByKeyPath = vi.fn( ( keyPath ) => {
 				if ( keyPath && keyPath[ 0 ] === 'call' ) {
 					return editedFunctionCall;
 				}

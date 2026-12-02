@@ -4,8 +4,6 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 const mockMWConfigGet = ( configVars ) => {
 	const config = Object.assign( {
 		wgWikiLambda: {
@@ -27,4 +25,4 @@ const mockMWConfigGet = ( configVars ) => {
 	return ( configVar ) => ( config[ configVar ] || null );
 };
 
-module.exports = mockMWConfigGet;
+export default mockMWConfigGet;

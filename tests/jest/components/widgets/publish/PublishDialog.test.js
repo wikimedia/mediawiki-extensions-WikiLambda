@@ -5,19 +5,17 @@
  * @license MIT
  */
 
-'use strict';
+import { flushPromises, mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { dialogGlobalStubs } from '../../../helpers/dialogTestHelpers.js';
 
-const { flushPromises, mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { dialogGlobalStubs } = require( '../../../helpers/dialogTestHelpers.js' );
+import ApiError from '../../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import PublishDialog from '../../../../../resources/ext.wikilambda.app/components/widgets/publish/PublishDialog.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
 
-const ApiError = require( '../../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const PublishDialog = require( '../../../../../resources/ext.wikilambda.app/components/widgets/publish/PublishDialog.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-
-const createGettersWithFunctionsMock = require( '../../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
 
 describe( 'Publish Dialog', () => {
 	let store;
@@ -47,9 +45,9 @@ describe( 'Publish Dialog', () => {
 	}
 
 	beforeEach( () => {
-		mockSubmitAction = jest.fn().mockResolvedValue( { success: true } );
-		mockSuccessCallback = jest.fn();
-		mockErrorCallback = jest.fn();
+		mockSubmitAction = vi.fn().mockResolvedValue( { success: true } );
+		mockSuccessCallback = vi.fn();
+		mockErrorCallback = vi.fn();
 
 		store = useMainStore();
 		store.getErrors = createGettersWithFunctionsMock( [] );
@@ -57,7 +55,7 @@ describe( 'Publish Dialog', () => {
 		store.getCurrentZObjectType = Constants.Z_FUNCTION;
 		store.getCurrentZImplementationType = undefined;
 		store.isCreateNewPage = true;
-		store.isAbstractContent = jest.fn().mockReturnValue( false );
+		store.isAbstractContent = vi.fn().mockReturnValue( false );
 		store.getUserLangZid = 'Z1002';
 		store.getUserLangCode = 'en';
 		store.submitZObject.mockResolvedValue( { page: 'Z10001' } );
@@ -177,7 +175,7 @@ describe( 'Publish Dialog', () => {
 
 	it( 'calls error callback with failed submission response', async () => {
 		const error = new ApiError( 'http', { error: { message: 'mock submission error' } } );
-		const mockFailedSubmission = jest.fn().mockRejectedValue( error );
+		const mockFailedSubmission = vi.fn().mockRejectedValue( error );
 
 		const wrapper = renderPublishDialog( {
 			showDialog: true,
@@ -308,7 +306,7 @@ describe( 'Publish Dialog', () => {
 
 	it( 'does not publish again when pressing Ctrl + Enter while publishing', async () => {
 		let resolveSubmit;
-		mockSubmitAction = jest.fn().mockReturnValue( new Promise( ( resolve ) => {
+		mockSubmitAction = vi.fn().mockReturnValue( new Promise( ( resolve ) => {
 			resolveSubmit = resolve;
 		} ) );
 		const wrapper = renderPublishDialog( {
@@ -349,7 +347,7 @@ describe( 'Publish Dialog', () => {
 		} );
 
 		it( 'emits publish event with the success subtype after saving abstract content', async () => {
-			store.isAbstractContent = jest.fn().mockReturnValue( true );
+			store.isAbstractContent = vi.fn().mockReturnValue( true );
 			store.getAbstractWikiId = 'Q42';
 
 			const wrapper = renderPublishDialog( {
@@ -372,10 +370,10 @@ describe( 'Publish Dialog', () => {
 		} );
 
 		it( 'emits publish event with the failure subtype after a failed save of abstract content', async () => {
-			mockSubmitAction = jest.fn().mockRejectedValue(
+			mockSubmitAction = vi.fn().mockRejectedValue(
 				new ApiError( 'http', { error: { message: 'mock submission error' } } )
 			);
-			store.isAbstractContent = jest.fn().mockReturnValue( true );
+			store.isAbstractContent = vi.fn().mockReturnValue( true );
 			store.getAbstractWikiId = 'Q42';
 
 			const wrapper = renderPublishDialog( {

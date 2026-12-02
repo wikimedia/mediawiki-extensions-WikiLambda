@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const {
+import {
 	sortLabelByLocale,
 	createPropertyComparator,
 	createLabelComparator
-} = require( '../../../resources/ext.wikilambda.app/utils/sortUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/sortUtils.js';
 
 describe( 'sortUtils', () => {
 	describe( 'sortLabelByLocale', () => {

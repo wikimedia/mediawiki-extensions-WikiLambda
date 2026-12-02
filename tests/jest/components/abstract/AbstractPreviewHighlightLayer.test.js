@@ -4,14 +4,12 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
+import { ref } from 'vue';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { ref } = require( 'vue' );
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPreviewHighlightLayer = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewHighlightLayer.vue' );
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPreviewHighlightLayer from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewHighlightLayer.vue';
 
 const hoveredKeyPath = 'abstractwiki.sections.Q8776414.fragments.1';
 const selectedKeyPath = 'abstractwiki.sections.Q8776414.fragments.2';
@@ -71,7 +69,7 @@ describe( 'AbstractPreviewHighlightLayer', () => {
 	}
 
 	beforeEach( () => {
-		jest.spyOn( document, 'createRange' ).mockImplementation( fakeRange );
+		vi.spyOn( document, 'createRange' ).mockImplementation( fakeRange );
 
 		store = useMainStore();
 		store.getHighlightedFragment = undefined;
@@ -82,7 +80,7 @@ describe( 'AbstractPreviewHighlightLayer', () => {
 	} );
 
 	afterEach( () => {
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	} );
 
 	it( 'renders no rectangles when nothing is hovered or selected', () => {

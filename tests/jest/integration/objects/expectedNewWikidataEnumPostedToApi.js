@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
 const wikidataEnumZObject = function ( wikidataType, entityIds ) {
 	return {
@@ -46,4 +44,4 @@ const wikidataEnumZObject = function ( wikidataType, entityIds ) {
 	};
 };
 
-module.exports = { wikidataEnumZObject };
+export { wikidataEnumZObject };

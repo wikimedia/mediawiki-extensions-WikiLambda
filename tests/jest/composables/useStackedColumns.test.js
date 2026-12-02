@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const useStackedColumns = require( '../../../resources/ext.wikilambda.app/composables/useStackedColumns.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import useStackedColumns from '../../../resources/ext.wikilambda.app/composables/useStackedColumns.js';
 
 describe( 'useStackedColumns', () => {
 	const originalWidth = window.innerWidth;

@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { mount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const createGettersWithFunctionsMock = require( '../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZObjectToString = require( '../../../../resources/ext.wikilambda.app/components/types/ZObjectToString.vue' );
+import { waitFor } from '@testing-library/vue';
+import { mount } from '@vue/test-utils';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZObjectToString from '../../../../resources/ext.wikilambda.app/components/types/ZObjectToString.vue';
 
 describe( 'ZObjectToString', () => {
 	let store,
@@ -47,7 +45,7 @@ describe( 'ZObjectToString', () => {
 		// Getters
 		store.getUserLangCode = 'en';
 		store.getUserLangZid = 'Z1002';
-		store.getExpectedTypeOfKey = jest.fn().mockImplementation( ( key ) => {
+		store.getExpectedTypeOfKey = vi.fn().mockImplementation( ( key ) => {
 			const types = { Z11K1: 'Z60', Z7K1: 'Z8' };
 			return types[ key ] || 'Z1';
 		} );
@@ -385,7 +383,7 @@ describe( 'ZObjectToString', () => {
 
 			beforeEach( () => {
 				keyPath = 'main.Z2K2.Z20K2.Z801K1';
-				store.getWikidataEntityLabelData = jest.fn().mockImplementation( ( _, id ) => {
+				store.getWikidataEntityLabelData = vi.fn().mockImplementation( ( _, id ) => {
 					const testLabels = {
 						Q42: 'The Answer To The Question',
 						L42: 'answer',
@@ -643,7 +641,7 @@ describe( 'ZObjectToString', () => {
 
 			it( 'does not run the renderer of the type', async () => {
 				store.getRendererZid = createGettersWithFunctionsMock( 'Z40974' );
-				store.runRenderer = jest.fn().mockResolvedValue( {
+				store.runRenderer = vi.fn().mockResolvedValue( {
 					response: { [ Constants.Z_RESPONSEENVELOPE_VALUE ]: 'rendered' }
 				} );
 				objectValue = {
@@ -763,7 +761,7 @@ describe( 'ZObjectToString', () => {
 
 			it( 'renders the rendered value if it has a renderer that succeeds', async () => {
 				store.getRendererZid = createGettersWithFunctionsMock( 'Z123' );
-				store.runRenderer = jest.fn().mockResolvedValue( {
+				store.runRenderer = vi.fn().mockResolvedValue( {
 					response: {
 						[ Constants.Z_RESPONSEENVELOPE_VALUE ]: 'Rendered Value'
 					}
@@ -783,7 +781,7 @@ describe( 'ZObjectToString', () => {
 
 			it( 'renders each argument with another ZObjectToString component if the renderer API call fails', async () => {
 				store.getRendererZid = createGettersWithFunctionsMock( 'Z123' );
-				store.runRenderer = jest.fn().mockRejectedValue( new Error( 'Renderer failed' ) );
+				store.runRenderer = vi.fn().mockRejectedValue( new Error( 'Renderer failed' ) );
 
 				const wrapper = renderZObjectToString();
 
@@ -799,7 +797,7 @@ describe( 'ZObjectToString', () => {
 
 			it( 'renders each argument with another ZObjectToString component if it has a renderer that returns an invalid response', async () => {
 				store.getRendererZid = createGettersWithFunctionsMock( 'Z123' );
-				store.runRenderer = jest.fn().mockResolvedValue( {
+				store.runRenderer = vi.fn().mockResolvedValue( {
 					response: {
 						[ Constants.Z_RESPONSEENVELOPE_VALUE ]: Constants.Z_VOID
 					}

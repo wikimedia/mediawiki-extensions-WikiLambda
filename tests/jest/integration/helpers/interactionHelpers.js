@@ -5,10 +5,8 @@
  * @license MIT
  */
 
-'use strict';
-
-const { fireEvent } = require( '@testing-library/vue' );
-const { within } = require( '@testing-library/dom' );
+import { fireEvent } from '@testing-library/vue';
+import { within } from '@testing-library/dom';
 
 const clickMenuOption = async ( parentWrapper, itemText ) => {
 	const options = await within( parentWrapper ).findAllByRole( 'option', { hidden: true } );
@@ -48,9 +46,9 @@ const chipInputAddChip = async ( parentWrapper, newChip ) => {
 	return await fireEvent.keyDown( textbox, { key: 'Enter' } );
 };
 
-module.exports = {
-	clickMenuOption: clickMenuOption,
-	lookupSearchAndSelect: lookupSearchAndSelect,
-	textInputChange: textInputChange,
-	chipInputAddChip: chipInputAddChip
+export {
+	clickMenuOption,
+	lookupSearchAndSelect,
+	textInputChange,
+	chipInputAddChip
 };

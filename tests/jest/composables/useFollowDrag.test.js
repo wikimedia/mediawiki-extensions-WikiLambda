@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const { firePointer, pointerDown } = require( '../helpers/dragHelpers.js' );
-const useFollowDrag = require( '../../../resources/ext.wikilambda.app/composables/useFollowDrag.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import { firePointer, pointerDown } from '../helpers/dragHelpers.js';
+import useFollowDrag from '../../../resources/ext.wikilambda.app/composables/useFollowDrag.js';
 
 describe( 'useFollowDrag', () => {
 	// A list of three cards, each 20px high, from y=100 to y=160
@@ -35,7 +33,7 @@ describe( 'useFollowDrag', () => {
 
 	beforeEach( () => {
 		scrolled = 0;
-		onDrop = jest.fn();
+		onDrop = vi.fn();
 		const [ result, testWrapper ] = loadComposable( () => useFollowDrag( {
 			getListRect: () => shift( listRect ),
 			getCardRects: () => cardRects.map( shift ),

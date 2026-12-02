@@ -1,32 +1,34 @@
 /*!
- * Rigging for the WikiLambda browser jest UX unit testing suite
+ * Rigging for the WikiLambda browser Vitest UX unit testing suite
  *
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
 
-/* global jest, mockLocalStorage, mockSessionStorage, $ */
+/* global mockLocalStorage, mockSessionStorage */
 // Assign things to "global" here if you want them to be globally available during tests
-const fs = require( 'fs' );
-const path = require( 'path' );
+import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/dom';
+import { config } from '@vue/test-utils';
+import { createTestingPinia } from '@pinia/testing';
 // eslint-disable-next-line n/no-unsupported-features/node-builtins
-const { webcrypto } = require( 'node:crypto' );
-const vueTestUtils = require( '@vue/test-utils' );
-const { createTestingPinia } = require( '@pinia/testing' );
-const Constants = require( './resources/ext.wikilambda.app/Constants.js' );
+import { webcrypto } from 'node:crypto';
+import { setImmediate } from 'node:timers';
+import $ from 'jquery';
+import Constants from './resources/ext.wikilambda.app/Constants.js';
+import { mockWindowLocation, restoreWindowLocation } from './tests/jest/fixtures/location.js';
+import { mockAbortController, restoreAbortController } from './tests/jest/fixtures/abortController.js';
+import baseEnglishMessages from './i18n/en.json';
+import englishVeMessages from './i18n/ve/en.json';
+import englishAbstractMessages from './i18n/abstract/en.json';
+import englishApiMessages from './i18n/api/en.json';
+import englishApiAbstractMessages from './i18n/api/abstract/en.json';
 
 // Use Node's webcrypto for Web Crypto API in tests
 // jsdom provides crypto but without subtle, so we replace it with webcrypto
 Object.defineProperty( global, 'crypto', { value: webcrypto, writable: true, configurable: true } );
 
-// jsdom usually has TextEncoder nowadays, but just in case:
-if ( !global.TextEncoder ) {
-	const { TextEncoder } = require( 'node:util' );
-	global.TextEncoder = TextEncoder;
-}
-
-global.$ = require( 'jquery' );
+global.$ = $;
 
 global.mockLocalStorage = {};
 global.mockSessionStorage = {};
@@ -38,15 +40,15 @@ global.toQueryParam = function ( param ) {
 };
 
 function Api() {}
-Api.prototype.get = jest.fn().mockReturnValue( $.Deferred().resolve().promise() );
+Api.prototype.get = vi.fn().mockReturnValue( $.Deferred().resolve().promise() );
 
 function ForeignApi() {}
-ForeignApi.prototype.get = jest.fn().mockReturnValue( $.Deferred().resolve().promise() );
+ForeignApi.prototype.get = vi.fn().mockReturnValue( $.Deferred().resolve().promise() );
 
-// Jest uses jsdom which is in incomplete mock of browser API, inclduing no scrollIntoView()
-// thatis used by Codex; make sure it doesn't trigger fatals.
+// jsdom is an incomplete mock of the browser API, including no scrollIntoView()
+// that is used by Codex; make sure it doesn't trigger fatals.
 // eslint-disable-next-line no-undef
-Element.prototype.scrollIntoView = jest.fn();
+Element.prototype.scrollIntoView = vi.fn();
 
 class Title {
 	constructor( page ) {
@@ -71,11 +73,6 @@ const upstreami18n = {
 	parentheses: '($1)',
 	'quotation-marks': '"$1"'
 };
-const baseEnglishMessages = JSON.parse( fs.readFileSync( path.join( __dirname, './i18n/en.json' ) ) );
-const englishVeMessages = JSON.parse( fs.readFileSync( path.join( __dirname, './i18n/ve/en.json' ) ) );
-const englishAbstractMessages = JSON.parse( fs.readFileSync( path.join( __dirname, './i18n/abstract/en.json' ) ) );
-const englishApiMessages = JSON.parse( fs.readFileSync( path.join( __dirname, './i18n/api/en.json' ) ) );
-const englishApiAbstractMessages = JSON.parse( fs.readFileSync( path.join( __dirname, './i18n/api/abstract/en.json' ) ) );
 const englishMessages = Object.assign(
 	{},
 	baseEnglishMessages,
@@ -135,13 +132,13 @@ class Mocki18n {
 // Stable Test Kitchen instrument stub, shared across getInstrument() calls so
 // tests can assert on the same submitInteraction mock.
 const testKitchenInstrument = {
-	submitInteraction: jest.fn( ( action, interactionData ) => {
+	submitInteraction: vi.fn( ( action, interactionData ) => {
 
 		console.log( 'Test Kitchen event emitted using submitInteraction: ' + action + ' - ' + JSON.stringify( interactionData ) );
 	} ),
-	send: jest.fn(),
+	send: vi.fn(),
 	// Real InstrumentInterface#setSchema is chainable (returns the instrument).
-	setSchema: jest.fn( () => testKitchenInstrument )
+	setSchema: vi.fn( () => testKitchenInstrument )
 };
 
 // Mock MW object
@@ -149,7 +146,7 @@ global.mw = {
 	Api: Api,
 	ForeignApi: ForeignApi,
 	config: {
-		get: jest.fn( ( endpoint ) => {
+		get: vi.fn( ( endpoint ) => {
 			switch ( endpoint ) {
 				case 'wgWikiLambda':
 					return {
@@ -181,22 +178,22 @@ global.mw = {
 	loader: {
 		// No extra ResourceLoader module is registered by default, so the app
 		// falls back to the editor that WikiLambda bundles.
-		getState: jest.fn().mockReturnValue( null ),
-		using: jest.fn().mockResolvedValue( jest.fn() )
+		getState: vi.fn().mockReturnValue( null ),
+		using: vi.fn().mockResolvedValue( vi.fn() )
 	},
 	log: {
-		error: jest.fn(),
-		warn: jest.fn(),
-		deprecate: jest.fn()
+		error: vi.fn(),
+		warn: vi.fn(),
+		deprecate: vi.fn()
 	},
 	user: {
-		isAnon: jest.fn().mockReturnValue( true ),
+		isAnon: vi.fn().mockReturnValue( true ),
 		options: {
 			// Core defaults for the preferences that the app reads
-			get: jest.fn( ( key ) => ( { forceeditsummary: 0, useeditwarning: 1 } )[ key ] ?? null )
+			get: vi.fn( ( key ) => ( { forceeditsummary: 0, useeditwarning: 1 } )[ key ] ?? null )
 		},
-		getRights: jest.fn().mockReturnValue( {
-			then: jest.fn().mockReturnValue( [] )
+		getRights: vi.fn().mockReturnValue( {
+			then: vi.fn().mockReturnValue( [] )
 		} )
 	},
 	language: {
@@ -212,32 +209,32 @@ global.mw = {
 		}
 	},
 	storage: {
-		get: jest.fn( ( key ) => mockLocalStorage[ key ] ),
-		set: jest.fn( ( key, value ) => {
+		get: vi.fn( ( key ) => mockLocalStorage[ key ] ),
+		set: vi.fn( ( key, value ) => {
 			mockLocalStorage[ key ] = value;
 		} ),
 		session: {
-			get: jest.fn( ( key ) => mockSessionStorage[ key ] || null ),
-			set: jest.fn( ( key, value ) => {
+			get: vi.fn( ( key ) => mockSessionStorage[ key ] || null ),
+			set: vi.fn( ( key, value ) => {
 				mockSessionStorage[ key ] = value;
 			} ),
-			remove: jest.fn( ( key ) => {
+			remove: vi.fn( ( key ) => {
 				delete mockSessionStorage[ key ];
 			} )
 		}
 	},
-	track: jest.fn( ( trackkey, trackmessage ) => {
+	track: vi.fn( ( trackkey, trackmessage ) => {
 
 		console.log( 'Log emitted: ' + trackkey + ' - ' + trackmessage );
 	} ),
 	testKitchen: {
-		getInstrument: jest.fn( () => testKitchenInstrument )
+		getInstrument: vi.fn( () => testKitchenInstrument )
 	},
-	message: jest.fn( ( str, ...params ) => new Mocki18n( str, ...params ) ),
-	msg: jest.fn( ( str, ...params ) => new Mocki18n( str, ...params ) ),
-	Uri: jest.fn().mockReturnValue( {
-		path: jest.fn(),
-		query: jest.fn()
+	message: vi.fn( ( str, ...params ) => new Mocki18n( str, ...params ) ),
+	msg: vi.fn( ( str, ...params ) => new Mocki18n( str, ...params ) ),
+	Uri: vi.fn().mockReturnValue( {
+		path: vi.fn(),
+		query: vi.fn()
 	} ),
 	Title: Title
 
@@ -245,24 +242,24 @@ global.mw = {
 };
 
 // Mock i18n & store for all tests
-global.$i18n = jest.fn( ( str, ...params ) => new Mocki18n( str, ...params ) );
+global.$i18n = vi.fn( ( str, ...params ) => new Mocki18n( str, ...params ) );
 
-vueTestUtils.config.global.mocks = {
+config.global.mocks = {
 	$i18n: global.$i18n
 };
 
-vueTestUtils.config.global.provide = {
+config.global.provide = {
 	i18n: global.$i18n // This makes inject('i18n') work in Composition API tests
 };
 
-vueTestUtils.config.global.directives = {
+config.global.directives = {
 	'i18n-html': ( el, binding ) => {
 		el.innerHTML = global.mw.message( binding.arg, binding.value ).parse();
 	}
 };
 
 global.store = createTestingPinia();
-vueTestUtils.config.global.plugins = [ global.store ];
+config.global.plugins = [ global.store ];
 
 // Suppress Test Kitchen event logs
 const originalLog = console.log;
@@ -275,3 +272,31 @@ console.log = function ( ...args ) {
 	}
 	originalLog.apply( console, args );
 };
+
+// Testing Library's waitFor() only steps through fake timers when it finds Jest's global.
+// https://github.com/testing-library/dom-testing-library/issues/987
+global.jest = {
+	advanceTimersByTime: ( ms ) => vi.advanceTimersByTime( ms )
+};
+
+// With fake timers, each waitFor() step lets only a few promise steps run.
+// Wait for a real macrotask, so that all pending promises complete.
+configure( {
+	// eslint-disable-next-line camelcase
+	unstable_advanceTimersWrapper: async ( callback ) => {
+		callback();
+		await new Promise( ( resolve ) => {
+			setImmediate( resolve );
+		} );
+	}
+} );
+
+beforeEach( () => {
+	mockWindowLocation( 'http://localhost/' );
+	mockAbortController();
+} );
+
+afterEach( () => {
+	restoreWindowLocation();
+	restoreAbortController();
+} );

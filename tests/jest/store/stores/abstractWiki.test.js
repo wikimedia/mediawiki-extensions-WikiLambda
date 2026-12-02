@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ApiError = require( '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ApiError from '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
 
 const mockLang = 'Z1002';
 const mockQid = 'Q96807071';
@@ -75,11 +73,11 @@ describe( 'abstractWiki Pinia store', () => {
 		// Every action here runs on an abstract page, where the interaction
 		// events carry the topic Qid and the abstract content model
 		Object.defineProperty( store, 'isAbstractContent', {
-			value: jest.fn().mockReturnValue( true )
+			value: vi.fn().mockReturnValue( true )
 		} );
 		Object.defineProperty( store, 'getUserLangZid', { value: 'Z1003' } );
 		Object.defineProperty( store, 'getItemLabelData', {
-			value: jest.fn().mockReturnValue( { label: 'Abstract Wikipedia' } )
+			value: vi.fn().mockReturnValue( { label: 'Abstract Wikipedia' } )
 		} );
 	} );
 
@@ -233,12 +231,12 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			afterEach( () => {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'returns a link to the function page with the article context replaced', () => {
-				jest.useFakeTimers();
-				jest.setSystemTime( new Date( '2026-08-31T12:00:00Z' ) );
+				vi.useFakeTimers();
+				vi.setSystemTime( new Date( '2026-08-31T12:00:00Z' ) );
 				setFragment( {
 					Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
 					Z7K1: { Z1K1: 'Z9', Z9K1: 'Z10000' },
@@ -591,14 +589,14 @@ describe( 'abstractWiki Pinia store', () => {
 		describe( 'isSectionPending', () => {
 			it( 'returns false if getPendingCount returns 0', () => {
 				Object.defineProperty( store, 'getPendingCount', {
-					value: jest.fn( () => 0 )
+					value: vi.fn( () => 0 )
 				} );
 				expect( store.isSectionPending( 'Q101', 'Z1002' ) ).toBe( false );
 			} );
 
 			it( 'returns true if getPendingCount returns a positive number', () => {
 				Object.defineProperty( store, 'getPendingCount', {
-					value: jest.fn( () => 2 )
+					value: vi.fn( () => 2 )
 				} );
 				expect( store.isSectionPending( 'Q101', 'Z1002' ) ).toBe( true );
 			} );
@@ -724,12 +722,12 @@ describe( 'abstractWiki Pinia store', () => {
 				Object.defineProperty( store, 'getUserLangCode', { value: 'en' } );
 				Object.defineProperty( store, 'getUserLangZid', { value: mockLang } );
 				// Mock store actions
-				store.setAbstractWikiId = jest.fn();
-				store.setJsonObject = jest.fn();
-				store.fetchZids = jest.fn();
-				store.fetchItems = jest.fn();
-				store.setInitialized = jest.fn();
-				store.setSuggestedHtmlFunctions = jest.fn();
+				store.setAbstractWikiId = vi.fn();
+				store.setJsonObject = vi.fn();
+				store.fetchZids = vi.fn();
+				store.fetchItems = vi.fn();
+				store.setInitialized = vi.fn();
+				store.setSuggestedHtmlFunctions = vi.fn();
 				// Mock mw.config.get to inject the suggested-Wikifunctions list
 				// that ClientHooks::onMakeGlobalVariablesScript would emit at runtime.
 				const originalConfigGet = global.mw.config.get.getMockImplementation();
@@ -854,12 +852,12 @@ describe( 'abstractWiki Pinia store', () => {
 
 		describe( 'validateAbstractWikiContent', () => {
 			beforeEach( () => {
-				store.setError = jest.fn();
+				store.setError = vi.fn();
 			} );
 
 			it( 'returns true when there are no empty references', () => {
 				Object.defineProperty( store, 'getEmptyReferencesKeyPaths', {
-					value: jest.fn().mockReturnValue( [] ),
+					value: vi.fn().mockReturnValue( [] ),
 					configurable: true
 				} );
 
@@ -875,7 +873,7 @@ describe( 'abstractWiki Pinia store', () => {
 					'abstractwiki.sections.Q8776414.fragments.3.Z7K1.Z801K1.Z1K1'
 				];
 				Object.defineProperty( store, 'getEmptyReferencesKeyPaths', {
-					value: jest.fn().mockReturnValue( emptyRefs ),
+					value: vi.fn().mockReturnValue( emptyRefs ),
 					configurable: true
 				} );
 
@@ -904,10 +902,10 @@ describe( 'abstractWiki Pinia store', () => {
 				store.jsonObject = { abstractwiki: mockAbstractContentHybrid };
 
 				// Mock mw.Api.postWithEditToken
-				postWithEditTokenMock = jest.fn( () => new Promise( ( resolve ) => {
+				postWithEditTokenMock = vi.fn( () => new Promise( ( resolve ) => {
 					resolve( { edit: { pageid: 1, title: mockQid } } );
 				} ) );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						postWithEditToken: postWithEditTokenMock
 					};
@@ -1036,8 +1034,8 @@ describe( 'abstractWiki Pinia store', () => {
 				store.fragments = {};
 				store.fragmentPromises = new Map();
 
-				store.setError = jest.fn();
-				store.processFragmentResponse = jest.fn();
+				store.setError = vi.fn();
+				store.processFragmentResponse = vi.fn();
 
 				Object.defineProperty( store, 'getViewMode', { value: false, configurable: true } );
 
@@ -1049,10 +1047,10 @@ describe( 'abstractWiki Pinia store', () => {
 						]
 					}
 				};
-				postMock = jest.fn().mockResolvedValue( response );
-				getMock = jest.fn().mockResolvedValue( response );
-				getTokenMock = jest.fn().mockResolvedValue( 'csrf-token' );
-				mw.Api = jest.fn( function () {
+				postMock = vi.fn().mockResolvedValue( response );
+				getMock = vi.fn().mockResolvedValue( response );
+				getTokenMock = vi.fn().mockResolvedValue( 'csrf-token' );
+				mw.Api = vi.fn( function () {
 					return {
 						get: getMock,
 						getToken: getTokenMock,
@@ -1063,7 +1061,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'does nothing if view mode, language seen and section not pending', async () => {
 				Object.defineProperty( store, 'getViewMode', { value: true } );
-				Object.defineProperty( store, 'isSectionPending', { value: jest.fn( () => false ) } );
+				Object.defineProperty( store, 'isSectionPending', { value: vi.fn( () => false ) } );
 
 				store.fragments = { [ `hash1:${ mockLang }` ]: { isPending: false, html: 'rendered' } };
 
@@ -1228,10 +1226,10 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'sets error if response length does not match requested fragment count (fragmentKeys)', async () => {
-				postMock = jest.fn().mockResolvedValue( {
+				postMock = vi.fn().mockResolvedValue( {
 					[ ledeQid ]: [ { success: true, value: '<p>Fragment 1</p>' } ]
 				} );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return { post: postMock, getToken: getTokenMock };
 				} );
 
@@ -1246,8 +1244,8 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'sets error on API failure', async () => {
-				postMock = jest.fn().mockRejectedValue( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
-				mw.Api = jest.fn( function () {
+				postMock = vi.fn().mockRejectedValue( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
+				mw.Api = vi.fn( function () {
 					return { post: postMock, getToken: getTokenMock };
 				} );
 
@@ -1261,8 +1259,8 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'sets the fragments of a failed request as pending', async () => {
-				postMock = jest.fn().mockRejectedValue( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
-				mw.Api = jest.fn( function () {
+				postMock = vi.fn().mockRejectedValue( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
+				mw.Api = vi.fn( function () {
 					return { post: postMock, getToken: getTokenMock };
 				} );
 
@@ -1280,10 +1278,10 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'sets the fragments as pending if the response length does not match', async () => {
-				postMock = jest.fn().mockResolvedValue( {
+				postMock = vi.fn().mockResolvedValue( {
 					[ ledeQid ]: [ { success: true, value: '<p>Fragment 1</p>' } ]
 				} );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return { post: postMock, getToken: getTokenMock };
 				} );
 
@@ -1415,15 +1413,15 @@ describe( 'abstractWiki Pinia store', () => {
 					}
 				};
 
-				store.setRenderedFragment = jest.fn();
-				store.enqueueFragmentPreview = jest.fn();
-				store.fetchZids = jest.fn();
+				store.setRenderedFragment = vi.fn();
+				store.enqueueFragmentPreview = vi.fn();
+				store.fetchZids = vi.fn();
 
-				jest.useFakeTimers();
+				vi.useFakeTimers();
 			} );
 
 			afterEach( () => {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'processes a successful fragment and calls the setter', () => {
@@ -1481,7 +1479,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'processes a pending fragment and enqueues retry job if under max retries', () => {
 				const result = { success: true, pending: true };
-				const job = jest.fn();
+				const job = vi.fn();
 
 				store.processFragmentResponse( fragmentKey, result, job );
 
@@ -1490,7 +1488,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 				// Assert that a job has been enqueued after the first-retry backoff
 				// delay (INITIAL_RETRY_DELAY = 2000ms for retryCount === 1).
-				jest.advanceTimersByTime( 2100 );
+				vi.advanceTimersByTime( 2100 );
 
 				expect( store.enqueueFragmentPreview ).toHaveBeenCalledTimes( 1 );
 				store.enqueueFragmentPreview.mock.calls[ 0 ][ 0 ]();
@@ -1500,7 +1498,7 @@ describe( 'abstractWiki Pinia store', () => {
 			it( 'sets fragment as pending if max retries reached', () => {
 				store.fragments[ fragmentKey ].retryCount = 2;
 				const result = { success: true, pending: true };
-				const job = jest.fn();
+				const job = vi.fn();
 
 				store.processFragmentResponse( fragmentKey, result, job );
 
@@ -1512,7 +1510,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 				// Advance the counter 2000 * 2^(retryCount-1) = 8000 to make sure that
 				// no job is retried after the timer with the back off factor goes off
-				jest.advanceTimersByTime( 8100 );
+				vi.advanceTimersByTime( 8100 );
 				expect( store.enqueueFragmentPreview ).not.toHaveBeenCalled();
 			} );
 
@@ -1588,17 +1586,17 @@ describe( 'abstractWiki Pinia store', () => {
 					expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, unavailableNotice );
 					// The fragment component requests the fragment again, not the store
 					expect( store.fragments[ fragmentKey ].unavailableRetryCount ).toBe( 0 );
-					expect( jest.getTimerCount() ).toBe( 0 );
+					expect( vi.getTimerCount() ).toBe( 0 );
 				} );
 
 				it( 'keeps the notice if the fragment is still pending, without the back-off', () => {
 					store.fragments[ fragmentKey ].isUnavailable = true;
 
-					store.processFragmentResponse( fragmentKey, { success: true, pending: true }, jest.fn() );
+					store.processFragmentResponse( fragmentKey, { success: true, pending: true }, vi.fn() );
 
 					expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, unavailableNotice );
 					expect( store.fragments[ fragmentKey ].retryCount ).toBe( 0 );
-					expect( jest.getTimerCount() ).toBe( 0 );
+					expect( vi.getTimerCount() ).toBe( 0 );
 				} );
 
 				it( 'does not handle a pending fragment that does not wait for the service', () => {
@@ -1630,14 +1628,14 @@ describe( 'abstractWiki Pinia store', () => {
 					store.fragments[ fragmentKey ].isUnavailable = true;
 					store.fragments[ fragmentKey ].unavailableRetryCount = 10;
 
-					store.processFragmentResponse( fragmentKey, { success: true, pending: true }, jest.fn() );
+					store.processFragmentResponse( fragmentKey, { success: true, pending: true }, vi.fn() );
 
 					expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, {
 						language: mockLang,
 						isPending: true
 					} );
 					expect( store.fragments[ fragmentKey ].retryCount ).toBe( 0 );
-					jest.advanceTimersByTime( 10000 );
+					vi.advanceTimersByTime( 10000 );
 					expect( store.enqueueFragmentPreview ).not.toHaveBeenCalled();
 				} );
 			} );
@@ -1707,10 +1705,10 @@ describe( 'abstractWiki Pinia store', () => {
 			beforeEach( () => {
 				store.qid = mockQid;
 				store.fragments = {};
-				store.setError = jest.fn();
-				store.setRenderedFragment = jest.fn();
-				store.enqueueFragmentPreview = jest.fn();
-				store.fetchZids = jest.fn();
+				store.setError = vi.fn();
+				store.setRenderedFragment = vi.fn();
+				store.enqueueFragmentPreview = vi.fn();
+				store.fetchZids = vi.fn();
 			} );
 
 			it( 'emits one preview event for each section render that reaches the API', async () => {
@@ -1719,11 +1717,11 @@ describe( 'abstractWiki Pinia store', () => {
 						[ ledeQid ]: [ { success: true, value: '<p>Fragment</p>' } ]
 					}
 				};
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
-						get: jest.fn().mockResolvedValue( response ),
-						getToken: jest.fn().mockResolvedValue( 'csrf-token' ),
-						post: jest.fn().mockResolvedValue( response )
+						get: vi.fn().mockResolvedValue( response ),
+						getToken: vi.fn().mockResolvedValue( 'csrf-token' ),
+						post: vi.fn().mockResolvedValue( response )
 					};
 				} );
 				Object.defineProperty( store, 'getViewMode', { value: false, configurable: true } );
@@ -1782,11 +1780,11 @@ describe( 'abstractWiki Pinia store', () => {
 		describe( 'enqueueFragmentPreview', () => {
 			beforeEach( () => {
 				store.fragmentQueue = [];
-				store.processFragmentQueue = jest.fn();
+				store.processFragmentQueue = vi.fn();
 			} );
 
 			it( 'adds a new job to the queue', () => {
-				const mockJob = jest.fn().mockReturnValue( 'the right job!' );
+				const mockJob = vi.fn().mockReturnValue( 'the right job!' );
 
 				store.enqueueFragmentPreview( mockJob );
 
@@ -1798,20 +1796,20 @@ describe( 'abstractWiki Pinia store', () => {
 
 		describe( 'processFragmentQueue', () => {
 			beforeEach( () => {
-				jest.useFakeTimers();
+				vi.useFakeTimers();
 
 				store.queueRunning = false;
 				store.fragmentQueue = [];
 			} );
 
 			afterEach( () => {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'does nothing if queue is already running', () => {
 				store.queueRunning = true;
 
-				const job = jest.fn();
+				const job = vi.fn();
 				store.fragmentQueue.push( job );
 
 				store.processFragmentQueue();
@@ -1820,7 +1818,7 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'runs the first job immediately', () => {
-				const job = jest.fn();
+				const job = vi.fn();
 				store.fragmentQueue.push( job );
 
 				store.processFragmentQueue();
@@ -1830,8 +1828,8 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'processes multiple jobs sequentially', () => {
-				const job1 = jest.fn();
-				const job2 = jest.fn();
+				const job1 = vi.fn();
+				const job2 = vi.fn();
 				store.fragmentQueue.push( job1, job2 );
 
 				store.processFragmentQueue();
@@ -1839,20 +1837,20 @@ describe( 'abstractWiki Pinia store', () => {
 				expect( job1 ).toHaveBeenCalledTimes( 1 );
 				expect( job2 ).not.toHaveBeenCalled();
 
-				jest.advanceTimersByTime( 2500 );
+				vi.advanceTimersByTime( 2500 );
 
 				expect( job2 ).toHaveBeenCalledTimes( 1 );
 			} );
 
 			it( 'stops when queue becomes empty', () => {
-				const job = jest.fn();
+				const job = vi.fn();
 				store.fragmentQueue.push( job );
 
 				store.processFragmentQueue();
 
 				expect( store.queueRunning ).toBe( true );
 
-				jest.advanceTimersByTime( 2500 );
+				vi.advanceTimersByTime( 2500 );
 
 				expect( store.queueRunning ).toBe( false );
 			} );
@@ -1876,8 +1874,8 @@ describe( 'abstractWiki Pinia store', () => {
 					}
 				};
 
-				store.requestFragmentPreview = jest.fn();
-				store.enqueueFragmentPreview = jest.fn();
+				store.requestFragmentPreview = vi.fn();
+				store.enqueueFragmentPreview = vi.fn();
 			} );
 
 			it( 'does not render again if there is a request in flight', async () => {
@@ -1953,11 +1951,11 @@ describe( 'abstractWiki Pinia store', () => {
 			beforeEach( () => {
 				store.qid = mockQid;
 				store.freshRequests = {};
-				store.processFragmentResponse = jest.fn();
+				store.processFragmentResponse = vi.fn();
 
-				postMock = jest.fn();
-				getTokenMock = jest.fn().mockResolvedValue( 'csrf-token' );
-				mw.Api = jest.fn( function () {
+				postMock = vi.fn();
+				getTokenMock = vi.fn().mockResolvedValue( 'csrf-token' );
+				mw.Api = vi.fn( function () {
 					return {
 						post: postMock,
 						getToken: getTokenMock
@@ -2080,15 +2078,15 @@ describe( 'abstractWiki Pinia store', () => {
 					}
 				};
 
-				retryJob = jest.fn();
-				store.setRenderedFragment = jest.fn();
-				store.processFragmentResponse = jest.fn();
+				retryJob = vi.fn();
+				store.setRenderedFragment = vi.fn();
+				store.processFragmentResponse = vi.fn();
 
 				// Mock Api GET abstractwiki_run_fragment
-				getMock = jest.fn().mockResolvedValue( {
+				getMock = vi.fn().mockResolvedValue( {
 					abstractwiki_run_fragment: { success: true, value: 'rendered fragment' }
 				} );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						get: getMock
 					};
@@ -2135,8 +2133,8 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'runs render fragment and stores failed unknown response (no retry)', async () => {
-				getMock = jest.fn().mockRejectedValue( new ApiError( 'http', { error: { message: 'error!' } }, 400 ) );
-				mw.Api = jest.fn( function () {
+				getMock = vi.fn().mockRejectedValue( new ApiError( 'http', { error: { message: 'error!' } }, 400 ) );
+				mw.Api = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -2158,8 +2156,8 @@ describe( 'abstractWiki Pinia store', () => {
 			} );
 
 			it( 'runs render fragment and stores failed unknown response (show retry)', async () => {
-				getMock = jest.fn().mockRejectedValue( new ApiError( 'http', { error: { message: 'error!' } }, 503 ) );
-				mw.Api = jest.fn( function () {
+				getMock = vi.fn().mockRejectedValue( new ApiError( 'http', { error: { message: 'error!' } }, 503 ) );
+				mw.Api = vi.fn( function () {
 					return { get: getMock };
 				} );
 

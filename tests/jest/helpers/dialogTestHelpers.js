@@ -4,8 +4,6 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 /**
  * Stub configuration for testing dialog components that use teleportation.
  * This configuration prevents teleportation and renders dialog content inline,
@@ -25,6 +23,6 @@ const dialogGlobalStubs = {
 	}
 };
 
-module.exports = {
+export {
 	dialogGlobalStubs
 };

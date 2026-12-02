@@ -4,10 +4,8 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const AbstractLayoutColumns = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractLayoutColumns.vue' );
+import { shallowMount } from '@vue/test-utils';
+import AbstractLayoutColumns from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractLayoutColumns.vue';
 
 describe( 'AbstractLayoutColumns', () => {
 	function renderAbstractLayoutColumns( props = {} ) {

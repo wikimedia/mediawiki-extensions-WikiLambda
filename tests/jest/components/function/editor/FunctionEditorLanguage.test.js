@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
-const FunctionEditorLanguage = require( '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditorLanguage.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import FunctionEditorLanguage from '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditorLanguage.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'FunctionEditorLanguage', () => {
 	let store;

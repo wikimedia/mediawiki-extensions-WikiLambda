@@ -4,13 +4,11 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
+import { ref, watch } from 'vue';
+import { waitFor } from '@testing-library/vue';
 
-const { ref, watch } = require( 'vue' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useFragmentHighlightRects = require( '../../../resources/ext.wikilambda.app/composables/useFragmentHighlightRects.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useFragmentHighlightRects from '../../../resources/ext.wikilambda.app/composables/useFragmentHighlightRects.js';
 
 /**
  * Build a node that is in the document.
@@ -46,15 +44,15 @@ describe( 'useFragmentHighlightRects', () => {
 	 */
 	function mockRangeRects( clientRects ) {
 		range = {
-			setStartBefore: jest.fn(),
-			setEndAfter: jest.fn(),
+			setStartBefore: vi.fn(),
+			setEndAfter: vi.fn(),
 			getClientRects: () => clientRects
 		};
-		jest.spyOn( document, 'createRange' ).mockReturnValue( range );
+		vi.spyOn( document, 'createRange' ).mockReturnValue( range );
 	}
 
 	afterEach( () => {
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	} );
 
 	it( 'returns an empty rects array when nothing is highlighted', async () => {
@@ -286,7 +284,7 @@ describe( 'useFragmentHighlightRects', () => {
 		} );
 		const highlightedKeyPath = ref( 'section.orphan' );
 		const getFragmentNodes = () => [ { nodeType: 3, isConnected: false } ];
-		const createRange = jest.spyOn( document, 'createRange' );
+		const createRange = vi.spyOn( document, 'createRange' );
 
 		const [ result ] = loadComposable( () => useFragmentHighlightRects(
 			containerRef,

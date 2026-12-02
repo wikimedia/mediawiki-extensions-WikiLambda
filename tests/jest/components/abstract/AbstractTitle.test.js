@@ -4,12 +4,10 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractTitle = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractTitle.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractTitle from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractTitle.vue';
 
 const getMockPageInfo = ( pages ) => ( { query: { pages } } );
 
@@ -49,8 +47,8 @@ describe( 'AbstractTitle', () => {
 	beforeEach( () => {
 		store = useMainStore();
 
-		store.fetchItems = jest.fn();
-		store.setAbstractWikiId = jest.fn();
+		store.fetchItems = vi.fn();
+		store.setAbstractWikiId = vi.fn();
 		store.getInteractionData = {
 			zobjectid: 'Q42',
 			zobjecttype: 'abstractwiki',
@@ -59,11 +57,11 @@ describe( 'AbstractTitle', () => {
 		};
 		store.getAbstractWikipediaNamespace = 'Abstract Wikipedia';
 
-		store.getItemLabelData = jest.fn().mockImplementation( ( qid ) => qid === 'Q2' ? { label: 'Douglas Adams' } : undefined );
+		store.getItemLabelData = vi.fn().mockImplementation( ( qid ) => qid === 'Q2' ? { label: 'Douglas Adams' } : undefined );
 
 		// fetchPageInfo mock (with existing Q42 page)
-		getMock = jest.fn().mockResolvedValue( mockPageExists );
-		mw.Api = jest.fn( function () {
+		getMock = vi.fn().mockResolvedValue( mockPageExists );
+		mw.Api = vi.fn( function () {
 			return { get: getMock };
 		} );
 	} );
@@ -111,7 +109,7 @@ describe( 'AbstractTitle', () => {
 	} );
 
 	it( 'enables create button when selected item has no abstract page', async () => {
-		getMock = jest.fn().mockResolvedValue( mockPageMissing );
+		getMock = vi.fn().mockResolvedValue( mockPageMissing );
 
 		const wrapper = renderAbstractTitle();
 
@@ -130,7 +128,7 @@ describe( 'AbstractTitle', () => {
 	} );
 
 	it( 'shows warning message if abstract page already exists', async () => {
-		getMock = jest.fn().mockResolvedValue( mockPageExists );
+		getMock = vi.fn().mockResolvedValue( mockPageExists );
 
 		const wrapper = renderAbstractTitle();
 
@@ -155,7 +153,7 @@ describe( 'AbstractTitle', () => {
 	} );
 
 	it( 'sets new Abstract Wiki content Id when clicking create', async () => {
-		getMock = jest.fn().mockResolvedValue( mockPageMissing );
+		getMock = vi.fn().mockResolvedValue( mockPageMissing );
 
 		const wrapper = renderAbstractTitle();
 
@@ -174,7 +172,7 @@ describe( 'AbstractTitle', () => {
 	} );
 
 	it( 'emits create event with the topic_selected subtype when clicking create', async () => {
-		getMock = jest.fn().mockResolvedValue( mockPageMissing );
+		getMock = vi.fn().mockResolvedValue( mockPageMissing );
 
 		const wrapper = renderAbstractTitle();
 
@@ -200,7 +198,7 @@ describe( 'AbstractTitle', () => {
 	} );
 
 	it( 'does nothing when clicking create but creation is not allowed', async () => {
-		getMock = jest.fn().mockResolvedValue( mockPageExists );
+		getMock = vi.fn().mockResolvedValue( mockPageExists );
 
 		const wrapper = renderAbstractTitle();
 

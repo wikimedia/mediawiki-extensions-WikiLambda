@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { ref } from 'vue';
+import { mockWindowLocation, restoreWindowLocation } from '../fixtures/location.js';
+import loadComposable from '../helpers/loadComposable.js';
+import useLeaveEditorDialog from '../../../resources/ext.wikilambda.app/composables/useLeaveEditorDialog.js';
 
-const { ref } = require( 'vue' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../fixtures/location.js' );
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useLeaveEditorDialog = require( '../../../resources/ext.wikilambda.app/composables/useLeaveEditorDialog.js' );
-
-jest.mock( '../../../resources/ext.wikilambda.app/utils/urlUtils.js', () => ( {
-	isLinkCurrentPath: jest.fn( () => false )
+vi.mock( '../../../resources/ext.wikilambda.app/utils/urlUtils.js', () => ( {
+	isLinkCurrentPath: vi.fn( () => false )
 } ) );
 
 function getClickHandler() {
@@ -32,7 +30,7 @@ function createClickEvent( target, props = {} ) {
 		ctrlKey: false,
 		shiftKey: false,
 		altKey: false,
-		preventDefault: jest.fn()
+		preventDefault: vi.fn()
 	}, props );
 }
 
@@ -45,8 +43,8 @@ function createExternalLink() {
 
 describe( 'useLeaveEditorDialog composable', () => {
 	beforeEach( () => {
-		jest.spyOn( window, 'addEventListener' ).mockImplementation( () => {} );
-		jest.spyOn( window, 'removeEventListener' ).mockImplementation( () => {} );
+		vi.spyOn( window, 'addEventListener' ).mockImplementation( () => {} );
+		vi.spyOn( window, 'removeEventListener' ).mockImplementation( () => {} );
 		mockWindowLocation( 'http://example.com' );
 	} );
 
@@ -219,7 +217,7 @@ describe( 'useLeaveEditorDialog composable', () => {
 	it( 'beforeunload when dirty calls preventDefault', () => {
 		const isDirty = ref( true );
 		loadComposable( () => useLeaveEditorDialog( { isDirty } ) );
-		const preventDefault = jest.fn();
+		const preventDefault = vi.fn();
 		getBeforeunloadHandler()( { preventDefault } );
 
 		expect( preventDefault ).toHaveBeenCalled();
@@ -228,7 +226,7 @@ describe( 'useLeaveEditorDialog composable', () => {
 	it( 'beforeunload when not dirty does not call preventDefault', () => {
 		const isDirty = ref( false );
 		loadComposable( () => useLeaveEditorDialog( { isDirty } ) );
-		const preventDefault = jest.fn();
+		const preventDefault = vi.fn();
 		getBeforeunloadHandler()( { preventDefault } );
 
 		expect( preventDefault ).not.toHaveBeenCalled();
@@ -260,7 +258,7 @@ describe( 'useLeaveEditorDialog composable', () => {
 		it( 'beforeunload when dirty does not call preventDefault', () => {
 			const isDirty = ref( true );
 			loadComposable( () => useLeaveEditorDialog( { isDirty } ) );
-			const preventDefault = jest.fn();
+			const preventDefault = vi.fn();
 			getBeforeunloadHandler()( { preventDefault } );
 
 			expect( preventDefault ).not.toHaveBeenCalled();
@@ -280,7 +278,7 @@ describe( 'useLeaveEditorDialog composable', () => {
 
 	it( 'invoking leaveEditorCallback navigates and calls onBeforeLeave when provided', () => {
 		const isDirty = ref( true );
-		const onBeforeLeave = jest.fn();
+		const onBeforeLeave = vi.fn();
 		const [ result ] = loadComposable( () => useLeaveEditorDialog( { isDirty, onBeforeLeave } ) );
 		const targetUrl = 'https://example.com/discard';
 

@@ -4,13 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { defineComponent, ref } = require( 'vue' );
-const { mount } = require( '@vue/test-utils' );
-const usePreventScrollIOS = require( '../../../../resources/ext.wikilambda.references/composables/usePreventScrollIOS.js' );
-
-const composablePath = '../../../../resources/ext.wikilambda.references/composables/usePreventScrollIOS.js';
+import { defineComponent, ref } from 'vue';
+import { mount } from '@vue/test-utils';
+import usePreventScrollIOS from '../../../../resources/ext.wikilambda.references/composables/usePreventScrollIOS.js';
 
 describe( 'usePreventScrollIOS', () => {
 	let originalFocus;
@@ -19,7 +15,7 @@ describe( 'usePreventScrollIOS', () => {
 
 	beforeEach( () => {
 		// Suppress console errors from jsdom not supporting @layer CSS syntax
-		jest.spyOn( console, 'error' ).mockImplementation( () => {} );
+		vi.spyOn( console, 'error' ).mockImplementation( () => {} );
 
 		// Save original methods
 		originalFocus = HTMLElement.prototype.focus;
@@ -27,8 +23,8 @@ describe( 'usePreventScrollIOS', () => {
 		originalRemoveEventListener = document.removeEventListener;
 
 		// Mock addEventListener to track calls
-		document.addEventListener = jest.fn( originalAddEventListener );
-		document.removeEventListener = jest.fn( originalRemoveEventListener );
+		document.addEventListener = vi.fn( originalAddEventListener );
+		document.removeEventListener = vi.fn( originalRemoveEventListener );
 	} );
 
 	afterEach( () => {
@@ -45,7 +41,8 @@ describe( 'usePreventScrollIOS', () => {
 			}
 		} );
 
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
 	} );
 
 	describe( 'when isActive becomes true', () => {
@@ -460,7 +457,7 @@ describe( 'usePreventScrollIOS', () => {
 			const defaultView = container.ownerDocument.defaultView;
 			const originalGetSelection = defaultView.getSelection;
 			Object.defineProperty( defaultView, 'getSelection', {
-				value: jest.fn( () => ( {
+				value: vi.fn( () => ( {
 					isCollapsed: true,
 					containsNode: () => false
 				} ) ),
@@ -491,7 +488,7 @@ describe( 'usePreventScrollIOS', () => {
 				writable: false,
 				value: [ { clientX: 0, clientY: 0 } ]
 			} );
-			touchMoveEvent.preventDefault = jest.fn();
+			touchMoveEvent.preventDefault = vi.fn();
 
 			touchMoveHandler( touchMoveEvent );
 
@@ -527,7 +524,7 @@ describe( 'usePreventScrollIOS', () => {
 					{ clientX: 10, clientY: 10 }
 				]
 			} );
-			touchMoveEvent.preventDefault = jest.fn();
+			touchMoveEvent.preventDefault = vi.fn();
 
 			touchMoveHandler( touchMoveEvent );
 
@@ -557,7 +554,7 @@ describe( 'usePreventScrollIOS', () => {
 			const input1 = wrapper.find( '#input1' ).element;
 			const input2 = wrapper.find( '#input2' ).element;
 
-			input2.focus = jest.fn();
+			input2.focus = vi.fn();
 
 			const blurEvent = new FocusEvent( 'blur', {
 				bubbles: true,
@@ -595,7 +592,7 @@ describe( 'usePreventScrollIOS', () => {
 			const input = wrapper.find( '#input' ).element;
 			const focusable = wrapper.find( '#focusable' ).element;
 
-			focusable.focus = jest.fn();
+			focusable.focus = vi.fn();
 
 			Object.defineProperty( input, 'parentElement', {
 				writable: true,
@@ -619,54 +616,48 @@ describe( 'usePreventScrollIOS', () => {
 		} );
 
 		it( 'adds visualViewport resize listener when blur to input and keyboard was not visible', async () => {
-			const vvAddListener = jest.fn();
-			const originalVisualViewport = window.visualViewport;
-			let blurHandlerFn;
+			const vvAddListener = vi.fn();
 
-			await new Promise( ( resolve ) => {
-				jest.isolateModules( () => {
-					window.visualViewport = { addEventListener: vvAddListener, offsetTop: 0, height: 500 };
-					const usePreventScrollIOSLocal = require( composablePath );
+			// The composable reads window.visualViewport when it loads, so load a fresh copy.
+			vi.stubGlobal( 'visualViewport', { addEventListener: vvAddListener, offsetTop: 0, height: 500 } );
+			vi.resetModules();
+			const { default: usePreventScrollIOSLocal } = await import( '../../../../resources/ext.wikilambda.references/composables/usePreventScrollIOS.js' );
 
-					const TestComponent = defineComponent( {
-						template: '<div tabindex="0" id="from"></div><input id="to" />',
-						setup() {
-							const isActive = ref( true );
-							usePreventScrollIOSLocal( isActive );
-							return { isActive };
-						}
-					} );
-
-					const wrapper = mount( TestComponent );
-					wrapper.vm.isActive = true;
-					wrapper.vm.$nextTick( () => {
-						const addEventListenerCalls = ( document.addEventListener ).mock.calls;
-						blurHandlerFn = addEventListenerCalls.find(
-							( call ) => call[ 0 ] === 'blur'
-						)?.[ 1 ];
-
-						const fromEl = wrapper.find( '#from' ).element;
-						const toInput = wrapper.find( '#to' ).element;
-						toInput.focus = jest.fn();
-
-						const blurEvent = new FocusEvent( 'blur', {
-							bubbles: true,
-							cancelable: true,
-							relatedTarget: toInput
-						} );
-						Object.defineProperty( blurEvent, 'target', {
-							writable: false,
-							value: fromEl
-						} );
-
-						blurHandlerFn( blurEvent );
-						resolve();
-					} );
-				} );
+			const TestComponent = defineComponent( {
+				template: '<div tabindex="0" id="from"></div><input id="to" />',
+				setup() {
+					const isActive = ref( true );
+					usePreventScrollIOSLocal( isActive );
+					return { isActive };
+				}
 			} );
 
+			const wrapper = mount( TestComponent );
+			wrapper.vm.isActive = true;
+			await wrapper.vm.$nextTick();
+
+			const addEventListenerCalls = ( document.addEventListener ).mock.calls;
+			const blurHandlerFn = addEventListenerCalls.find(
+				( call ) => call[ 0 ] === 'blur'
+			)?.[ 1 ];
+
+			const fromEl = wrapper.find( '#from' ).element;
+			const toInput = wrapper.find( '#to' ).element;
+			toInput.focus = vi.fn();
+
+			const blurEvent = new FocusEvent( 'blur', {
+				bubbles: true,
+				cancelable: true,
+				relatedTarget: toInput
+			} );
+			Object.defineProperty( blurEvent, 'target', {
+				writable: false,
+				value: fromEl
+			} );
+
+			blurHandlerFn( blurEvent );
+
 			expect( vvAddListener ).toHaveBeenCalledWith( 'resize', expect.any( Function ), { once: true } );
-			window.visualViewport = originalVisualViewport;
 		} );
 
 		it( 'calls scrollIntoViewWhenReady when blur moves to another input', async () => {
@@ -691,8 +682,8 @@ describe( 'usePreventScrollIOS', () => {
 			const input2 = wrapper.find( '#input2' ).element;
 			const scrollContainer = wrapper.find( '#scroll-container' ).element;
 
-			input2.focus = jest.fn();
-			scrollContainer.scrollTo = jest.fn();
+			input2.focus = vi.fn();
+			scrollContainer.scrollTo = vi.fn();
 			scrollContainer.getBoundingClientRect = () => ( {
 				top: 0,
 				bottom: 100,
@@ -731,7 +722,7 @@ describe( 'usePreventScrollIOS', () => {
 
 	describe( 'focus override', () => {
 		it( 'calls original focus with preventScroll when element is focused', async () => {
-			const mockFocus = jest.fn();
+			const mockFocus = vi.fn();
 			HTMLElement.prototype.focus = mockFocus;
 
 			const TestComponent = defineComponent( {
@@ -753,7 +744,7 @@ describe( 'usePreventScrollIOS', () => {
 		} );
 
 		it( 'respects preventScroll option when provided', async () => {
-			const mockFocus = jest.fn();
+			const mockFocus = vi.fn();
 			HTMLElement.prototype.focus = mockFocus;
 
 			const TestComponent = defineComponent( {
@@ -775,7 +766,7 @@ describe( 'usePreventScrollIOS', () => {
 		} );
 
 		it( 'tracks keyboard visibility when focusing elements', async () => {
-			const mockFocus = jest.fn();
+			const mockFocus = vi.fn();
 			HTMLElement.prototype.focus = mockFocus;
 
 			const input1 = document.createElement( 'input' );
@@ -832,7 +823,7 @@ describe( 'usePreventScrollIOS', () => {
 			const defaultView = scrollableDiv.ownerDocument.defaultView;
 			const originalGetSelection = defaultView.getSelection;
 			Object.defineProperty( defaultView, 'getSelection', {
-				value: jest.fn( () => ( {
+				value: vi.fn( () => ( {
 					isCollapsed: true,
 					containsNode: () => false
 				} ) ),
@@ -863,7 +854,7 @@ describe( 'usePreventScrollIOS', () => {
 				writable: false,
 				value: [ { clientX: 0, clientY: 0 } ]
 			} );
-			touchMoveEvent.preventDefault = jest.fn();
+			touchMoveEvent.preventDefault = vi.fn();
 
 			touchMoveHandler( touchMoveEvent );
 

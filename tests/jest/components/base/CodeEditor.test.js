@@ -5,12 +5,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const CodeEditor = require( '../../../../resources/ext.wikilambda.app/components/base/CodeEditor.vue' );
-const CodeMirrorEditor = require( '../../../../resources/ext.wikilambda.app/components/base/CodeMirrorEditor.vue' );
-const PlainTextEditor = require( '../../../../resources/ext.wikilambda.app/components/base/PlainTextEditor.vue' );
+import { shallowMount } from '@vue/test-utils';
+import CodeEditor from '../../../../resources/ext.wikilambda.app/components/base/CodeEditor.vue';
+import CodeMirrorEditor from '../../../../resources/ext.wikilambda.app/components/base/CodeMirrorEditor.vue';
+import PlainTextEditor from '../../../../resources/ext.wikilambda.app/components/base/PlainTextEditor.vue';
 
 const CODE_MIRROR_MODULE = 'ext.CodeMirror.VueComponent';
 
@@ -34,7 +32,7 @@ describe( 'CodeEditor', () => {
 
 	afterEach( () => {
 		mw.loader.getState.mockReturnValue( null );
-		mw.loader.using.mockResolvedValue( jest.fn() );
+		mw.loader.using.mockResolvedValue( vi.fn() );
 	} );
 
 	it( 'uses CodeMirror when the CodeMirror extension is installed', () => {

@@ -5,10 +5,8 @@
  * @license MIT
  */
 
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 const MID = 'M68960758';
 const mediaData = {
@@ -27,8 +25,8 @@ describe( 'Commons Media Pinia store', () => {
 	let foreignApiGetMock;
 
 	beforeEach( () => {
-		foreignApiGetMock = jest.fn();
-		mw.ForeignApi = jest.fn( function () {
+		foreignApiGetMock = vi.fn();
+		mw.ForeignApi = vi.fn( function () {
 			return {
 				get: foreignApiGetMock
 			};

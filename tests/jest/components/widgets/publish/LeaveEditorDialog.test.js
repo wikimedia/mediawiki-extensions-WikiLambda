@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount } from '@vue/test-utils';
+import { dialogGlobalStubs } from '../../../helpers/dialogTestHelpers.js';
 
-const { mount } = require( '@vue/test-utils' );
-const { dialogGlobalStubs } = require( '../../../helpers/dialogTestHelpers.js' );
-
-const LeaveEditorDialog = require( '../../../../../resources/ext.wikilambda.app/components/widgets/publish/LeaveEditorDialog.vue' );
+import LeaveEditorDialog from '../../../../../resources/ext.wikilambda.app/components/widgets/publish/LeaveEditorDialog.vue';
 
 describe( 'LeaveEditorDialog', () => {
 	function renderLeaveEditorDialog( props = {}, options = {} ) {
@@ -36,7 +34,7 @@ describe( 'LeaveEditorDialog', () => {
 	} );
 
 	it( 'runs the given continue callback on "discard edits" button click', () => {
-		const mockCallback = jest.fn();
+		const mockCallback = vi.fn();
 		const wrapper = renderLeaveEditorDialog( { continueCallback: mockCallback } );
 
 		wrapper.get( '.cdx-dialog__footer__primary-action' ).trigger( 'click' );

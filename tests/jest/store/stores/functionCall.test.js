@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 const functionCall = {
 	Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
@@ -29,7 +27,7 @@ describe( 'functionCall Pinia store', () => {
 		store = useMainStore();
 		store.metadata = undefined;
 
-		mw.Api = jest.fn( function () {
+		mw.Api = vi.fn( function () {
 			return {
 				post: postMock
 			};
@@ -39,11 +37,11 @@ describe( 'functionCall Pinia store', () => {
 	describe( 'Actions', () => {
 		describe( 'callZFunction', () => {
 			it( 'calls MW API for function orchestration; sets orchestrationResult', async () => {
-				store.setValueByKeyPath = jest.fn();
-				store.fetchZids = jest.fn();
+				store.setValueByKeyPath = vi.fn();
+				store.fetchZids = vi.fn();
 
 				const expectedData = '{ "Z1K1": "Z6", "Z6K1": "present" }';
-				postMock = jest.fn( () => new Promise( ( resolve ) => {
+				postMock = vi.fn( () => new Promise( ( resolve ) => {
 					resolve( {
 						wikilambda_function_call: { data: expectedData }
 					} );
@@ -63,7 +61,7 @@ describe( 'functionCall Pinia store', () => {
 			} );
 
 			it( 'calls MW API for function orchestration; sets HTTP error', async () => {
-				store.setError = jest.fn();
+				store.setError = vi.fn();
 
 				// Create the mock 'xhr' object as it would be in an actual jQuery AJAX failure
 				const xhr = {
@@ -76,9 +74,9 @@ describe( 'functionCall Pinia store', () => {
 				const code = 'http';
 				const arg2 = { xhr };
 
-				postMock = jest.fn().mockReturnValue( {
-					then: jest.fn().mockReturnThis(),
-					catch: jest.fn().mockImplementation( ( callback ) => callback( code, arg2 ) )
+				postMock = vi.fn().mockReturnValue( {
+					then: vi.fn().mockReturnThis(),
+					catch: vi.fn().mockImplementation( ( callback ) => callback( code, arg2 ) )
 				} );
 
 				await store.callZFunction( { functionCall } );

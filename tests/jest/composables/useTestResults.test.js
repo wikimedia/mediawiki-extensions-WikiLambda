@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { ref } from 'vue';
+import loadComposable from '../helpers/loadComposable.js';
+import { createGettersWithFunctionsMock } from '../helpers/getterHelpers.js';
 
-const { ref } = require( 'vue' );
-const loadComposable = require( '../helpers/loadComposable.js' );
-const { createGettersWithFunctionsMock } = require( '../helpers/getterHelpers.js' );
-
-const useTestResults = require( '../../../resources/ext.wikilambda.app/composables/useTestResults.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
+import useTestResults from '../../../resources/ext.wikilambda.app/composables/useTestResults.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
 
 const functionZid = 'Z10000';
 const testerZid = 'Z10001';

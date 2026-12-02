@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { reactive } = require( 'vue' );
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZObjectKeyValue = require( '../../../../resources/ext.wikilambda.app/components/types/ZObjectKeyValue.vue' );
+import { reactive } from 'vue';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZObjectKeyValue from '../../../../resources/ext.wikilambda.app/components/types/ZObjectKeyValue.vue';
 
 describe( 'ZObjectKeyValue', () => {
 	let store,
@@ -444,7 +442,7 @@ describe( 'ZObjectKeyValue', () => {
 				} );
 
 				it( 'renders wikidata enum components with wikidata enum references', () => {
-					store.isWikidataEnum = jest.fn().mockImplementation( ( zid ) => zid === 'Z10001' );
+					store.isWikidataEnum = vi.fn().mockImplementation( ( zid ) => zid === 'Z10001' );
 					objectValue = {
 						Z1K1: { Z1K1: 'Z9', Z9K1: 'Z10001' },
 						Z10001K1: { Z1K1: 'Z9', Z9K1: '' }
@@ -627,8 +625,8 @@ describe( 'ZObjectKeyValue', () => {
 				keyPath = 'main.Z2K2.Z20K3';
 				objectValue = { Z1K1: 'Z6', Z6K1: 'foo' };
 
-				store.copyToClipboard = jest.fn();
-				store.getExpectedTypeOfKey = jest.fn().mockReturnValue( 'Z7' );
+				store.copyToClipboard = vi.fn();
+				store.getExpectedTypeOfKey = vi.fn().mockReturnValue( 'Z7' );
 
 				const wrapper = renderZObjectKeyValue( {
 					edit: true
@@ -653,7 +651,7 @@ describe( 'ZObjectKeyValue', () => {
 				let openSpy;
 
 				beforeEach( () => {
-					openSpy = jest.spyOn( window, 'open' ).mockImplementation( () => null );
+					openSpy = vi.spyOn( window, 'open' ).mockImplementation( () => null );
 				} );
 
 				afterEach( () => {
@@ -666,7 +664,7 @@ describe( 'ZObjectKeyValue', () => {
 						Z1K1: { Z1K1: 'Z9', Z9K1: 'Z7' },
 						Z7K1: { Z1K1: 'Z9', Z9K1: 'Z10000' }
 					};
-					store.getFunctionCallLink = jest.fn().mockReturnValue( callLink );
+					store.getFunctionCallLink = vi.fn().mockReturnValue( callLink );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1011,7 +1009,7 @@ describe( 'ZObjectKeyValue', () => {
 					Z11K1: { Z1K1: 'Z9', Z9K1: 'Z1002' },
 					Z11K2: { Z1K1: 'Z6', Z6K1: 'string value' }
 				};
-				store.getErrors = jest.fn().mockReturnValue( [] );
+				store.getErrors = vi.fn().mockReturnValue( [] );
 
 				const wrapper = renderZObjectKeyValue( {
 					edit: true,
@@ -1039,7 +1037,7 @@ describe( 'ZObjectKeyValue', () => {
 					};
 
 					// Start with no errors
-					store.getErrors = jest.fn().mockReturnValue( [] );
+					store.getErrors = vi.fn().mockReturnValue( [] );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1049,7 +1047,7 @@ describe( 'ZObjectKeyValue', () => {
 					expect( wrapper.vm.isExpanded ).toBe( false );
 
 					// Now simulate errors appearing
-					store.getErrors = jest.fn().mockReturnValue( [
+					store.getErrors = vi.fn().mockReturnValue( [
 						{ type: 'error', code: 'some-error' }
 					] );
 
@@ -1067,7 +1065,7 @@ describe( 'ZObjectKeyValue', () => {
 					};
 
 					// Start with no child errors
-					store.getChildErrorKeys = jest.fn().mockReturnValue( [] );
+					store.getChildErrorKeys = vi.fn().mockReturnValue( [] );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1077,7 +1075,7 @@ describe( 'ZObjectKeyValue', () => {
 					expect( wrapper.vm.isExpanded ).toBe( false );
 
 					// Now simulate child errors appearing
-					store.getChildErrorKeys = jest.fn().mockReturnValue( [ 'main.Z2K2.Z11K2' ] );
+					store.getChildErrorKeys = vi.fn().mockReturnValue( [ 'main.Z2K2.Z11K2' ] );
 
 					// Wait for the watcher to trigger and expand the component
 					await waitFor( () => {
@@ -1093,7 +1091,7 @@ describe( 'ZObjectKeyValue', () => {
 					};
 
 					// Start with no warnings
-					store.getErrors = jest.fn().mockReturnValue( [] );
+					store.getErrors = vi.fn().mockReturnValue( [] );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1103,7 +1101,7 @@ describe( 'ZObjectKeyValue', () => {
 					expect( wrapper.vm.isExpanded ).toBe( false );
 
 					// Now simulate warnings appearing
-					store.getErrors = jest.fn().mockReturnValue( [
+					store.getErrors = vi.fn().mockReturnValue( [
 						{ type: 'warning', code: 'some-warning' }
 					] );
 
@@ -1123,7 +1121,7 @@ describe( 'ZObjectKeyValue', () => {
 					};
 
 					// Start with no errors
-					store.getErrors = jest.fn().mockReturnValue( [] );
+					store.getErrors = vi.fn().mockReturnValue( [] );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1133,7 +1131,7 @@ describe( 'ZObjectKeyValue', () => {
 					expect( wrapper.vm.isExpanded ).toBe( false );
 
 					// Now simulate errors appearing
-					store.getErrors = jest.fn().mockReturnValue( [
+					store.getErrors = vi.fn().mockReturnValue( [
 						{ type: 'error', code: 'some-error' }
 					] );
 
@@ -1151,7 +1149,7 @@ describe( 'ZObjectKeyValue', () => {
 					};
 
 					// Start with no child errors
-					store.getChildErrorKeys = jest.fn().mockReturnValue( [] );
+					store.getChildErrorKeys = vi.fn().mockReturnValue( [] );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1161,7 +1159,7 @@ describe( 'ZObjectKeyValue', () => {
 					expect( wrapper.vm.isExpanded ).toBe( false );
 
 					// Now simulate child errors appearing
-					store.getChildErrorKeys = jest.fn().mockReturnValue( [ 'main.Z2K2.Z11K2' ] );
+					store.getChildErrorKeys = vi.fn().mockReturnValue( [ 'main.Z2K2.Z11K2' ] );
 
 					// Wait for the watcher to trigger and expand the component
 					await waitFor( () => {
@@ -1177,7 +1175,7 @@ describe( 'ZObjectKeyValue', () => {
 					};
 
 					// Start with no warnings
-					store.getErrors = jest.fn().mockReturnValue( [] );
+					store.getErrors = vi.fn().mockReturnValue( [] );
 
 					const wrapper = renderZObjectKeyValue( {
 						edit: true
@@ -1187,7 +1185,7 @@ describe( 'ZObjectKeyValue', () => {
 					expect( wrapper.vm.isExpanded ).toBe( false );
 
 					// Now simulate warnings appearing
-					store.getErrors = jest.fn().mockReturnValue( [
+					store.getErrors = vi.fn().mockReturnValue( [
 						{ type: 'warning', code: 'some-warning' }
 					] );
 
@@ -1263,7 +1261,7 @@ describe( 'ZObjectKeyValue', () => {
 					Z40K1: { Z1K1: 'Z9', Z9K1: 'Z42' }
 				};
 				store.getCurrentZObjectId = 'Z12345';
-				store.setKeyType = jest.fn();
+				store.setKeyType = vi.fn();
 
 				const wrapper = renderZObjectKeyValue( {
 					edit: true
@@ -1300,7 +1298,7 @@ describe( 'ZObjectKeyValue', () => {
 			it( 'triggers a callback when send in payload', async () => {
 				keyPath = 'main.Z2K2';
 				objectValue = { Z1K1: 'Z6', Z6K1: 'some value' };
-				const callbackFn = jest.fn();
+				const callbackFn = vi.fn();
 
 				const wrapper = renderZObjectKeyValue( {
 					edit: true
@@ -1324,10 +1322,10 @@ describe( 'ZObjectKeyValue', () => {
 			};
 
 			beforeEach( () => {
-				store.isAbstractContent = jest.fn().mockReturnValue( true );
-				store.setValueByKeyPath = jest.fn();
-				store.setCreateObjectByType = jest.fn().mockReturnValue( argRefWrapper );
-				store.getExpectedTypeOfKey = jest.fn().mockImplementation( ( key ) => {
+				store.isAbstractContent = vi.fn().mockReturnValue( true );
+				store.setValueByKeyPath = vi.fn();
+				store.setCreateObjectByType = vi.fn().mockReturnValue( argRefWrapper );
+				store.getExpectedTypeOfKey = vi.fn().mockImplementation( ( key ) => {
 					const types = { Z444K1: 'Z6001', Z18K1: 'Z6' };
 					return types[ key ] || 'Z1';
 				} );
@@ -1388,7 +1386,7 @@ describe( 'ZObjectKeyValue', () => {
 					Z1K1: { Z1K1: 'Z9', Z9K1: 'Z1' }
 				};
 
-				const mockNavigate = jest.fn();
+				const mockNavigate = vi.fn();
 				store.navigate = mockNavigate;
 
 				// Create mock title element

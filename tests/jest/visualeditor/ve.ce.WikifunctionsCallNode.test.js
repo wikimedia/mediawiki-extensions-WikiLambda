@@ -4,18 +4,16 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 describe( 've.ce.WikifunctionsCallNode', () => {
 	let node;
 
-	beforeAll( () => {
+	beforeAll( async () => {
 		// Minimal stand-ins for the VE and OOjs pieces the node uses
 		function MWTransclusionInlineNode( model ) {
 			this.model = model;
 		}
 		MWTransclusionInlineNode.static = {};
-		MWTransclusionInlineNode.prototype.doneGenerating = jest.fn();
+		MWTransclusionInlineNode.prototype.doneGenerating = vi.fn();
 
 		global.OO = {
 			inheritClass: ( Child, Parent ) => {
@@ -29,11 +27,11 @@ describe( 've.ce.WikifunctionsCallNode', () => {
 		global.ve = {
 			ce: {
 				MWTransclusionInlineNode,
-				nodeFactory: { register: jest.fn() }
+				nodeFactory: { register: vi.fn() }
 			}
 		};
 
-		require( '../../../resources/ext.wikilambda.visualeditor/ve.ce.WikifunctionsCallNode.js' );
+		await import( '../../../resources/ext.wikilambda.visualeditor/ve.ce.WikifunctionsCallNode.js' );
 	} );
 
 	beforeEach( () => {

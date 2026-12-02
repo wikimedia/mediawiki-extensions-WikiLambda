@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const FunctionSelectorHelp = require( '../../../../resources/ext.wikilambda.app/components/base/FunctionSelectorHelp.vue' );
+import { mount } from '@vue/test-utils';
+import FunctionSelectorHelp from '../../../../resources/ext.wikilambda.app/components/base/FunctionSelectorHelp.vue';
 
 describe( 'FunctionSelectorHelp', () => {
 	/**

@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const { mockStoredObjects } = require( '../../fixtures/mocks.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const TypeSelector = require( '../../../../resources/ext.wikilambda.app/components/base/TypeSelector.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
+import { mockStoredObjects } from '../../fixtures/mocks.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import TypeSelector from '../../../../resources/ext.wikilambda.app/components/base/TypeSelector.vue';
 
 describe( 'TypeSelector', () => {
 	let store,
@@ -151,8 +149,8 @@ describe( 'TypeSelector', () => {
 			keyPath = 'main.Z2K2.Z8K2';
 			objectValue = { Z1K1: 'Z9', Z9K1: '' };
 
-			store.getStoredObject = jest.fn().mockReturnValue( mockStoredObjects.Z6.data );
-			store.createObjectByType = jest.fn().mockReturnValue( { Z1K1: 'Z9', Z9K1: 'Z6' } );
+			store.getStoredObject = vi.fn().mockReturnValue( mockStoredObjects.Z6.data );
+			store.createObjectByType = vi.fn().mockReturnValue( { Z1K1: 'Z9', Z9K1: 'Z6' } );
 
 			const wrapper = renderTypeSelector( {
 				keyPath,
@@ -177,7 +175,7 @@ describe( 'TypeSelector', () => {
 			objectValue = { Z1K1: 'Z9', Z9K1: '' };
 
 			const blankFunctionCall = { Z1K1: 'Z7', Z7K1: 'Z881', Z881K1: { Z1K1: 'Z9', Z9K1: '' } };
-			store.createObjectByType = jest.fn().mockReturnValue( blankFunctionCall );
+			store.createObjectByType = vi.fn().mockReturnValue( blankFunctionCall );
 			store.getStoredObject = createGettersWithFunctionsMock( mockStoredObjects.Z881.data );
 
 			const wrapper = renderTypeSelector( {

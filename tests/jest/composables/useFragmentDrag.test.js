@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { nextTick } = require( 'vue' );
-const loadComposable = require( '../helpers/loadComposable.js' );
-const { firePointer, pointerDown } = require( '../helpers/dragHelpers.js' );
-const useFragmentDrag = require( '../../../resources/ext.wikilambda.app/composables/useFragmentDrag.js' );
+import { nextTick } from 'vue';
+import loadComposable from '../helpers/loadComposable.js';
+import { firePointer, pointerDown } from '../helpers/dragHelpers.js';
+import useFragmentDrag from '../../../resources/ext.wikilambda.app/composables/useFragmentDrag.js';
 
 describe( 'useFragmentDrag', () => {
 	// A list of three fragments, each 20px high, from y=100 to y=160
@@ -42,7 +40,7 @@ describe( 'useFragmentDrag', () => {
 		scrolled = 0;
 		gap = 0;
 		moved = 0;
-		onDrop = jest.fn();
+		onDrop = vi.fn();
 		const [ result, testWrapper ] = loadComposable( () => useFragmentDrag( {
 			getListRect: () => shift( listRect ),
 			getFragmentRects: () => fragmentRects.map( shift )

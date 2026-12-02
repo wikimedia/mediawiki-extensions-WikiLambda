@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { flushPromises, shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { dialogGlobalStubs } = require( '../../helpers/dialogTestHelpers.js' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const LabelData = require( '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractAddContentDialog = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractAddContentDialog.vue' );
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { dialogGlobalStubs } from '../../helpers/dialogTestHelpers.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractAddContentDialog from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractAddContentDialog.vue';
 
 describe( 'AbstractAddContentDialog', () => {
 	let store;
@@ -67,17 +65,17 @@ describe( 'AbstractAddContentDialog', () => {
 			Z10001K2: 'language',
 			Z10002: 'paragraph'
 		} );
-		store.getDescription = jest.fn( ( zid ) => ( zid === 'Z10001' ?
+		store.getDescription = vi.fn( ( zid ) => ( zid === 'Z10001' ?
 			new LabelData( zid, 'Provides a section title from a QID.', 'Z1002', 'en' ) :
 			undefined ) );
-		store.getInputsOfFunctionZid = jest.fn( ( zid ) => ( zid === 'Z10001' ?
+		store.getInputsOfFunctionZid = vi.fn( ( zid ) => ( zid === 'Z10001' ?
 			[ { Z17K2: 'Z10001K1' }, { Z17K2: 'Z10001K2' } ] :
 			[] ) );
 		// No function is loaded yet
-		store.getStoredObject = jest.fn( () => undefined );
+		store.getStoredObject = vi.fn( () => undefined );
 		store.getUserLangZid = 'Z1002';
 		store.getUserLangCode = 'en';
-		store.getLanguageIsoCodeOfZLang = jest.fn( ( zid ) => ( { Z1002: 'en', Z1430: 'de' }[ zid ] ) );
+		store.getLanguageIsoCodeOfZLang = vi.fn( ( zid ) => ( { Z1002: 'en', Z1430: 'de' }[ zid ] ) );
 		store.lookupZObjectLabels.mockResolvedValue( searchResponse );
 	} );
 
@@ -260,7 +258,7 @@ describe( 'AbstractAddContentDialog', () => {
 		} );
 
 		it( 'keeps the matched text after the function is loaded', async () => {
-			store.getStoredObject = jest.fn( () => ( {} ) );
+			store.getStoredObject = vi.fn( () => ( {} ) );
 			store.getLabelData = createLabelDataMock( { Z20001: 'paragraph' } );
 			store.lookupZObjectLabels.mockResolvedValue( {
 				labels: [ { page_title: 'Z20001', label: 'paragraph', match_label: 'Absatz', match_lang: 'Z1430' } ],
@@ -280,12 +278,12 @@ describe( 'AbstractAddContentDialog', () => {
 		} );
 
 		it( 'shows the label, description and inputs of a result once its function is loaded', async () => {
-			store.getStoredObject = jest.fn( ( zid ) => ( zid === 'Z20001' ? {} : undefined ) );
+			store.getStoredObject = vi.fn( ( zid ) => ( zid === 'Z20001' ? {} : undefined ) );
 			store.getLabelData = createLabelDataMock( { Z20001: 'paragraph', Z20001K1: 'sentences' } );
-			store.getDescription = jest.fn( ( zid ) => ( zid === 'Z20001' ?
+			store.getDescription = vi.fn( ( zid ) => ( zid === 'Z20001' ?
 				new LabelData( zid, 'Joins sentences into a paragraph.', 'Z1002', 'en' ) :
 				undefined ) );
-			store.getInputsOfFunctionZid = jest.fn( ( zid ) => ( zid === 'Z20001' ? [ { Z17K2: 'Z20001K1' } ] : [] ) );
+			store.getInputsOfFunctionZid = vi.fn( ( zid ) => ( zid === 'Z20001' ? [ { Z17K2: 'Z20001K1' } ] : [] ) );
 			const wrapper = renderDialog();
 
 			await search( wrapper, 'paragraph' );

@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
+import FunctionTesterTable from '../../../../../resources/ext.wikilambda.app/components/function/viewer/FunctionTesterTable.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
-const FunctionTesterTable = require( '../../../../../resources/ext.wikilambda.app/components/function/viewer/FunctionTesterTable.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
 
 const functionZid = 'Z10000';
 const testerZid = 'Z10001';
@@ -134,7 +132,7 @@ describe( 'FunctionTesterTable', () => {
 	} );
 
 	it( 'calls getTestResults for an individual test when the refresh button is clicked', async () => {
-		store.getTestResults = jest.fn().mockResolvedValue();
+		store.getTestResults = vi.fn().mockResolvedValue();
 		store.getZTesterResult = createGettersWithFunctionsMock( false );
 		store.getZTesterMetadata = createGettersWithFunctionsMock( pendingMetadata );
 		store.hasFlyingPromise = createGettersWithFunctionsMock( false );

@@ -4,11 +4,9 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractContent = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContent.vue' );
+import { shallowMount } from '@vue/test-utils';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractContent from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContent.vue';
 
 describe( 'AbstractContent', () => {
 	let store;
@@ -47,8 +45,8 @@ describe( 'AbstractContent', () => {
 		// Store state
 		store.isDirty = true;
 		store.getAbstractContentSections = mockSections;
-		store.validateAbstractWikiContent = jest.fn().mockReturnValue( true );
-		store.submitAbstractWikiContent = jest.fn();
+		store.validateAbstractWikiContent = vi.fn().mockReturnValue( true );
+		store.submitAbstractWikiContent = vi.fn();
 		store.waitForRunningParsers = Promise.resolve();
 	} );
 

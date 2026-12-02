@@ -4,18 +4,16 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { createPinia } from 'pinia';
+import * as vueTestUtils from '@vue/test-utils';
 
-const { createPinia } = require( 'pinia' );
-const vueTestUtils = require( '@vue/test-utils' );
-
-const ApiMock = require( './apiMock.js' );
-const apiGetMock = require( './apiGetMock.js' );
-const mockMWConfigGet = require( './mwConfigMock.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const functionCallResultFromApi = require( '../objects/functionCallResultFromApi.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
+import ApiMock from './apiMock.js';
+import * as apiGetMock from './apiGetMock.js';
+import mockMWConfigGet from './mwConfigMock.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import functionCallResultFromApi from '../objects/functionCallResultFromApi.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
 
 const lookupZObjectTypeLabels = new ApiMock(
 	apiGetMock.functionLabelsRequest,
@@ -35,7 +33,7 @@ const runSetup = function () {
 	el.id = 'ext-wikilambda-app';
 	document.body.appendChild( el );
 
-	jest.useFakeTimers().setSystemTime( new Date( '2022-11-09T19:56:53Z' ) );
+	vi.useFakeTimers().setSystemTime( new Date( '2022-11-09T19:56:53Z' ) );
 
 	// Create a real Pinia store or a testing one
 	global.store = createPinia();
@@ -58,16 +56,16 @@ const runSetup = function () {
 	} );
 
 	// Set wiki url encode mock
-	mw.internalWikiUrlencode = jest.fn( ( u ) => u );
+	mw.internalWikiUrlencode = vi.fn( ( u ) => u );
 
 	// Set function call API mocks
-	const apiPostWithFunctionCallMock = jest.fn( () => Promise.resolve( {
+	const apiPostWithFunctionCallMock = vi.fn( () => Promise.resolve( {
 		wikilambda_function_call: {
 			success: '',
 			data: JSON.stringify( functionCallResultFromApi )
 		}
 	} ) );
-	mw.Api = jest.fn( function () {
+	mw.Api = vi.fn( function () {
 		return {
 			post: apiPostWithFunctionCallMock,
 			get: apiGetMock.createMockApi( [
@@ -85,11 +83,11 @@ const runSetup = function () {
 const runTeardown = () => {
 	restoreWindowLocation();
 	document.body.outerHTML = '';
-	jest.runOnlyPendingTimers();
-	jest.useRealTimers();
+	vi.runOnlyPendingTimers();
+	vi.useRealTimers();
 };
 
-module.exports = {
-	runSetup: runSetup,
-	runTeardown: runTeardown
+export {
+	runSetup,
+	runTeardown
 };

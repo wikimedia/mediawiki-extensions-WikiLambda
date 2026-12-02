@@ -4,19 +4,17 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 // const { render } = require( '@testing-library/vue' );
-const { createPinia } = require( 'pinia' );
-const vueTestUtils = require( '@vue/test-utils' );
+import { createPinia } from 'pinia';
+import * as vueTestUtils from '@vue/test-utils';
 
-const ApiMock = require( './apiMock.js' );
-const apiGetMock = require( './apiGetMock.js' );
-const mockMWConfigGet = require( './mwConfigMock.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const { wikidataMock, resetWikidataMock } = require( './wikidataMock.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
+import ApiMock from './apiMock.js';
+import * as apiGetMock from './apiGetMock.js';
+import mockMWConfigGet from './mwConfigMock.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { wikidataMock, resetWikidataMock } from './wikidataMock.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
 
 const initializeRootZObject =
 	new ApiMock( apiGetMock.loadZObjectsRequest, apiGetMock.loadZObjectsResponse, apiGetMock.loadZObjectsMatcher );
@@ -27,7 +25,7 @@ const lookupZObjectFunctionLabels =
 
 const runSetup = function () {
 	// Remove or comment out this line:
-	jest.useFakeTimers();
+	vi.useFakeTimers();
 
 	// Create a real Pinia store or a testing one
 	global.store = createPinia();
@@ -52,13 +50,13 @@ const runSetup = function () {
 		}
 	} );
 
-	const apiPostWithEditTokenMock = jest.fn( () => Promise.resolve( {
+	const apiPostWithEditTokenMock = vi.fn( () => Promise.resolve( {
 		wikilambda_edit: {
 			page: 'newPage'
 		}
 	} ) );
 
-	mw.Api = jest.fn( function () {
+	mw.Api = vi.fn( function () {
 		return {
 			postWithEditToken: apiPostWithEditTokenMock,
 			get: apiGetMock.createMockApi( [
@@ -70,9 +68,9 @@ const runSetup = function () {
 	} );
 
 	// Mock mw.ForeignApi for Wikidata API calls
-	mw.ForeignApi = jest.fn( function () {
+	mw.ForeignApi = vi.fn( function () {
 		return {
-			get: jest.fn( ( params ) => wikidataMock( params ) )
+			get: vi.fn( ( params ) => wikidataMock( params ) )
 		};
 	} );
 
@@ -90,8 +88,8 @@ const runSetup = function () {
 const runTeardown = function () {
 	restoreWindowLocation();
 	// Remove or comment out these lines:
-	jest.runOnlyPendingTimers();
-	jest.useRealTimers();
+	vi.runOnlyPendingTimers();
+	vi.useRealTimers();
 	// Reset Wikidata mock label cache
 	resetWikidataMock();
 
@@ -102,7 +100,7 @@ const runTeardown = function () {
 	}
 };
 
-module.exports = {
-	runSetup: runSetup,
-	runTeardown: runTeardown
+export {
+	runSetup,
+	runTeardown
 };

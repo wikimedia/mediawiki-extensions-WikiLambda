@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { defineComponent } = require( 'vue' );
+import { shallowMount } from '@vue/test-utils';
+import { defineComponent } from 'vue';
 
 /**
  * Creates a test component that uses a composable
@@ -32,4 +30,4 @@ function loadComposable( composable, mountOptions = {} ) {
 	return [ composableResult, wrapper ];
 }
 
-module.exports = loadComposable;
+export default loadComposable;

@@ -4,10 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const itemLookupApi =
-	require( '../../../resources/ext.wikilambda.itemLookup/itemLookupApi.js' );
+import itemLookupApi from '../../../resources/ext.wikilambda.itemLookup/itemLookupApi.js';
 
 describe( 'itemLookupApi', () => {
 	describe( 'newWikidataApi', () => {
@@ -20,14 +17,14 @@ describe( 'itemLookupApi', () => {
 		let get;
 
 		beforeEach( () => {
-			get = jest.fn().mockResolvedValue( {
+			get = vi.fn().mockResolvedValue( {
 				entities: {
 					Q42: { labels: { en: { language: 'en', value: 'Douglas Adams' } } },
 					// An item with no label in the language asked for.
 					Q64: { labels: {} }
 				}
 			} );
-			jest.spyOn( itemLookupApi, 'newWikidataApi' ).mockReturnValue( { get } );
+			vi.spyOn( itemLookupApi, 'newWikidataApi' ).mockReturnValue( { get } );
 		} );
 
 		it( 'maps each item to its label, and leaves out the ones without', async () => {

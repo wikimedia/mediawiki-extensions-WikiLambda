@@ -4,12 +4,10 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractContentFragmentOutput = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentFragmentOutput.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractContentFragmentOutput from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentFragmentOutput.vue';
 
 const keyPath = 'abstractwiki.sections.Q8776414.fragments.1';
 const fragmentHash = 'somegood#';
@@ -48,24 +46,24 @@ describe( 'AbstractContentFragmentOutput', () => {
 	 * @param {number} clipHeight
 	 */
 	function mockHeights( contentHeight, clipHeight ) {
-		jest.spyOn( HTMLElement.prototype, 'offsetHeight', 'get' ).mockReturnValue( contentHeight );
-		jest.spyOn( HTMLElement.prototype, 'clientHeight', 'get' ).mockReturnValue( clipHeight );
+		vi.spyOn( HTMLElement.prototype, 'offsetHeight', 'get' ).mockReturnValue( contentHeight );
+		vi.spyOn( HTMLElement.prototype, 'clientHeight', 'get' ).mockReturnValue( clipHeight );
 	}
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
-		store.getFragmentPreview = jest.fn().mockReturnValue( undefined );
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
+		store.getFragmentPreview = vi.fn().mockReturnValue( undefined );
 		store.getPreviewLanguageZid = 'Z1002';
 		store.getAbstractWikiId = 'Q42';
 		store.getLabelData = createLabelDataMock( {
 			Z500: 'Some unknown error'
 		} );
-		store.getFunctionCallLink = jest.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
+		store.getFunctionCallLink = vi.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
 	} );
 
 	afterEach( () => {
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	} );
 
 	it( 'reads the generated text of its hash in the preview language', () => {
@@ -82,7 +80,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 		} );
 
 		it( 'shows the pending state when the generated text is pending', () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: false, isPending: true, html: '' } );
+			store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: false, isPending: true, html: '' } );
 			const wrapper = renderOutput();
 
 			expect( wrapper.find( '.ext-wikilambda-app-abstract-fragment-status-blank' ).text() ).toContain( 'Pending' );
@@ -109,7 +107,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 	} );
 
 	it( 'shows a progress indicator while the fragment renders', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: true, html: '' } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: true, html: '' } );
 		const wrapper = renderOutput();
 
 		expect( wrapper.findComponent( { name: 'cdx-progress-indicator' } ).exists() ).toBe( true );
@@ -117,7 +115,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 
 	describe( 'failed fragment', () => {
 		it( 'shows the error, a retry button and the link to Wikifunctions', () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				isLoading: false,
 				hasError: true,
 				error: { text: 'some error happened', retry: true },
@@ -132,7 +130,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 		} );
 
 		it( 'does not show the link to Wikifunctions when the rendering service is busy', () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				isLoading: false,
 				isUnavailable: true,
 				hasError: true,
@@ -149,7 +147,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 
 	describe( 'generated text', () => {
 		beforeEach( () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				isLoading: false,
 				hasError: false,
 				html: '<p>Paris is the capital of France.</p>'
@@ -176,8 +174,8 @@ describe( 'AbstractContentFragmentOutput', () => {
 
 		it( 'initializes the references and the images of the generated text', async () => {
 			const hook = mw.hook;
-			const fire = jest.fn();
-			mw.hook = jest.fn().mockReturnValue( { fire } );
+			const fire = vi.fn();
+			mw.hook = vi.fn().mockReturnValue( { fire } );
 
 			const wrapper = renderOutput();
 			await wrapper.vm.$nextTick();
@@ -188,7 +186,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 		} );
 
 		it( 'shows no box when the fragment renders no text', () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: false, hasError: false, html: '' } );
+			store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: false, hasError: false, html: '' } );
 			const wrapper = renderOutput();
 
 			expect( wrapper.find( '.ext-wikilambda-app-abstract-content-fragment-output-box' ).exists() ).toBe( false );
@@ -253,9 +251,9 @@ describe( 'AbstractContentFragmentOutput', () => {
 
 		it( 'shows "Show more" when the text gets longer, e.g. when an image loads', async () => {
 			let onResize;
-			const observe = jest.fn();
-			const disconnect = jest.fn();
-			global.ResizeObserver = jest.fn( function ( callback ) {
+			const observe = vi.fn();
+			const disconnect = vi.fn();
+			global.ResizeObserver = vi.fn( function ( callback ) {
 				onResize = callback;
 				return { observe, disconnect };
 			} );
@@ -278,14 +276,14 @@ describe( 'AbstractContentFragmentOutput', () => {
 
 	describe( 'provenance popover', () => {
 		beforeEach( () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				isLoading: false,
 				hasError: false,
 				html: '<p>Paris is the capital of France.</p>'
 			} );
 			store.getProvenanceFragment = undefined;
-			store.setProvenanceFragment = jest.fn();
-			store.clearFreshRequestError = jest.fn();
+			store.setProvenanceFragment = vi.fn();
+			store.clearFreshRequestError = vi.fn();
 		} );
 
 		it( 'does not show the popover when it is closed', () => {

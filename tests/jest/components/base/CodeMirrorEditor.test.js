@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { h } = require( 'vue' );
-const { mount, flushPromises } = require( '@vue/test-utils' );
-const { customElementDefinitions } = require( '../../../../resources/ext.wikilambda.app/utils/htmlValidationUtils.js' );
-const CodeMirrorEditor = require( '../../../../resources/ext.wikilambda.app/components/base/CodeMirrorEditor.vue' );
+import { h } from 'vue';
+import { mount, flushPromises } from '@vue/test-utils';
+import { customElementDefinitions } from '../../../../resources/ext.wikilambda.app/utils/htmlValidationUtils.js';
+import CodeMirrorEditor from '../../../../resources/ext.wikilambda.app/components/base/CodeMirrorEditor.vue';
 
 // Stands in for the Vue component of the CodeMirror extension.
 const CodeMirrorStub = {
@@ -66,20 +64,20 @@ describe( 'CodeMirrorEditor', () => {
 
 	beforeEach( () => {
 		languageFacet = { facet: 'language' };
-		languageData = { of: jest.fn( ( value ) => value ) };
+		languageData = { of: vi.fn( ( value ) => value ) };
 		lib = {
 			language: languageFacet,
-			ifNotIn: jest.fn( ( nodes, source ) => ( context ) => (
+			ifNotIn: vi.fn( ( nodes, source ) => ( context ) => (
 				nodes.includes( context.node ) ? null : source( context )
 			) ),
-			snippetCompletion: jest.fn( ( template, options ) => ( { template, ...options } ) )
+			snippetCompletion: vi.fn( ( template, options ) => ( { template, ...options } ) )
 		};
 		codeMirror = {
-			applyLinter: jest.fn(),
-			applyExtension: jest.fn(),
+			applyLinter: vi.fn(),
+			applyExtension: vi.fn(),
 			view: {
 				state: {
-					facet: jest.fn( ( facet ) => ( facet === languageFacet ? { data: languageData } : null ) )
+					facet: vi.fn( ( facet ) => ( facet === languageFacet ? { data: languageData } : null ) )
 				}
 			}
 		};
@@ -90,7 +88,7 @@ describe( 'CodeMirrorEditor', () => {
 	} );
 
 	afterEach( () => {
-		mw.loader.using.mockResolvedValue( jest.fn() );
+		mw.loader.using.mockResolvedValue( vi.fn() );
 		mw.log.error.mockClear();
 	} );
 
@@ -231,8 +229,8 @@ describe( 'CodeMirrorEditor', () => {
 
 		beforeEach( () => {
 			worker = {
-				onload: jest.fn( ( callback ) => callback() ),
-				setConfig: jest.fn()
+				onload: vi.fn( ( callback ) => callback() ),
+				setConfig: vi.fn()
 			};
 			codeMirror.langExtension = { worker };
 		} );

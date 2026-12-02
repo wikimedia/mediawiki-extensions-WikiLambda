@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { defineComponent, h, inject, watch } from 'vue';
+import { mount } from '@vue/test-utils';
 
-const { defineComponent, h, inject, watch } = require( 'vue' );
-const { mount } = require( '@vue/test-utils' );
-
-const useFragmentLocator = require( '../../../resources/ext.wikilambda.app/composables/useFragmentLocator.js' );
+import useFragmentLocator from '../../../resources/ext.wikilambda.app/composables/useFragmentLocator.js';
 
 describe( 'useFragmentLocator', () => {
 	const keyPath = 'abstractwiki.sections.Q8776414.fragments.2';
@@ -41,7 +39,7 @@ describe( 'useFragmentLocator', () => {
 	}
 
 	it( 'gives the fragments the function that receives an element', () => {
-		const onLocate = jest.fn();
+		const onLocate = vi.fn();
 		const { injected } = mountLayout( onLocate );
 
 		expect( injected.onLocate ).toBe( onLocate );
@@ -49,7 +47,7 @@ describe( 'useFragmentLocator', () => {
 	} );
 
 	it( 'asks the fragments of a column for a fragment', () => {
-		const { locateFragment, injected } = mountLayout( jest.fn() );
+		const { locateFragment, injected } = mountLayout( vi.fn() );
 
 		locateFragment( 'preview', keyPath );
 
@@ -57,8 +55,8 @@ describe( 'useFragmentLocator', () => {
 	} );
 
 	it( 'asks again for the same fragment', () => {
-		const { locateFragment, injected } = mountLayout( jest.fn() );
-		const onRequest = jest.fn();
+		const { locateFragment, injected } = mountLayout( vi.fn() );
+		const onRequest = vi.fn();
 		watch( injected.request, onRequest, { flush: 'sync' } );
 
 		locateFragment( 'preview', keyPath );

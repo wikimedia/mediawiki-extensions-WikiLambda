@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { mount } = require( '@vue/test-utils' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const { mockEnumValues, mockLookupValues } = require( '../../fixtures/mocks.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZObjectSelector = require( '../../../../resources/ext.wikilambda.app/components/base/ZObjectSelector.vue' );
+import { waitFor } from '@testing-library/vue';
+import { mount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
+import { mockEnumValues, mockLookupValues } from '../../fixtures/mocks.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZObjectSelector from '../../../../resources/ext.wikilambda.app/components/base/ZObjectSelector.vue';
 
 describe( 'ZObjectSelector', () => {
 	let store;
@@ -362,7 +360,7 @@ describe( 'ZObjectSelector', () => {
 				]
 			} );
 
-			const onSelectItem = jest.fn();
+			const onSelectItem = vi.fn();
 			const wrapper = renderZObjectSelector( {
 				type: Constants.Z_TYPE,
 				selectedZid: Constants.Z_STRING,
@@ -389,7 +387,7 @@ describe( 'ZObjectSelector', () => {
 				]
 			} );
 
-			const onSelectItem = jest.fn();
+			const onSelectItem = vi.fn();
 			const wrapper = renderZObjectSelector( {
 				type: Constants.Z_TYPE,
 				selectedZid: Constants.Z_STRING,
@@ -409,7 +407,7 @@ describe( 'ZObjectSelector', () => {
 			store.lookupZObjectLabels.mockResolvedValue( mockLookupValues );
 
 			// Use a listener: wrapper.unmount() clears the emitted events
-			const onSelectItem = jest.fn();
+			const onSelectItem = vi.fn();
 			const wrapper = renderZObjectSelector( {
 				type: Constants.Z_TYPE,
 				selectedZid: '',
@@ -430,7 +428,7 @@ describe( 'ZObjectSelector', () => {
 			const input = wrapper.get( 'input' ).element;
 			const removeChild = Node.prototype.removeChild;
 			let blurred = false;
-			const removeChildSpy = jest.spyOn( Node.prototype, 'removeChild' ).mockImplementation( function ( child ) {
+			const removeChildSpy = vi.spyOn( Node.prototype, 'removeChild' ).mockImplementation( function ( child ) {
 				if ( !blurred && child.contains( input ) ) {
 					blurred = true;
 					input.dispatchEvent( new Event( 'blur' ) );
@@ -446,7 +444,7 @@ describe( 'ZObjectSelector', () => {
 		} );
 
 		it( 'appends lookup results when loading more', async () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 			try {
 				const firstBatch = {
 					labels: [ {
@@ -480,7 +478,7 @@ describe( 'ZObjectSelector', () => {
 				const lookup = wrapper.getComponent( { name: 'cdx-lookup' } );
 
 				lookup.vm.$emit( 'update:input-value', 'Mon' );
-				jest.runAllTimers();
+				vi.runAllTimers();
 
 				await waitFor( () => {
 					expect( lookup.props( 'menuItems' ).length ).toBe( 1 );
@@ -495,7 +493,7 @@ describe( 'ZObjectSelector', () => {
 					expect( lookup.props( 'menuItems' ).map( ( item ) => item.value ) ).toEqual( [ 'Z11', 'Z12' ] );
 				} );
 			} finally {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			}
 		} );
 
@@ -713,7 +711,7 @@ describe( 'ZObjectSelector', () => {
 		} );
 
 		it( 'prepends the selected value if not present in the batch', async () => {
-			store.getEnumValues = jest.fn().mockImplementation( ( zid, selected ) => {
+			store.getEnumValues = vi.fn().mockImplementation( ( zid, selected ) => {
 				const selectedValue = { page_title: 'Z30004', label: 'April' };
 				return ( selected === 'Z30004' ) ? [ selectedValue, ...mockEnumValues ] : mockEnumValues;
 			} );

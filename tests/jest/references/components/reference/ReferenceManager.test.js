@@ -4,22 +4,18 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
+import { mount } from '@vue/test-utils';
+import ReferenceManager from '../../../../../resources/ext.wikilambda.references/components/reference/ReferenceManager.vue';
 
 // Mock composables
-const mockUseBreakpoints = {
+const mockUseBreakpoints = vi.hoisted( () => ( {
 	current: { value: 'DESKTOP' },
 	MOBILE: { value: false },
 	TABLET: { value: false },
 	DESKTOP: { value: true }
-};
+} ) );
 
-jest.mock( '../../../../../resources/ext.wikilambda.references/composables/useBreakpoints.js', () => jest.fn( () => mockUseBreakpoints ) );
-
-// Import component after mocks are set up
-const ReferenceManager = require( '../../../../../resources/ext.wikilambda.references/components/reference/ReferenceManager.vue' );
+vi.mock( '../../../../../resources/ext.wikilambda.references/composables/useBreakpoints.js', () => ( { default: vi.fn( () => mockUseBreakpoints ) } ) );
 
 describe( 'ReferenceManager', () => {
 	let triggerButton, noteElement;
@@ -47,7 +43,7 @@ describe( 'ReferenceManager', () => {
 		document.body.appendChild( sup );
 
 		// Reset mocks
-		jest.clearAllMocks();
+		vi.clearAllMocks();
 		mockUseBreakpoints.current.value = 'DESKTOP';
 		mockUseBreakpoints.MOBILE.value = false;
 		mockUseBreakpoints.DESKTOP.value = true;
@@ -208,7 +204,7 @@ describe( 'ReferenceManager', () => {
 		} );
 
 		it( 'schedules close on mouseleave in hover mode', async () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 			const wrapper = renderReferenceManager();
 
 			// Open via hover
@@ -223,16 +219,16 @@ describe( 'ReferenceManager', () => {
 			expect( wrapper.vm.popoverOpen ).toBe( true );
 
 			// Advance timer past delay
-			jest.advanceTimersByTime( 350 );
+			vi.advanceTimersByTime( 350 );
 
 			// Should be closed
 			expect( wrapper.vm.popoverOpen ).toBe( false );
 
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 
 		it( 'pins a hover-opened popover when its trigger is clicked', async () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 			const wrapper = renderReferenceManager();
 
 			// A mouse click comes after the mouseenter
@@ -244,14 +240,14 @@ describe( 'ReferenceManager', () => {
 
 			// Leaving the trigger does not close a pinned popover
 			wrapper.vm.handleMouseleave();
-			jest.advanceTimersByTime( 350 );
+			vi.advanceTimersByTime( 350 );
 			expect( wrapper.vm.popoverOpen ).toBe( true );
 
 			// The next click closes it
 			wrapper.vm.handleClick( triggerButton );
 			expect( wrapper.vm.popoverOpen ).toBe( false );
 
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 	} );
 
@@ -315,7 +311,7 @@ describe( 'ReferenceManager', () => {
 
 	describe( 'cleanup', () => {
 		it( 'cleans up hover close timeout on unmount', async () => {
-			jest.useFakeTimers();
+			vi.useFakeTimers();
 			mockUseBreakpoints.current.value = 'DESKTOP';
 			mockUseBreakpoints.MOBILE.value = false;
 			mockUseBreakpoints.DESKTOP.value = true;
@@ -332,9 +328,9 @@ describe( 'ReferenceManager', () => {
 			wrapper.unmount();
 
 			// Advance timer - should not cause errors
-			jest.advanceTimersByTime( 500 );
+			vi.advanceTimersByTime( 500 );
 
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 	} );
 } );

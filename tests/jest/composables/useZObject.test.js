@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { ref } = require( 'vue' );
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useZObject = require( '../../../resources/ext.wikilambda.app/composables/useZObject.js' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
+import { ref } from 'vue';
+import loadComposable from '../helpers/loadComposable.js';
+import useZObject from '../../../resources/ext.wikilambda.app/composables/useZObject.js';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
 
 describe( 'useZObject', () => {
 	describe( 'key computed property', () => {

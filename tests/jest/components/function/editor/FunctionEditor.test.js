@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
-const FunctionEditor = require( '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditor.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import FunctionEditor from '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditor.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'FunctionEditor', () => {
 	let store;
@@ -202,7 +200,7 @@ describe( 'FunctionEditor', () => {
 		it( 'prevents user from switching language when content is filled', async () => {
 			// Mock content for Z1002 (name has content)
 			// The mock function should return content when called with Z1002
-			store.getZPersistentName = jest.fn().mockImplementation( ( langZid ) => {
+			store.getZPersistentName = vi.fn().mockImplementation( ( langZid ) => {
 				if ( langZid === 'Z1002' ) {
 					return { value: 'Test Function Name' };
 				}

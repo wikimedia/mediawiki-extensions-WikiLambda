@@ -5,17 +5,11 @@
  * @license MIT
  */
 
-'use strict';
-
-const fs = require( 'fs' );
-const path = require( 'path' );
-
-const errorUtils = require( '../../../resources/ext.wikilambda.app/utils/errorUtils.js' );
+import errorUtils from '../../../resources/ext.wikilambda.app/utils/errorUtils.js';
+import nestedErrorObject from './schemata/nestedErrorObject.json';
+import nestedErrorObjectLocalKeys from './schemata/nestedErrorObject_LocalKeys.json';
 
 describe( 'errorUtils', () => {
-	const nestedErrorObject = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/nestedErrorObject.json' ) ) ),
-		nestedErrorObjectLocalKeys = JSON.parse( fs.readFileSync( path.join( __dirname, './schemata/nestedErrorObject_LocalKeys.json' ) ) );
-
 	describe( 'isContentFragmentFailure', () => {
 		it.each( [ 400, 404, 409, 422, '400' ] )( 'returns true for a failed fragment with HTTP %s', ( status ) => {
 			expect( errorUtils.isContentFragmentFailure( {

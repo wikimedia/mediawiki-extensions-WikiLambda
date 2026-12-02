@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const ReferencePopover = require( '../../../../../resources/ext.wikilambda.references/components/reference/ReferencePopover.vue' );
+import { mount } from '@vue/test-utils';
+import ReferencePopover from '../../../../../resources/ext.wikilambda.references/components/reference/ReferencePopover.vue';
 
 describe( 'ReferencePopover', () => {
 	let anchorElement;

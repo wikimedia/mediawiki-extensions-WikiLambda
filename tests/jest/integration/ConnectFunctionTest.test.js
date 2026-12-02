@@ -4,18 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
 
-require( '@testing-library/jest-dom' );
-
-const { fireEvent, waitFor } = require( '@testing-library/vue' );
-const { within } = require( '@testing-library/dom' );
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const existingFunctionFromApi = require( './objects/existingFunctionFromApi.js' );
-const existingImplementationByCompositionFromApi = require( './objects/existingImplementationByCompositionFromApi.js' );
-const existingTesterFromApi = require( './objects/existingTesterFromApi.js' );
-const expected = require( './objects/expectedZFunctionWithImplementationsAndTesters.js' );
-const { functionRevisionId, renderForFunctionViewer, runSetup, runTeardown } = require( './helpers/functionViewerDetailsTestHelpers.js' );
+import { fireEvent, waitFor } from '@testing-library/vue';
+import { within } from '@testing-library/dom';
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import existingFunctionFromApi from './objects/existingFunctionFromApi.js';
+import existingImplementationByCompositionFromApi from './objects/existingImplementationByCompositionFromApi.js';
+import * as existingTesterFromApi from './objects/existingTesterFromApi.js';
+import * as expected from './objects/expectedZFunctionWithImplementationsAndTesters.js';
+import { functionRevisionId, renderForFunctionViewer, runSetup, runTeardown } from './helpers/functionViewerDetailsTestHelpers.js';
 
 const functionZid = existingFunctionFromApi[ Constants.Z_PERSISTENTOBJECT_ID ][ Constants.Z_STRING_VALUE ];
 const implementationByCompositionZid =

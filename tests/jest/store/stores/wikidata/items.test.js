@@ -5,12 +5,10 @@
  * @license MIT
  */
 
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const LabelData = require( '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import LabelData from '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 
 const itemId = 'Q223044';
 const itemData = {
@@ -136,20 +134,20 @@ describe( 'Wikidata Items Pinia store', () => {
 
 		describe( 'fetchItemLabelInLanguage', () => {
 			it( 'does nothing when id is missing', async () => {
-				mw.ForeignApi = jest.fn();
+				mw.ForeignApi = vi.fn();
 				await store.fetchItemLabelInLanguage( { id: undefined, langCode: 'fr' } );
 				expect( mw.ForeignApi ).not.toHaveBeenCalled();
 			} );
 
 			it( 'does nothing when langCode is missing', async () => {
-				mw.ForeignApi = jest.fn();
+				mw.ForeignApi = vi.fn();
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: undefined } );
 				expect( mw.ForeignApi ).not.toHaveBeenCalled();
 			} );
 
 			it( 'does nothing when Wikidata has no such item', async () => {
 				store.items[ itemId ] = null;
-				mw.ForeignApi = jest.fn();
+				mw.ForeignApi = vi.fn();
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: 'fr' } );
 				expect( mw.ForeignApi ).not.toHaveBeenCalled();
 				expect( store.items[ itemId ] ).toBeNull();
@@ -157,7 +155,7 @@ describe( 'Wikidata Items Pinia store', () => {
 
 			it( 'does not fetch when the item already has the requested language cached', async () => {
 				store.items[ itemId ] = itemData; // already has en and ar
-				mw.ForeignApi = jest.fn();
+				mw.ForeignApi = vi.fn();
 
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: 'ar' } );
 
@@ -167,12 +165,12 @@ describe( 'Wikidata Items Pinia store', () => {
 
 			it( 'fetches and merges the label into the cached item, preserving other languages', async () => {
 				store.items[ itemId ] = { title: itemId, labels: { en: itemData.labels.en }, descriptions: {} };
-				const getMock = jest.fn().mockResolvedValue( {
+				const getMock = vi.fn().mockResolvedValue( {
 					entities: {
 						[ itemId ]: { labels: { fr: { language: 'fr', value: 'tortue' } } }
 					}
 				} );
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -201,12 +199,12 @@ describe( 'Wikidata Items Pinia store', () => {
 			} );
 
 			it( 'creates a new cache entry when the item was never cached before', async () => {
-				const getMock = jest.fn().mockResolvedValue( {
+				const getMock = vi.fn().mockResolvedValue( {
 					entities: {
 						[ itemId ]: { labels: { fr: { language: 'fr', value: 'tortue' } } }
 					}
 				} );
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -221,8 +219,8 @@ describe( 'Wikidata Items Pinia store', () => {
 
 			it( 'leaves the cache untouched when the response has no label for the requested language', async () => {
 				store.items[ itemId ] = itemData;
-				const getMock = jest.fn().mockResolvedValue( { entities: { [ itemId ]: { labels: {} } } } );
-				mw.ForeignApi = jest.fn( function () {
+				const getMock = vi.fn().mockResolvedValue( { entities: { [ itemId ]: { labels: {} } } } );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -233,8 +231,8 @@ describe( 'Wikidata Items Pinia store', () => {
 
 			it( 'leaves the cache untouched and does not throw when the fetch fails', async () => {
 				store.items[ itemId ] = itemData;
-				const getMock = jest.fn().mockRejectedValue( new Error( 'network error' ) );
-				mw.ForeignApi = jest.fn( function () {
+				const getMock = vi.fn().mockRejectedValue( new Error( 'network error' ) );
+				mw.ForeignApi = vi.fn( function () {
 					return { get: getMock };
 				} );
 
@@ -256,13 +254,13 @@ describe( 'Wikidata Items Pinia store', () => {
 				store.itemPromises = new Map();
 				store.scheduledItems = [];
 				store.scheduledItemsPromise = null;
-				jest.useFakeTimers();
+				vi.useFakeTimers();
 				Object.defineProperty( store, 'getUserLangCode', { value: 'en' } );
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( {} );
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( {} );
 			} );
 
 			afterEach( () => {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'opens a window and schedules the ids on the first call', () => {
@@ -300,7 +298,7 @@ describe( 'Wikidata Items Pinia store', () => {
 				store.fetchItems( { ids: [ 'Q111111' ] } );
 				store.fetchItems( { ids: [ 'Q222222' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledWith( {
 					ids: [ 'Q111111', 'Q222222' ]
@@ -308,12 +306,12 @@ describe( 'Wikidata Items Pinia store', () => {
 			} );
 
 			it( 'caches the items which the request returned', async () => {
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( {
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( {
 					Q111111: { ...itemData, extra: 'should not be stored' }
 				} );
 
 				const promise = store.fetchItems( { ids: [ 'Q111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.items.Q111111 ).toEqual( itemData );
@@ -322,30 +320,30 @@ describe( 'Wikidata Items Pinia store', () => {
 
 			it( 'does not cache an id which the request left out, and asks again', async () => {
 				const promise = store.fetchItems( { ids: [ 'Q111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.items.Q111111 ).toBeUndefined();
 				expect( store.itemPromises.size ).toBe( 0 );
 
 				const retry = store.fetchItems( { ids: [ 'Q111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
 			} );
 
 			it( 'caches null for an id which Wikidata does not have, and does not ask again', async () => {
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( { Q111111: null } );
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( { Q111111: null } );
 
 				const promise = store.fetchItems( { ids: [ 'Q111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.items.Q111111 ).toBeNull();
 
 				const retry = store.fetchItems( { ids: [ 'Q111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
@@ -354,7 +352,7 @@ describe( 'Wikidata Items Pinia store', () => {
 			it( 'resolves the promise after the time window', async () => {
 				const promise = store.fetchItems( { ids: [ 'Q111111' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
@@ -363,7 +361,7 @@ describe( 'Wikidata Items Pinia store', () => {
 			it( 'resets scheduledItems and scheduledItemsPromise after the time window', async () => {
 				const promise = store.fetchItems( { ids: [ 'Q111111' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.scheduledItems ).toEqual( [] );
@@ -372,11 +370,11 @@ describe( 'Wikidata Items Pinia store', () => {
 
 			it( 'allows a new window to start after the previous one resolves', async () => {
 				const promise1 = store.fetchItems( { ids: [ 'Q111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise1;
 
 				const promise2 = store.fetchItems( { ids: [ 'Q222222' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise2;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );

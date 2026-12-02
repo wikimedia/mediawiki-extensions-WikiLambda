@@ -4,18 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const fs = require( 'fs' );
-const path = require( 'path' );
-const { setActivePinia, createPinia } = require( 'pinia' );
-const ApiError = require( '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const {
+import { setActivePinia, createPinia } from 'pinia';
+import ApiError from '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import {
 	canonicalToHybrid,
 	hybridToCanonical
-} = require( '../../../../resources/ext.wikilambda.app/utils/schemata.js' );
+} from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
+import getZFunction from './objects/getZFunction.json';
 
 describe( 'zobject submission Pinia store', () => {
 	let store;
@@ -30,7 +27,7 @@ describe( 'zobject submission Pinia store', () => {
 
 		describe( 'validateZObject', () => {
 			beforeEach( () => {
-				store.setError = jest.fn();
+				store.setError = vi.fn();
 			} );
 
 			describe( 'validateZObject function', () => {
@@ -45,7 +42,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_FUNCTION
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( basicFunction )
+						value: vi.fn().mockReturnValue( basicFunction )
 					} );
 				} );
 
@@ -220,7 +217,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_CODE
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -243,7 +240,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_COMPOSITION
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -265,7 +262,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_COMPOSITION
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -288,7 +285,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_COMPOSITION
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -307,7 +304,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_BUILT_IN
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -333,7 +330,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_CODE
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const mockError = {
@@ -362,7 +359,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_COMPOSITION
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const mockError = {
@@ -392,7 +389,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_CODE
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const mockError = {
@@ -422,7 +419,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: Constants.Z_IMPLEMENTATION_CODE
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedImplementation ) )
 					} );
 
 					const mockError = {
@@ -464,7 +461,7 @@ describe( 'zobject submission Pinia store', () => {
 						}
 					} };
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -491,7 +488,7 @@ describe( 'zobject submission Pinia store', () => {
 						value: ''
 					} );
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
 					} );
 
 					const mockError = {
@@ -521,7 +518,7 @@ describe( 'zobject submission Pinia store', () => {
 						}
 					} };
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
 					} );
 
 					const mockError = {
@@ -552,7 +549,7 @@ describe( 'zobject submission Pinia store', () => {
 						}
 					} };
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
 					} );
 
 					const isValid = store.validateZObject();
@@ -576,7 +573,7 @@ describe( 'zobject submission Pinia store', () => {
 						}
 					} };
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
 					} );
 
 					const mockError = {
@@ -607,7 +604,7 @@ describe( 'zobject submission Pinia store', () => {
 						}
 					} };
 					Object.defineProperty( store, 'getJsonObject', {
-						value: jest.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
+						value: vi.fn().mockReturnValue( canonicalToHybrid( storedTester ) )
 					} );
 
 					const mockError = {
@@ -763,10 +760,10 @@ describe( 'zobject submission Pinia store', () => {
 			beforeEach( () => {
 				store.jsonObject = { main: {} };
 
-				postWithEditTokenMock = jest.fn( () => new Promise( ( resolve ) => {
+				postWithEditTokenMock = vi.fn( () => new Promise( ( resolve ) => {
 					resolve( { wikilambda_edit: { page: 'sample' } } );
 				} ) );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						postWithEditToken: postWithEditTokenMock
 					};
@@ -837,7 +834,7 @@ describe( 'zobject submission Pinia store', () => {
 				};
 				store.jsonObject.main = canonicalToHybrid( zobject );
 				store.isCreateNewPage = false;
-				store.transformZObjectForSubmission = jest.fn();
+				store.transformZObjectForSubmission = vi.fn();
 
 				store.submitZObject( { summary: 'A summary' } );
 
@@ -856,9 +853,7 @@ describe( 'zobject submission Pinia store', () => {
 			} );
 
 			it( 'submits a function with its implementations and testers', () => {
-				const zobject = JSON.parse(
-					fs.readFileSync( path.join( __dirname, './objects/getZFunction.json' ) )
-				).clean;
+				const zobject = getZFunction.clean;
 
 				store.jsonObject.main = canonicalToHybrid( zobject );
 				// The function identity (Z8K5) is a self-reference: the editor builds it
@@ -934,9 +929,7 @@ describe( 'zobject submission Pinia store', () => {
 			} );
 
 			it( 'submits an object after cleaning empty monolingual objects', () => {
-				const zobject = JSON.parse(
-					fs.readFileSync( path.join( __dirname, './objects/getZFunction.json' ) )
-				);
+				const zobject = getZFunction;
 
 				store.jsonObject.main = canonicalToHybrid( zobject.dirty );
 				// The function identity (Z8K5) is a self-reference: the editor builds it
@@ -964,7 +957,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'submits an object after removing invalid list items', () => {
 				Object.defineProperty( store, 'removeEmptyMonolingualValues', {
-					value: jest.fn()
+					value: vi.fn()
 				} );
 				const initialObject = {
 					Z2K2: [
@@ -997,8 +990,8 @@ describe( 'zobject submission Pinia store', () => {
 						'main.Z2K3.Z12K1': [ 2, 3 ]
 					}
 				} );
-				store.deleteListItemsByKeyPath = jest.fn();
-				store.clearInvalidListItems = jest.fn();
+				store.deleteListItemsByKeyPath = vi.fn();
+				store.clearInvalidListItems = vi.fn();
 
 				store.submitZObject( { summary: 'A summary' } );
 
@@ -1107,18 +1100,18 @@ describe( 'zobject submission Pinia store', () => {
 
 		describe( 'transformZObjectForSubmission', () => {
 			beforeEach( () => {
-				store.removeEmptyMonolingualValues = jest.fn();
-				store.removeEmptyAliasValues = jest.fn();
-				store.removeEmptyArguments = jest.fn();
-				store.removeEmptyTypeFunctions = jest.fn();
-				store.deleteListItemsByKeyPath = jest.fn();
-				store.recalculateKeys = jest.fn();
-				store.clearInvalidListItems = jest.fn();
-				store.setEmptyIsIdentityAsFalse = jest.fn();
+				store.removeEmptyMonolingualValues = vi.fn();
+				store.removeEmptyAliasValues = vi.fn();
+				store.removeEmptyArguments = vi.fn();
+				store.removeEmptyTypeFunctions = vi.fn();
+				store.deleteListItemsByKeyPath = vi.fn();
+				store.recalculateKeys = vi.fn();
+				store.clearInvalidListItems = vi.fn();
+				store.setEmptyIsIdentityAsFalse = vi.fn();
 
 				const zobject = { Z2K2: 'string object' };
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( zobject ) )
+					value: vi.fn().mockReturnValue( canonicalToHybrid( zobject ) )
 				} );
 			} );
 
@@ -1144,7 +1137,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'removes empty arguments if it is a function', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: { Z1K1: 'Z8' } } ) )
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: { Z1K1: 'Z8' } } ) )
 				} );
 
 				store.transformZObjectForSubmission();
@@ -1153,7 +1146,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'removes undefined parser, renderer and equality functions if it is a type', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z4',
 						Z4K2: [ 'Z3' ]
 					} } ) )
@@ -1165,7 +1158,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'recalculates keys if it is a type', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z4',
 						Z4K2: [ 'Z3' ]
 					} } ) )
@@ -1177,7 +1170,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'sets emtpy isIdentity/Z3K4 keys to false if it is a type', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z4',
 						Z4K2: [ 'Z3',
 							{ Z1K1: 'Z3', Z3K1: 'Z6', Z3K2: 'Z999K1', Z3K3: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } },
@@ -1193,7 +1186,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'removes empty key labels if it is a type', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z4',
 						Z4K2: [ 'Z3',
 							{ Z1K1: 'Z3', Z3K1: 'Z6', Z3K2: 'Z999K1', Z3K3: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } },
@@ -1209,7 +1202,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'recalculates keys if it is an error type', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z50',
 						Z50K1: [ 'Z3' ]
 					} } ) )
@@ -1221,7 +1214,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'sets emtpy isIdentity/Z3K4 keys to false if it is an errortype', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z50',
 						Z50K1: [ 'Z3',
 							{ Z1K1: 'Z3', Z3K1: 'Z6', Z3K2: 'Z999K1', Z3K3: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } },
@@ -1237,7 +1230,7 @@ describe( 'zobject submission Pinia store', () => {
 
 			it( 'removes empty key labels if it is an errortype', () => {
 				Object.defineProperty( store, 'getJsonObject', {
-					value: jest.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
+					value: vi.fn().mockReturnValue( canonicalToHybrid( { Z2K2: {
 						Z1K1: 'Z50',
 						Z50K1: [ 'Z3',
 							{ Z1K1: 'Z3', Z3K1: 'Z6', Z3K2: 'Z999K1', Z3K3: { Z1K1: 'Z12', Z12K1: [ 'Z11' ] } },

@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useMenuAction = require( '../../../resources/ext.wikilambda.app/composables/useMenuAction.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useMenuAction from '../../../resources/ext.wikilambda.app/composables/useMenuAction.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'useMenuAction', () => {
 	let store;
@@ -16,7 +14,7 @@ describe( 'useMenuAction', () => {
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.setDirty = jest.fn();
+		store.setDirty = vi.fn();
 
 		const [ result ] = loadComposable( () => useMenuAction() );
 		menuAction = result;
@@ -70,7 +68,7 @@ describe( 'useMenuAction', () => {
 		const createdValue = { Z1K1: 'Z7', Z7K1: '' };
 
 		beforeEach( () => {
-			store.createObjectByType = jest.fn().mockReturnValue( createdValue );
+			store.createObjectByType = vi.fn().mockReturnValue( createdValue );
 		} );
 
 		it( 'creates a new object and inserts it before a main object item', () => {
@@ -128,7 +126,7 @@ describe( 'useMenuAction', () => {
 		const createdValue = { Z1K1: 'Z7', Z7K1: '' };
 
 		beforeEach( () => {
-			store.createObjectByType = jest.fn().mockReturnValue( createdValue );
+			store.createObjectByType = vi.fn().mockReturnValue( createdValue );
 		} );
 
 		it( 'creates a new object and inserts it after a main object item', () => {
@@ -193,7 +191,7 @@ describe( 'useMenuAction', () => {
 		};
 
 		beforeEach( () => {
-			store.createObjectByType = jest.fn().mockReturnValue( canonicalValue );
+			store.createObjectByType = vi.fn().mockReturnValue( canonicalValue );
 		} );
 
 		it( 'inserts an item at the bottom of the list and marks page as dirty', () => {
@@ -387,7 +385,7 @@ describe( 'useMenuAction', () => {
 		let openSpy;
 
 		beforeEach( () => {
-			openSpy = jest.spyOn( window, 'open' ).mockImplementation( () => null );
+			openSpy = vi.spyOn( window, 'open' ).mockImplementation( () => null );
 		} );
 
 		afterEach( () => {
@@ -395,7 +393,7 @@ describe( 'useMenuAction', () => {
 		} );
 
 		it( 'builds the link when it is called and opens it in a new tab', () => {
-			store.getFunctionCallLink = jest.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
+			store.getFunctionCallLink = vi.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
 			expect( store.getFunctionCallLink ).not.toHaveBeenCalled();
 
 			menuAction.openFunctionCallLink( keyPath );
@@ -406,7 +404,7 @@ describe( 'useMenuAction', () => {
 		} );
 
 		it( 'does nothing when there is no link', () => {
-			store.getFunctionCallLink = jest.fn().mockReturnValue( null );
+			store.getFunctionCallLink = vi.fn().mockReturnValue( null );
 
 			menuAction.openFunctionCallLink( keyPath );
 

@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { flushPromises } = require( '@vue/test-utils' );
+import { flushPromises } from '@vue/test-utils';
 
 describe( 've.ui.WikifunctionsCallContextItem', () => {
 	let piniaStore;
@@ -20,12 +18,12 @@ describe( 've.ui.WikifunctionsCallContextItem', () => {
 	}
 	LinearContextItem.static = {};
 
-	beforeAll( () => {
+	beforeAll( async () => {
 		piniaStore = {
-			fetchZids: jest.fn(),
-			getLabelData: jest.fn(),
-			getDescription: jest.fn(),
-			submitVEInteraction: jest.fn()
+			fetchZids: vi.fn(),
+			getLabelData: vi.fn(),
+			getDescription: vi.fn(),
+			submitVEInteraction: vi.fn()
 		};
 
 		global.OO = {
@@ -35,14 +33,14 @@ describe( 've.ui.WikifunctionsCallContextItem', () => {
 				targetFn.static = Object.create( originFn.static );
 			},
 			ui: {
-				deferMsg: jest.fn(),
-				msg: jest.fn()
+				deferMsg: vi.fn(),
+				msg: vi.fn()
 			}
 		};
 		global.ve = {
 			ui: {
 				LinearContextItem,
-				contextItemFactory: { register: jest.fn() }
+				contextItemFactory: { register: vi.fn() }
 			},
 			dm: { WikifunctionsCallNode: function () {} },
 			init: { mw: { WikifunctionsCall: {
@@ -52,7 +50,7 @@ describe( 've.ui.WikifunctionsCallContextItem', () => {
 			getProp: ( obj, ...keys ) => keys.reduce( ( value, key ) => value && value[ key ], obj )
 		};
 
-		require( '../../../resources/ext.wikilambda.visualeditor/ve.ui.WikifunctionsCallContextItem.js' );
+		await import( '../../../resources/ext.wikilambda.visualeditor/ve.ui.WikifunctionsCallContextItem.js' );
 	} );
 
 	afterAll( () => {
@@ -72,7 +70,7 @@ describe( 've.ui.WikifunctionsCallContextItem', () => {
 			isError: false
 		};
 		const model = { getAttribute: ( key ) => attributes[ key ] };
-		const context = { updateDimensions: jest.fn() };
+		const context = { updateDimensions: vi.fn() };
 		const contextItem = new global.ve.ui.WikifunctionsCallContextItem( context, model );
 
 		contextItem.renderBody();

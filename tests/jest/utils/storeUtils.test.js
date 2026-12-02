@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const {
+import {
 	doDeduplicatedFetch,
 	doDeduplicatedBatchFetch
-} = require( '../../../resources/ext.wikilambda.app/utils/storeUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/storeUtils.js';
 
 /**
  * Build a cache backed by a plain object, along with the callbacks that the
@@ -49,7 +47,7 @@ describe( 'storeUtils', () => {
 		it( 'runs the fetch and caches the result when nothing is cached', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( 'value' );
+			const run = vi.fn().mockResolvedValue( 'value' );
 
 			const result = await doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
 
@@ -62,7 +60,7 @@ describe( 'storeUtils', () => {
 		it( 'returns the cached value without running the fetch', async () => {
 			const { getCached, setCached } = makeCache( { a: 'cached' } );
 			const inFlight = new Map();
-			const run = jest.fn();
+			const run = vi.fn();
 
 			const result = await doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
 
@@ -73,7 +71,7 @@ describe( 'storeUtils', () => {
 		it( 'treats a falsy cached value as cached', async () => {
 			const { getCached, setCached } = makeCache( { a: '' } );
 			const inFlight = new Map();
-			const run = jest.fn();
+			const run = vi.fn();
 
 			const result = await doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
 
@@ -85,7 +83,7 @@ describe( 'storeUtils', () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
 			const deferred = makeDeferred();
-			const run = jest.fn( () => deferred.promise );
+			const run = vi.fn( () => deferred.promise );
 
 			const first = doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
 			const second = doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
@@ -103,7 +101,7 @@ describe( 'storeUtils', () => {
 		it( 'runs one fetch per key', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn( () => Promise.resolve( 'value' ) );
+			const run = vi.fn( () => Promise.resolve( 'value' ) );
 
 			await Promise.all( [
 				doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } ),
@@ -117,7 +115,7 @@ describe( 'storeUtils', () => {
 		it( 'does not cache a rejection, and retries on the next call', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn()
+			const run = vi.fn()
 				.mockRejectedValueOnce( new Error( 'network' ) )
 				.mockResolvedValueOnce( 'value' );
 
@@ -136,7 +134,7 @@ describe( 'storeUtils', () => {
 			const { getCached, setCached } = makeCache();
 			const inFlight = new Map();
 			const deferred = makeDeferred();
-			const run = jest.fn( () => deferred.promise );
+			const run = vi.fn( () => deferred.promise );
 
 			const first = doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
 			const second = doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
@@ -150,7 +148,7 @@ describe( 'storeUtils', () => {
 		it( 'does not cache an undefined result', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( undefined );
+			const run = vi.fn().mockResolvedValue( undefined );
 
 			await doDeduplicatedFetch( { inFlight, key: 'a', run, getCached, setCached } );
 
@@ -159,7 +157,7 @@ describe( 'storeUtils', () => {
 
 		it( 'works without getCached and setCached', async () => {
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( 'value' );
+			const run = vi.fn().mockResolvedValue( 'value' );
 
 			const result = await doDeduplicatedFetch( { inFlight, key: 'a', run } );
 
@@ -172,7 +170,7 @@ describe( 'storeUtils', () => {
 		it( 'requests every key and caches the results', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( { a: 1, b: 2 } );
+			const run = vi.fn().mockResolvedValue( { a: 1, b: 2 } );
 
 			await doDeduplicatedBatchFetch( { inFlight, keys: [ 'a', 'b' ], run, getCached, setCached } );
 
@@ -184,7 +182,7 @@ describe( 'storeUtils', () => {
 		it( 'drops duplicate and empty keys before requesting', async () => {
 			const { getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( { a: 1, b: 2 } );
+			const run = vi.fn().mockResolvedValue( { a: 1, b: 2 } );
 
 			await doDeduplicatedBatchFetch( {
 				inFlight, keys: [ 'a', 'a', '', 'b', 'a' ], run, getCached, setCached
@@ -196,7 +194,7 @@ describe( 'storeUtils', () => {
 		it( 'leaves out keys that are already cached', async () => {
 			const { getCached, setCached } = makeCache( { a: 1 } );
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( { b: 2 } );
+			const run = vi.fn().mockResolvedValue( { b: 2 } );
 
 			await doDeduplicatedBatchFetch( { inFlight, keys: [ 'a', 'b' ], run, getCached, setCached } );
 
@@ -206,7 +204,7 @@ describe( 'storeUtils', () => {
 		it( 'skips the request entirely when every key is cached', async () => {
 			const { getCached, setCached } = makeCache( { a: 1, b: 2 } );
 			const inFlight = new Map();
-			const run = jest.fn();
+			const run = vi.fn();
 
 			await doDeduplicatedBatchFetch( { inFlight, keys: [ 'a', 'b' ], run, getCached, setCached } );
 
@@ -218,7 +216,7 @@ describe( 'storeUtils', () => {
 			const inFlight = new Map();
 			const first = makeDeferred();
 			const second = makeDeferred();
-			const run = jest.fn()
+			const run = vi.fn()
 				.mockReturnValueOnce( first.promise )
 				.mockReturnValueOnce( second.promise );
 
@@ -253,7 +251,7 @@ describe( 'storeUtils', () => {
 		it( 'does not cache keys that the result leaves out', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( { a: 1 } );
+			const run = vi.fn().mockResolvedValue( { a: 1 } );
 
 			await doDeduplicatedBatchFetch( { inFlight, keys: [ 'a', 'b' ], run, getCached, setCached } );
 
@@ -264,7 +262,7 @@ describe( 'storeUtils', () => {
 		it( 'does not cache a rejection, and retries on the next call', async () => {
 			const { cache, getCached, setCached } = makeCache();
 			const inFlight = new Map();
-			const run = jest.fn()
+			const run = vi.fn()
 				.mockRejectedValueOnce( new Error( 'network' ) )
 				.mockResolvedValueOnce( { a: 1 } );
 
@@ -283,7 +281,7 @@ describe( 'storeUtils', () => {
 			const { getCached, setCached } = makeCache();
 			const inFlight = new Map();
 			const deferred = makeDeferred();
-			const run = jest.fn( () => deferred.promise );
+			const run = vi.fn( () => deferred.promise );
 
 			const call = doDeduplicatedBatchFetch( {
 				inFlight, keys: [ 'a' ], run, getCached, setCached
@@ -301,7 +299,7 @@ describe( 'storeUtils', () => {
 			const { getCached, setCached } = makeCache();
 			const inFlight = new Map();
 			const deferred = makeDeferred();
-			const run = jest.fn( () => deferred.promise );
+			const run = vi.fn( () => deferred.promise );
 
 			const first = doDeduplicatedBatchFetch( {
 				inFlight, keys: [ 'a' ], run, getCached, setCached
@@ -320,7 +318,7 @@ describe( 'storeUtils', () => {
 		it( 'resolves when there is nothing at all to do', async () => {
 			const { getCached, setCached } = makeCache( { a: 1 } );
 			const inFlight = new Map();
-			const run = jest.fn();
+			const run = vi.fn();
 
 			await doDeduplicatedBatchFetch( { inFlight, keys: [ 'a' ], run, getCached, setCached } );
 
@@ -329,7 +327,7 @@ describe( 'storeUtils', () => {
 
 		it( 'works without getCached and setCached', async () => {
 			const inFlight = new Map();
-			const run = jest.fn().mockResolvedValue( { a: 1 } );
+			const run = vi.fn().mockResolvedValue( { a: 1 } );
 
 			await doDeduplicatedBatchFetch( { inFlight, keys: [ 'a' ], run } );
 

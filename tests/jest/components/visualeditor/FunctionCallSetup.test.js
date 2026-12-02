@@ -1,10 +1,8 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const FunctionCallSetup = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionCallSetup.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import FunctionCallSetup from '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionCallSetup.vue';
 
 describe( 'FunctionCallSetup', () => {
 	let store;
@@ -59,7 +57,7 @@ describe( 'FunctionCallSetup', () => {
 
 	it( 'calls setVEFunctionId when selectFunction is triggered', () => {
 		const wrapper = renderFunctionCallSetup();
-		const mockSetVEFunctionId = jest.spyOn( store, 'setVEFunctionId' );
+		const mockSetVEFunctionId = vi.spyOn( store, 'setVEFunctionId' );
 
 		// Simulate user selecting a function
 		const functionSelect = wrapper.findComponent( { name: 'wl-function-select' } );
@@ -69,7 +67,7 @@ describe( 'FunctionCallSetup', () => {
 
 	it( 'calls setVEFunctionParams when selectFunction is triggered', () => {
 		const wrapper = renderFunctionCallSetup();
-		const mockSetVEFunctionParams = jest.spyOn( store, 'setVEFunctionParams' );
+		const mockSetVEFunctionParams = vi.spyOn( store, 'setVEFunctionParams' );
 
 		// Simulate user selecting a function
 		const functionSelect = wrapper.findComponent( { name: 'wl-function-select' } );

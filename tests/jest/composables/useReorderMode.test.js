@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
-const useReorderMode = require( '../../../resources/ext.wikilambda.app/composables/useReorderMode.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
+import useReorderMode from '../../../resources/ext.wikilambda.app/composables/useReorderMode.js';
 
 describe( 'useReorderMode', () => {
 	const fragmentsPath = 'abstractwiki.sections.Q8776414.fragments';
@@ -41,7 +39,7 @@ describe( 'useReorderMode', () => {
 		store.setReorderingSection.mockImplementation( ( path ) => {
 			store.reorderingSection = path;
 		} );
-		moveTo = jest.fn();
+		moveTo = vi.fn();
 	} );
 
 	describe( 'when the mode is offered', () => {

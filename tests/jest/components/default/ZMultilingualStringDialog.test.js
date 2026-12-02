@@ -4,17 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZMultilingualStringDialog = require( '../../../../resources/ext.wikilambda.app/components/types/ZMultilingualStringDialog.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
-const { dialogGlobalStubs } = require( '../../helpers/dialogTestHelpers.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZMultilingualStringDialog from '../../../../resources/ext.wikilambda.app/components/types/ZMultilingualStringDialog.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
+import { dialogGlobalStubs } from '../../helpers/dialogTestHelpers.js';
 
 // Test data
 const mockItems = [
@@ -88,7 +86,7 @@ describe( 'ZMultilingualStringDialog', () => {
 			Z1005: 'Russian',
 			Z1006: 'Chinese'
 		} );
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockImplementation( ( zid ) => {
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockImplementation( ( zid ) => {
 			const zidToIsoMap = {
 				Z1001: 'ar', // Arabic
 				Z1002: 'en', // English
@@ -101,7 +99,7 @@ describe( 'ZMultilingualStringDialog', () => {
 			};
 			return zidToIsoMap[ zid ];
 		} );
-		store.getLanguageZidOfCode = jest.fn().mockImplementation( ( isoCode ) => {
+		store.getLanguageZidOfCode = vi.fn().mockImplementation( ( isoCode ) => {
 			const isoToZidMap = {
 				ar: 'Z1001',
 				en: 'Z1002',
@@ -114,9 +112,9 @@ describe( 'ZMultilingualStringDialog', () => {
 			};
 			return isoToZidMap[ isoCode ];
 		} );
-		store.fetchZids = jest.fn();
-		store.ensureLanguageCodes = jest.fn().mockResolvedValue( undefined );
-		store.lookupZObjectLabels = jest.fn().mockResolvedValue( {
+		store.fetchZids = vi.fn();
+		store.ensureLanguageCodes = vi.fn().mockResolvedValue( undefined );
+		store.lookupZObjectLabels = vi.fn().mockResolvedValue( {
 			labels: [
 				{
 					page_title: 'Z1005',
@@ -424,7 +422,7 @@ describe( 'ZMultilingualStringDialog', () => {
 		} );
 
 		it( 'handles failed lookup requests gracefully', async () => {
-			store.lookupZObjectLabels = jest.fn().mockRejectedValue( new Error( 'Network error' ) );
+			store.lookupZObjectLabels = vi.fn().mockRejectedValue( new Error( 'Network error' ) );
 
 			const wrapper = renderZMultilingualStringDialog();
 

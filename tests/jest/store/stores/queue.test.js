@@ -5,12 +5,10 @@
  * @license MIT
  */
 
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { waitFor } from '@testing-library/vue';
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'Languages Pinia store', () => {
 	let store;
@@ -23,11 +21,11 @@ describe( 'Languages Pinia store', () => {
 		store.delayMs = 200;
 		store.queue = [];
 
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 	} );
 
 	afterEach( () => {
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	describe( 'Getters', () => {
@@ -64,8 +62,8 @@ describe( 'Languages Pinia store', () => {
 		describe( 'enqueue', () => {
 			it( 'adds a new job to the queue', () => {
 				// Override runJob so that the job is not mutated immediately
-				store.runJob = jest.fn();
-				const mockJob = jest.fn().mockResolvedValue( 'success!' );
+				store.runJob = vi.fn();
+				const mockJob = vi.fn().mockResolvedValue( 'success!' );
 
 				const job = store.enqueue( mockJob );
 
@@ -76,7 +74,7 @@ describe( 'Languages Pinia store', () => {
 			} );
 
 			it( 'immediately runs a job if no active job exists', async () => {
-				const mockJob = jest.fn().mockResolvedValue( 'success!' );
+				const mockJob = vi.fn().mockResolvedValue( 'success!' );
 
 				const job = store.enqueue( mockJob );
 
@@ -85,8 +83,8 @@ describe( 'Languages Pinia store', () => {
 			} );
 
 			it( 'queues a job and waits if there is an already active job', async () => {
-				const mockFirstJob = jest.fn().mockResolvedValue( 'one success!' );
-				const mockSecondJob = jest.fn().mockResolvedValue( 'another success!' );
+				const mockFirstJob = vi.fn().mockResolvedValue( 'one success!' );
+				const mockSecondJob = vi.fn().mockResolvedValue( 'another success!' );
 
 				store.enqueue( mockFirstJob );
 				const job = store.enqueue( mockSecondJob );
@@ -98,7 +96,7 @@ describe( 'Languages Pinia store', () => {
 
 		describe( 'runJob', () => {
 			it( 'runs a job and resolves its promise', async () => {
-				const mockJob = jest.fn().mockResolvedValue( 'success!' );
+				const mockJob = vi.fn().mockResolvedValue( 'success!' );
 				const job = store.enqueue( mockJob );
 
 				await expect( job.promise ).resolves.toBe( 'success!' );
@@ -106,7 +104,7 @@ describe( 'Languages Pinia store', () => {
 			} );
 
 			it( 'runs a job and rejects its promise on error', async () => {
-				const mockJob = jest.fn().mockRejectedValue( new Error( 'failure!' ) );
+				const mockJob = vi.fn().mockRejectedValue( new Error( 'failure!' ) );
 				const job = store.enqueue( mockJob );
 
 				await expect( job.promise ).rejects.toThrow( 'failure!' );
@@ -114,8 +112,8 @@ describe( 'Languages Pinia store', () => {
 			} );
 
 			it( 'removes finished job from queue and schedules the next one', async () => {
-				const firstJob = jest.fn().mockResolvedValue( 'first' );
-				const secondJob = jest.fn().mockResolvedValue( 'second' );
+				const firstJob = vi.fn().mockResolvedValue( 'first' );
+				const secondJob = vi.fn().mockResolvedValue( 'second' );
 
 				const job1 = store.enqueue( firstJob );
 				const job2 = store.enqueue( secondJob );
@@ -128,7 +126,7 @@ describe( 'Languages Pinia store', () => {
 				await waitFor( () => expect( store.queue ).not.toContainEqual( job1 ) );
 
 				// Fast-forward timers so second job runs
-				jest.advanceTimersByTime( store.delayMs );
+				vi.advanceTimersByTime( store.delayMs );
 
 				await expect( job2.promise ).resolves.toBe( 'second' );
 				expect( job2.status ).toBe( Constants.QUEUE_STATUS.RESOLVED );
@@ -137,7 +135,7 @@ describe( 'Languages Pinia store', () => {
 				await waitFor( () => expect( store.queue ).not.toContainEqual( job2 ) );
 
 				// Fast-forward timers so activeJob is set to null
-				jest.advanceTimersByTime( store.delayMs );
+				vi.advanceTimersByTime( store.delayMs );
 				expect( store.activeJob ).toBe( null );
 			} );
 		} );

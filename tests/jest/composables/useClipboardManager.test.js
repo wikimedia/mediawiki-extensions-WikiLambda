@@ -5,11 +5,9 @@
  * @license MIT
  */
 
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const { waitFor } = require( '@testing-library/vue' );
-const useClipboardManager = require( '../../../resources/ext.wikilambda.app/composables/useClipboardManager.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import { waitFor } from '@testing-library/vue';
+import useClipboardManager from '../../../resources/ext.wikilambda.app/composables/useClipboardManager.js';
 
 describe( 'useClipboardManager', () => {
 	let wrapper, clipboardManager;
@@ -19,12 +17,12 @@ describe( 'useClipboardManager', () => {
 	beforeEach( () => {
 		// Mock navigator.clipboard
 		navigator.clipboard = {
-			writeText: jest.fn().mockResolvedValue()
+			writeText: vi.fn().mockResolvedValue()
 		};
 
 		// Spy on window event listeners
-		addEventListenerSpy = jest.spyOn( window, 'addEventListener' );
-		removeEventListenerSpy = jest.spyOn( window, 'removeEventListener' );
+		addEventListenerSpy = vi.spyOn( window, 'addEventListener' );
+		removeEventListenerSpy = vi.spyOn( window, 'removeEventListener' );
 
 		// Mount component
 		const [ result, wrapperInstance ] = loadComposable( () => useClipboardManager( {
@@ -33,13 +31,13 @@ describe( 'useClipboardManager', () => {
 		wrapper = wrapperInstance;
 		clipboardManager = result;
 
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 	} );
 
 	afterEach( () => {
 		wrapper.unmount();
-		jest.useRealTimers();
-		jest.restoreAllMocks();
+		vi.useRealTimers();
+		vi.restoreAllMocks();
 	} );
 
 	describe( 'event listener setup', () => {
@@ -143,7 +141,7 @@ describe( 'useClipboardManager', () => {
 				expect( testElement.innerText ).toBe( 'Copied!' );
 			} );
 
-			jest.advanceTimersByTime( 2000 );
+			vi.advanceTimersByTime( 2000 );
 
 			await waitFor( () => {
 				expect( testElement.innerText ).toBe( 'Original Text' );

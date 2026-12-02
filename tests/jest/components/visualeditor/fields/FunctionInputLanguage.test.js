@@ -1,11 +1,9 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const FunctionInputLanguage = require( '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputLanguage.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import FunctionInputLanguage from '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputLanguage.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
 
 describe( 'FunctionInputLanguage', () => {
 	const errorLang = new ErrorData( 'wikilambda-visualeditor-wikifunctionscall-error-language', [], null, 'error' );
@@ -36,7 +34,7 @@ describe( 'FunctionInputLanguage', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.fetchZids.mockResolvedValue();
-		store.getStoredObject = jest.fn().mockImplementation( ( value ) => {
+		store.getStoredObject = vi.fn().mockImplementation( ( value ) => {
 			// Z1003 returns valid language
 			if ( value === 'Z1003' ) {
 				return { Z1K1: 'Z2', Z2K2: { Z1K1: 'Z60', Z60K1: 'es' } };

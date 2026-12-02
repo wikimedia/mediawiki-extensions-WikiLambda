@@ -1,8 +1,6 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const FunctionInputDefaultValueCheckbox = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputDefaultValueCheckbox.vue' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
+import { shallowMount } from '@vue/test-utils';
+import FunctionInputDefaultValueCheckbox from '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputDefaultValueCheckbox.vue';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
 describe( 'FunctionInputDefaultValueCheckbox', () => {
 	const defaultProps = {

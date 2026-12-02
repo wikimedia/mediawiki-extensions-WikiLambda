@@ -4,22 +4,20 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import Drawer from '../../../../../resources/ext.wikilambda.references/components/base/Drawer.vue';
+import { dialogGlobalStubs } from '../../../helpers/dialogTestHelpers';
 
 // Mock usePreventScrollIOS so it does not inject @layer CSS (jsdom's CSS parser does not support it)
-jest.mock( '../../../../../resources/ext.wikilambda.references/composables/usePreventScrollIOS.js', () => jest.fn() );
-
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const Drawer = require( '../../../../../resources/ext.wikilambda.references/components/base/Drawer.vue' );
-const { dialogGlobalStubs } = require( '../../../helpers/dialogTestHelpers' );
+vi.mock( '../../../../../resources/ext.wikilambda.references/composables/usePreventScrollIOS.js', () => ( { default: vi.fn() } ) );
 
 describe( 'Drawer', () => {
 	let mockScrollTo;
 
 	beforeEach( () => {
 		// Mock DOM element
-		mockScrollTo = jest.fn();
+		mockScrollTo = vi.fn();
 		Object.defineProperty( window, 'scrollTo', {
 			writable: true,
 			value: mockScrollTo
@@ -165,7 +163,7 @@ describe( 'Drawer', () => {
 
 	describe( 'cleanup', () => {
 		it( 'removes Escape key listener on unmount', async () => {
-			const removeEventListenerSpy = jest.spyOn( document, 'removeEventListener' );
+			const removeEventListenerSpy = vi.spyOn( document, 'removeEventListener' );
 			const wrapper = renderDrawer( { open: true } );
 
 			wrapper.unmount();

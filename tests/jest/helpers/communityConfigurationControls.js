@@ -1,8 +1,8 @@
 /*!
  * WikiLambda unit test stand-in for the ext.communityConfiguration.Editor.controls module.
  *
- * CommunityConfiguration is a soft dependency, so its checkout is not there when the Jest suite of
- * this extension runs. This holds a small version of the parts of that module which our form
+ * CommunityConfiguration is a soft dependency, so its checkout is not there when the unit tests of
+ * this extension run. This holds a small version of the parts of that module which our form
  * control uses, which also states plainly what our control depends on.
  *
  * Keeping the two in step is the job of the mutual CI dependency between the two extensions, and of
@@ -12,9 +12,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { ref, computed, inject } = require( 'vue' );
+import { ref, computed, inject } from 'vue';
 
 /**
  * The props that every renderer takes.
@@ -101,7 +99,7 @@ const useCodexControl = ( input ) => Object.assign( {}, input, {
 	}
 } );
 
-module.exports = exports = {
+export {
 	debounce,
 	rendererProps,
 	useCodexControl,

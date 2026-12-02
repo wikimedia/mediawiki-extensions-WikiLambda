@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const MediaSelector = require( '../../../../../resources/ext.wikilambda.app/components/types/commons/MediaSelector.vue' );
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import MediaSelector from '../../../../../resources/ext.wikilambda.app/components/types/commons/MediaSelector.vue';
 
 const MID = 'M68960758';
 const TITLE = 'File:Cat.jpg';

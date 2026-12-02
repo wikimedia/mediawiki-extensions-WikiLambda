@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZBoolean = require( '../../../../resources/ext.wikilambda.app/components/types/ZBoolean.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZBoolean from '../../../../resources/ext.wikilambda.app/components/types/ZBoolean.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
 
 // General use
 const keyPath = 'main.Z2K2';
@@ -46,7 +44,7 @@ describe( 'ZBoolean', () => {
 			Z41: 'true',
 			Z42: 'false'
 		} );
-		store.fetchZids = jest.fn();
+		store.fetchZids = vi.fn();
 	} );
 
 	describe( 'in view mode', () => {

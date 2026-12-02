@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const HTMLFragmentViewer = require( '../../../../resources/ext.wikilambda.app/components/base/HTMLFragmentViewer.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import HTMLFragmentViewer from '../../../../resources/ext.wikilambda.app/components/base/HTMLFragmentViewer.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'HTMLFragmentViewer', () => {
 	let store;
@@ -183,7 +181,7 @@ describe( 'HTMLFragmentViewer', () => {
 			// Switch to raw view first
 			const toggle = wrapper.findComponent( { name: 'cdx-toggle-switch' } );
 			await toggle.vm.$emit( 'update:model-value', false );
-			jest.clearAllMocks();
+			vi.clearAllMocks();
 
 			// Switch back to rendered view
 			await toggle.vm.$emit( 'update:model-value', true );

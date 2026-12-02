@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { setActivePinia, createPinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { canonicalToHybrid } = require( '../../../../resources/ext.wikilambda.app/utils/schemata.js' );
+import { waitFor } from '@testing-library/vue';
+import { setActivePinia, createPinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { canonicalToHybrid } from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
 
 describe( 'zFunction Pinia store', () => {
 	let store;
@@ -373,9 +371,9 @@ describe( 'zFunction Pinia store', () => {
 	describe( 'Actions', () => {
 		describe( 'Connect and disconnect tests and implementations', () => {
 			beforeEach( () => {
-				store.setJsonObject = jest.fn();
-				store.updateStoredObject = jest.fn();
-				store.submitZObject = jest.fn().mockResolvedValue();
+				store.setJsonObject = vi.fn();
+				store.updateStoredObject = vi.fn();
+				store.submitZObject = vi.fn().mockResolvedValue();
 
 				const initialFunction = {
 					Z1K1: 'Z2',
@@ -515,7 +513,7 @@ describe( 'zFunction Pinia store', () => {
 							Z8K4: [ 'Z14' ]
 						}
 					} );
-					store.submitZObject = jest.fn().mockRejectedValue( 'error' );
+					store.submitZObject = vi.fn().mockRejectedValue( 'error' );
 					store.jsonObject.main = initialZObject;
 					restorePayload = {
 						namespace: 'main',
@@ -570,12 +568,12 @@ describe( 'zFunction Pinia store', () => {
 			};
 
 			beforeEach( () => {
-				store.fetchZids = jest.fn().mockResolvedValue();
-				getResolveMock = jest.fn( ( thenFunction ) => Promise.resolve( thenFunction( mockApiResponse ) ) );
-				getMock = jest.fn( () => ( {
+				store.fetchZids = vi.fn().mockResolvedValue();
+				getResolveMock = vi.fn( ( thenFunction ) => Promise.resolve( thenFunction( mockApiResponse ) ) );
+				getMock = vi.fn( () => ( {
 					then: getResolveMock
 				} ) );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return {
 						get: getMock
 					};

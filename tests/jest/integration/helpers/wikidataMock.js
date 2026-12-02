@@ -4,8 +4,6 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 /**
  * Capitalizes the first letter of a string.
  *
@@ -205,4 +203,4 @@ const resetWikidataMock = () => {
 	Object.keys( labelCache ).forEach( ( key ) => delete labelCache[ key ] );
 };
 
-module.exports = { wikidataMock, resetWikidataMock };
+export { wikidataMock, resetWikidataMock };

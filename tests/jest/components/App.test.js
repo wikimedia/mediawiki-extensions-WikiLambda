@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const useMainStore = require( '../../../resources/ext.wikilambda.app/store/index.js' );
-const App = require( '../../../resources/ext.wikilambda.app/components/App.vue' );
-const { mockWindowLocation } = require( '../fixtures/location.js' );
+import useMainStore from '../../../resources/ext.wikilambda.app/store/index.js';
+import App from '../../../resources/ext.wikilambda.app/components/App.vue';
+import { mockWindowLocation } from '../fixtures/location.js';
 
 describe( 'App.vue', () => {
 	let store;

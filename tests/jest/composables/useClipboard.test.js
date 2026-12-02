@@ -4,27 +4,25 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useClipboard = require( '../../../resources/ext.wikilambda.app/composables/useClipboard.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useClipboard from '../../../resources/ext.wikilambda.app/composables/useClipboard.js';
 
 describe( 'useClipboard', () => {
 	let clipboard;
 
 	beforeEach( () => {
 		navigator.clipboard = {
-			writeText: jest.fn().mockResolvedValue()
+			writeText: vi.fn().mockResolvedValue()
 		};
 
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 
 		const [ result ] = loadComposable( () => useClipboard() );
 		clipboard = result;
 	} );
 
 	afterEach( () => {
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	describe( 'getCopiedText', () => {
@@ -74,7 +72,7 @@ describe( 'useClipboard', () => {
 		} );
 
 		it( 'calls custom copy function if provided', () => {
-			const customCopyFn = jest.fn();
+			const customCopyFn = vi.fn();
 
 			clipboard.copyToClipboard( 'test-value', customCopyFn );
 
@@ -89,11 +87,11 @@ describe( 'useClipboard', () => {
 		} );
 
 		it( 'calls clear function after timeout', () => {
-			const customClearFn = jest.fn();
+			const customClearFn = vi.fn();
 
 			clipboard.copyToClipboard( 'test-value', null, customClearFn );
 
-			jest.advanceTimersByTime( 2000 );
+			vi.advanceTimersByTime( 2000 );
 
 			expect( customClearFn ).toHaveBeenCalled();
 		} );
@@ -104,7 +102,7 @@ describe( 'useClipboard', () => {
 
 			expect( clipboard.itemsCopied.value ).toEqual( [ 'value1', 'value2' ] );
 
-			jest.advanceTimersByTime( 2000 );
+			vi.advanceTimersByTime( 2000 );
 
 			expect( clipboard.itemsCopied.value ).toEqual( [ 'value2' ] );
 		} );

@@ -5,19 +5,17 @@
  * @license MIT
  */
 
-'use strict';
-
-const zobjectSearch = require( '../../../resources/ext.wikilambda.search/zobject.js' );
+import zobjectSearch from '../../../resources/ext.wikilambda.search/zobject.js';
 
 describe( 'ext.wikilambda.search.zobject', () => {
 	let apiGetMock;
 
 	beforeEach( () => {
-		apiGetMock = jest.fn();
-		mw.Api = jest.fn( function () {
+		apiGetMock = vi.fn();
+		mw.Api = vi.fn( function () {
 			return {
 				get: apiGetMock,
-				abort: jest.fn()
+				abort: vi.fn()
 			};
 		} );
 	} );

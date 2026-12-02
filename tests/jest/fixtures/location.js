@@ -34,14 +34,14 @@ function mockWindowLocation(urlString) {
 			searchParams: url.searchParams,
 			protocol: url.protocol,
 			toString: () => url.toString(),
-			assign: jest.fn(),
-			replace: jest.fn(),
-			reload: jest.fn(),
+			assign: vi.fn(),
+			replace: vi.fn(),
+			reload: vi.fn(),
 		}
 	});
 	// Mock history methods
-	window.history.pushState = jest.fn();
-	window.history.replaceState = jest.fn();
+	window.history.pushState = vi.fn();
+	window.history.replaceState = vi.fn();
 }
 
 /**
@@ -58,7 +58,7 @@ function restoreWindowLocation() {
 	window.history.replaceState = originalReplaceState;
 }
 
-module.exports = {
+export {
 	mockWindowLocation,
 	restoreWindowLocation
 };

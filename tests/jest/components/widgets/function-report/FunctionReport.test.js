@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import FunctionReport from '../../../../../resources/ext.wikilambda.app/components/widgets/function-report/FunctionReport.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
 
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const FunctionReport = require( '../../../../../resources/ext.wikilambda.app/components/widgets/function-report/FunctionReport.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
 
 const functionObject = { Z2K2: {
 	Z8K3: [ 'Z20', 'Z10002', 'Z10003' ],
@@ -57,7 +55,7 @@ describe( 'FunctionReport', () => {
 
 	afterEach( () => {
 		store.getTestResults.mockClear();
-		jest.clearAllMocks();
+		vi.clearAllMocks();
 	} );
 
 	it( 'renders without errors', () => {
@@ -198,8 +196,8 @@ describe( 'FunctionReport', () => {
 		} );
 
 		it( 'cancels the current request when button is clicked while fetching', async () => {
-			const mockAbort = jest.fn();
-			global.AbortController = jest.fn( function () {
+			const mockAbort = vi.fn();
+			global.AbortController = vi.fn( function () {
 				return {
 					abort: mockAbort,
 					signal: {}
@@ -229,8 +227,8 @@ describe( 'FunctionReport', () => {
 
 	describe( 'on mount', () => {
 		beforeEach( () => {
-			jest.useFakeTimers();
-			jest.spyOn( global, 'setTimeout' );
+			vi.useFakeTimers();
+			vi.spyOn( global, 'setTimeout' );
 		} );
 
 		it( 'does not trigger the tests if we are on new page', async () => {
@@ -241,7 +239,7 @@ describe( 'FunctionReport', () => {
 
 			// Wait for fetchZids to be called and then run all timers
 			await waitFor( () => expect( store.fetchZids ).toHaveBeenCalled() );
-			jest.runAllTimers();
+			vi.runAllTimers();
 
 			await waitFor( () => expect( store.getTestResults ).toHaveBeenCalledTimes( 0 ) );
 		} );
@@ -254,7 +252,7 @@ describe( 'FunctionReport', () => {
 			} );
 
 			await waitFor( () => expect( store.fetchZids ).toHaveBeenCalled() );
-			jest.runAllTimers();
+			vi.runAllTimers();
 
 			await waitFor( () => {
 				expect( store.getTestResults ).toHaveBeenCalledWith( {
@@ -276,7 +274,7 @@ describe( 'FunctionReport', () => {
 
 			// Wait for fetchZids to be called and then run all timers
 			await waitFor( () => expect( store.fetchZids ).toHaveBeenCalled() );
-			jest.runAllTimers();
+			vi.runAllTimers();
 
 			await waitFor( () => {
 				expect( store.getTestResults ).toHaveBeenCalledWith( {

@@ -4,11 +4,9 @@
  * @copyright 2024 – Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZHTMLFragment = require( '../../../../resources/ext.wikilambda.app/components/types/ZHTMLFragment.vue' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZHTMLFragment from '../../../../resources/ext.wikilambda.app/components/types/ZHTMLFragment.vue';
 
 // General use
 const keyPath = 'main.Z2K2';

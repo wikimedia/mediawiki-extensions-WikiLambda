@@ -4,14 +4,12 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const WikidataItem = require( '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Item.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import WikidataItem from '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Item.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
 
 const itemId = 'Q223044';
 const itemLabel = 'turtle';

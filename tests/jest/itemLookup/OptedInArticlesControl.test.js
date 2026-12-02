@@ -4,15 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { mount, flushPromises } from '@vue/test-utils';
+import { CdxButton, CdxChipInput, CdxField, CdxLookup } from '@wikimedia/codex';
 
-const { mount, flushPromises } = require( '@vue/test-utils' );
-const { CdxButton, CdxChipInput, CdxField, CdxLookup } = require( '@wikimedia/codex' );
-
-const OptedInArticlesControl =
-	require( '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControl.vue' );
-const itemLookupApi =
-	require( '../../../resources/ext.wikilambda.itemLookup/itemLookupApi.js' );
+import OptedInArticlesControl from '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControl.vue';
+import itemLookupApi from '../../../resources/ext.wikilambda.itemLookup/itemLookupApi.js';
 
 const SCHEMA = {
 	type: 'array',
@@ -47,7 +43,7 @@ const rows = ( wrapper ) => wrapper.findAll( '.ext-wikilambda-optedInArticles__r
 
 describe( 'OptedInArticlesControl', () => {
 	beforeEach( () => {
-		mw.config.get = jest.fn( ( key ) => {
+		mw.config.get = vi.fn( ( key ) => {
 			switch ( key ) {
 				case 'wgUserLanguage':
 					return 'en';
@@ -57,7 +53,7 @@ describe( 'OptedInArticlesControl', () => {
 					return null;
 			}
 		} );
-		mw.util = { getUrl: jest.fn( ( title ) => `/wiki/${ title }` ) };
+		mw.util = { getUrl: vi.fn( ( title ) => `/wiki/${ title }` ) };
 		// Enough of mw.Title to tell an article title from the rest.
 		mw.Title.newFromText = ( text ) => {
 			const name = text.trim().replace( /_/g, ' ' );
@@ -70,7 +66,7 @@ describe( 'OptedInArticlesControl', () => {
 				getPrefixedText: () => normal
 			};
 		};
-		jest.spyOn( itemLookupApi, 'fetchItemLabels' ).mockResolvedValue( { Q42: 'Douglas Adams' } );
+		vi.spyOn( itemLookupApi, 'fetchItemLabels' ).mockResolvedValue( { Q42: 'Douglas Adams' } );
 	} );
 
 	describe( 'the stored list', () => {
@@ -437,7 +433,7 @@ describe( 'OptedInArticlesControl', () => {
 
 	describe( 'offline client mode', () => {
 		beforeEach( () => {
-			mw.config.get = jest.fn( ( key ) => (
+			mw.config.get = vi.fn( ( key ) => (
 				key === 'wgWikiLambdaClientModeOffline' ? true : null
 			) );
 		} );

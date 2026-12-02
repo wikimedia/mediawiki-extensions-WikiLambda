@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZWikifunctionsReference = require( '../../../../resources/ext.wikilambda.app/components/types/ZWikifunctionsReference.vue' );
-const wikifunctionsIconSvg = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/wikifunctionsIconSvg.js' );
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZWikifunctionsReference from '../../../../resources/ext.wikilambda.app/components/types/ZWikifunctionsReference.vue';
+import wikifunctionsIconSvg from '../../../../resources/ext.wikilambda.app/components/visualeditor/wikifunctionsIconSvg.js';
 
 const keyPath = 'main.Z2K2.Z20K2.Z40327K2';
 

@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const completeness = require( '../../../resources/ext.wikilambda.abstractpreview/completeness.js' );
+import completeness from '../../../resources/ext.wikilambda.abstractpreview/completeness.js';
 
 describe( 'ext.wikilambda.abstractpreview completeness', () => {
 	afterEach( () => {

@@ -4,18 +4,16 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { ref } = require( 'vue' );
-const loadComposable = require( '../../helpers/loadComposable.js' );
-const useFocusTrap = require( '../../../../resources/ext.wikilambda.references/composables/useFocusTrap.js' );
+import { ref } from 'vue';
+import loadComposable from '../../helpers/loadComposable.js';
+import useFocusTrap from '../../../../resources/ext.wikilambda.references/composables/useFocusTrap.js';
 
 describe( 'useFocusTrap', () => {
 	let container, rootEl, button1, input;
 	let activeElement;
 
 	beforeEach( () => {
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 
 		// Create a test container with focusable elements
 		container = document.createElement( 'div' );
@@ -47,20 +45,20 @@ describe( 'useFocusTrap', () => {
 		} );
 
 		// Mock focus() to update our activeElement variable
-		rootEl.focus = jest.fn( () => {
+		rootEl.focus = vi.fn( () => {
 			activeElement = rootEl;
 		} );
-		button1.focus = jest.fn( () => {
+		button1.focus = vi.fn( () => {
 			activeElement = button1;
 		} );
-		input.focus = jest.fn( () => {
+		input.focus = vi.fn( () => {
 			activeElement = input;
 		} );
 	} );
 
 	afterEach( () => {
 		document.body.removeChild( container );
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	describe( 'initialization', () => {
@@ -97,7 +95,7 @@ describe( 'useFocusTrap', () => {
 			expect( result.isAttached.value ).toBe( false );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			expect( result.isAttached.value ).toBe( true );
 		} );
@@ -110,7 +108,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 			expect( result.isAttached.value ).toBe( true );
 
 			result.deactivate();
@@ -119,7 +117,7 @@ describe( 'useFocusTrap', () => {
 		} );
 
 		it( 'focuses root element on activation', () => {
-			const focusSpy = jest.spyOn( rootEl, 'focus' );
+			const focusSpy = vi.spyOn( rootEl, 'focus' );
 			const isActive = ref( false );
 			const [ result ] = loadComposable( () => useFocusTrap( {
 				getRootEl: () => rootEl,
@@ -127,7 +125,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			expect( focusSpy ).toHaveBeenCalled();
 			focusSpy.mockRestore();
@@ -143,7 +141,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			// Focus last element - this sets activeElement via our mock
 			input.focus();
@@ -154,7 +152,7 @@ describe( 'useFocusTrap', () => {
 			// Press Tab - use the onKeydown handler directly to test
 			// The handler checks: if (!e.shiftKey && document.activeElement === last)
 			const tabEvent = new KeyboardEvent( 'keydown', { key: 'Tab', bubbles: true, cancelable: true } );
-			Object.defineProperty( tabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( tabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( tabEvent );
 
 			// Should wrap to first focusable - verify focus was called on button1
@@ -170,7 +168,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			// Focus first element
 			button1.focus();
@@ -185,7 +183,7 @@ describe( 'useFocusTrap', () => {
 				bubbles: true,
 				cancelable: true
 			} );
-			Object.defineProperty( shiftTabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( shiftTabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( shiftTabEvent );
 
 			// Should wrap to last focusable - verify focus was called on input
@@ -201,7 +199,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			// Focus root
 			rootEl.focus();
@@ -211,7 +209,7 @@ describe( 'useFocusTrap', () => {
 
 			// Press Tab - use the onKeydown handler directly
 			const tabEvent = new KeyboardEvent( 'keydown', { key: 'Tab', bubbles: true, cancelable: true } );
-			Object.defineProperty( tabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( tabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( tabEvent );
 
 			// Should move to first focusable - verify focus was called on button1
@@ -227,7 +225,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			// Focus root
 			rootEl.focus();
@@ -242,7 +240,7 @@ describe( 'useFocusTrap', () => {
 				bubbles: true,
 				cancelable: true
 			} );
-			Object.defineProperty( shiftTabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( shiftTabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( shiftTabEvent );
 
 			// Should move to last focusable - verify focus was called on input
@@ -258,7 +256,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			button1.focus();
 			// Clear the mock call from above
@@ -266,7 +264,7 @@ describe( 'useFocusTrap', () => {
 
 			// Press Escape (should not be handled)
 			const escapeEvent = new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true, cancelable: true } );
-			Object.defineProperty( escapeEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( escapeEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( escapeEvent );
 
 			// Should not call focus (ignored)
@@ -281,7 +279,7 @@ describe( 'useFocusTrap', () => {
 			Object.defineProperty( outsideButton, 'offsetHeight', { value: 100, configurable: true } );
 			document.body.appendChild( outsideButton );
 			// Mock focus for outside button
-			outsideButton.focus = jest.fn( () => {
+			outsideButton.focus = vi.fn( () => {
 				activeElement = outsideButton;
 			} );
 
@@ -291,7 +289,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			// Focus element outside root
 			outsideButton.focus();
@@ -302,7 +300,7 @@ describe( 'useFocusTrap', () => {
 
 			// Press Tab - should not trap
 			const tabEvent = new KeyboardEvent( 'keydown', { key: 'Tab', bubbles: true, cancelable: true } );
-			Object.defineProperty( tabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( tabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( tabEvent );
 
 			// Should not call focus on elements inside root (not trapped)
@@ -324,10 +322,10 @@ describe( 'useFocusTrap', () => {
 			container.appendChild( singleRoot );
 
 			// Mock focus for single elements
-			singleRoot.focus = jest.fn( () => {
+			singleRoot.focus = vi.fn( () => {
 				activeElement = singleRoot;
 			} );
-			singleButton.focus = jest.fn( () => {
+			singleButton.focus = vi.fn( () => {
 				activeElement = singleButton;
 			} );
 
@@ -338,7 +336,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			singleButton.focus();
 			expect( document.activeElement ).toBe( singleButton );
@@ -347,7 +345,7 @@ describe( 'useFocusTrap', () => {
 
 			// Press Tab
 			const tabEvent = new KeyboardEvent( 'keydown', { key: 'Tab', bubbles: true, cancelable: true } );
-			Object.defineProperty( tabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( tabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( tabEvent );
 
 			// Should keep focus on the single button - verify focus was called
@@ -361,7 +359,7 @@ describe( 'useFocusTrap', () => {
 			container.appendChild( emptyRoot );
 
 			// Mock focus for empty root
-			emptyRoot.focus = jest.fn( () => {
+			emptyRoot.focus = vi.fn( () => {
 				activeElement = emptyRoot;
 			} );
 
@@ -372,7 +370,7 @@ describe( 'useFocusTrap', () => {
 			} ) );
 
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			// Set activeElement to something other than emptyRoot but still within it
 			// The handler checks: if ( activeEl && activeEl !== rootEl && !rootEl.contains( activeEl ) ) return;
@@ -386,7 +384,7 @@ describe( 'useFocusTrap', () => {
 
 			// Press Tab
 			const tabEvent = new KeyboardEvent( 'keydown', { key: 'Tab', bubbles: true, cancelable: true } );
-			Object.defineProperty( tabEvent, 'preventDefault', { value: jest.fn() } );
+			Object.defineProperty( tabEvent, 'preventDefault', { value: vi.fn() } );
 			result.onKeydown( tabEvent );
 
 			// Should keep focus on root - verify focus was called
@@ -397,7 +395,7 @@ describe( 'useFocusTrap', () => {
 
 	describe( 'cleanup', () => {
 		it( 'removes event listener on unmount', () => {
-			const removeEventListenerSpy = jest.spyOn( rootEl, 'removeEventListener' );
+			const removeEventListenerSpy = vi.spyOn( rootEl, 'removeEventListener' );
 			const isActive = ref( true );
 			const [ result, wrapper ] = loadComposable( () => useFocusTrap( {
 				getRootEl: () => rootEl,
@@ -406,7 +404,7 @@ describe( 'useFocusTrap', () => {
 
 			// Manually activate to ensure listener is attached
 			result.activate();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 
 			wrapper.unmount();
 

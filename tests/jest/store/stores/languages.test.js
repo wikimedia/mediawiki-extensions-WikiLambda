@@ -5,11 +5,9 @@
  * @license MIT
  */
 
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
 describe( 'Languages Pinia store', () => {
 	let store;
@@ -61,12 +59,12 @@ describe( 'Languages Pinia store', () => {
 
 		describe( 'getUserRequestedLang', () => {
 			it( 'should return the first requested user language code from the fallback chain when there are multiple values', () => {
-				mw.language.getFallbackLanguageChain = jest.fn().mockReturnValueOnce( [ 'qqx', 'en' ] );
+				mw.language.getFallbackLanguageChain = vi.fn().mockReturnValueOnce( [ 'qqx', 'en' ] );
 				expect( store.getUserRequestedLang ).toBe( 'qqx' );
 			} );
 
 			it( 'should return the first requested user language code from the fallback chain when there is 1 value', () => {
-				mw.language.getFallbackLanguageChain = jest.fn().mockReturnValueOnce( [ 'en' ] );
+				mw.language.getFallbackLanguageChain = vi.fn().mockReturnValueOnce( [ 'en' ] );
 				expect( store.getUserRequestedLang ).toBe( 'en' );
 			} );
 		} );
@@ -113,7 +111,7 @@ describe( 'Languages Pinia store', () => {
 
 			it( 'should return the whole array if language zids are available in the store', () => {
 				Object.defineProperty( store, 'getLanguageZidOfCode', {
-					value: jest.fn().mockImplementation( ( code ) => {
+					value: vi.fn().mockImplementation( ( code ) => {
 						const zids = {
 							ext: 'Z1841',
 							es: 'Z1003',
@@ -127,7 +125,7 @@ describe( 'Languages Pinia store', () => {
 
 			it( 'should return a partial array if not all language zids are available in the store', () => {
 				Object.defineProperty( store, 'getLanguageZidOfCode', {
-					value: jest.fn().mockImplementation( ( code ) => {
+					value: vi.fn().mockImplementation( ( code ) => {
 						const zids = {
 							es: 'Z1003',
 							en: 'Z1002'
@@ -140,7 +138,7 @@ describe( 'Languages Pinia store', () => {
 
 			it( 'should return an empty array if no language zids are available in the store', () => {
 				Object.defineProperty( store, 'getLanguageZidOfCode', {
-					value: jest.fn().mockReturnValue( undefined )
+					value: vi.fn().mockReturnValue( undefined )
 				} );
 				expect( store.getFallbackLanguageZids ).toEqual( [] );
 			} );
@@ -167,8 +165,8 @@ describe( 'Languages Pinia store', () => {
 			beforeEach( () => {
 				store.languages = {};
 				store.languageCodePromises = new Map();
-				store.fetchZids = jest.fn().mockResolvedValue();
-				getMock = jest.fn( ( params ) => {
+				store.fetchZids = vi.fn().mockResolvedValue();
+				getMock = vi.fn( ( params ) => {
 					if ( params.action === 'query' && params.list === 'wikilambdaload_zlanguages' ) {
 						const codes = Array.isArray( params.wikilambdaload_zlanguages_codes ) ?
 							params.wikilambdaload_zlanguages_codes : [];
@@ -183,7 +181,7 @@ describe( 'Languages Pinia store', () => {
 					}
 					return Promise.resolve( {} );
 				} );
-				mw.Api = jest.fn( function () {
+				mw.Api = vi.fn( function () {
 					return { get: getMock };
 				} );
 			} );

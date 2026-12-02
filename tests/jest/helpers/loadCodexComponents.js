@@ -4,14 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const fs = require( 'fs' );
-const path = require( 'path' );
+import * as codexPackage from '@wikimedia/codex';
+import extensionJson from '../../../extension.json';
 
 function loadCodexComponents() {
-	const extensionJsonPath = path.resolve( __dirname, '../../../extension.json' );
-	const extensionJson = JSON.parse( fs.readFileSync( extensionJsonPath, 'utf8' ) );
 	const modules = [
 		'ext.wikilambda.app',
 		'ext.wikilambda.languageselector',
@@ -45,11 +41,10 @@ function loadCodexComponents() {
 }
 
 const codexComponents = loadCodexComponents();
-const codexPackage = require( '@wikimedia/codex' );
 const codex = codexComponents.reduce( ( acc, component ) => {
 	acc[ component ] = codexPackage[ component ];
 	return acc;
 }, {} );
 codex.useToast = codexPackage.useToast;
 
-module.exports = codex;
+export default codex;

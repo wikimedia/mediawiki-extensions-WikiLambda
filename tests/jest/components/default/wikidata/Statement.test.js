@@ -4,12 +4,10 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
 
-const { shallowMount } = require( '@vue/test-utils' );
-
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const WikidataStatement = require( '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Statement.vue' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import WikidataStatement from '../../../../../resources/ext.wikilambda.app/components/types/wikidata/Statement.vue';
 
 // General configuration: wikidata statement
 const keyPath = 'main.Z2K2';

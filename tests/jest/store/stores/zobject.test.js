@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { setActivePinia, createPinia } = require( 'pinia' );
-const { mockStoredObjects } = require( '../../fixtures/mocks.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { canonicalToHybrid, hybridToCanonical } = require( '../../../../resources/ext.wikilambda.app/utils/schemata.js' );
+import { waitFor } from '@testing-library/vue';
+import { setActivePinia, createPinia } from 'pinia';
+import { mockStoredObjects } from '../../fixtures/mocks.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { canonicalToHybrid, hybridToCanonical } from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
 
 describe( 'zobject Pinia store', () => {
 
@@ -760,12 +758,12 @@ describe( 'zobject Pinia store', () => {
 		describe( 'initializeView', () => {
 			const mockMWGetConfig = ( configVars ) => {
 				mw.config = {
-					get: jest.fn( ( varName ) => configVars[ varName ] || null )
+					get: vi.fn( ( varName ) => configVars[ varName ] || null )
 				};
 			};
 
 			beforeEach( () => {
-				store.initializeClipboard = jest.fn();
+				store.initializeClipboard = vi.fn();
 			} );
 
 			afterEach( () => {
@@ -773,7 +771,7 @@ describe( 'zobject Pinia store', () => {
 			} );
 
 			it( 'calls initializeCreateNewPage when creating new page', async () => {
-				store.initializeCreateNewPage = jest.fn();
+				store.initializeCreateNewPage = vi.fn();
 
 				mockMWGetConfig( {
 					wgWikiLambda: {
@@ -792,7 +790,7 @@ describe( 'zobject Pinia store', () => {
 			} );
 
 			it( 'calls initializeEvaluateFunction when opening the function evaluator', async () => {
-				store.initializeEvaluateFunction = jest.fn();
+				store.initializeEvaluateFunction = vi.fn();
 
 				mockMWGetConfig( {
 					wgWikiLambda: {
@@ -811,7 +809,7 @@ describe( 'zobject Pinia store', () => {
 			} );
 
 			it( 'calls initializeEvaluateFunction when no info available', async () => {
-				store.initializeEvaluateFunction = jest.fn();
+				store.initializeEvaluateFunction = vi.fn();
 				mockMWGetConfig( {
 					wgWikiLambda: {
 						zlang: 'en',
@@ -829,7 +827,7 @@ describe( 'zobject Pinia store', () => {
 			} );
 
 			it( 'calls initializeRootZObject when viewing or editing an object', async () => {
-				store.initializeRootZObject = jest.fn();
+				store.initializeRootZObject = vi.fn();
 				mockMWGetConfig( {
 					wgWikiLambda: {
 						zlang: 'en',
@@ -847,7 +845,7 @@ describe( 'zobject Pinia store', () => {
 			} );
 
 			it( 'calls initializeAbstractWikiContent when viewing or editing abstract content', async () => {
-				store.initializeAbstractWikiContent = jest.fn();
+				store.initializeAbstractWikiContent = vi.fn();
 				mockMWGetConfig( {
 					wgWikiLambda: {
 						abstractContent: true,
@@ -879,12 +877,12 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'initializes ZObject, create new page, no initial type', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
-					store.setCreateNewPage = jest.fn();
-					store.setCurrentZid = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.changeTypeByKeyPath = jest.fn();
-					store.setInitialized = jest.fn();
+					store.fetchZids = vi.fn().mockResolvedValue();
+					store.setCreateNewPage = vi.fn();
+					store.setCurrentZid = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.changeTypeByKeyPath = vi.fn();
+					store.setInitialized = vi.fn();
 
 					const expectedSetJsonObject = {
 						namespace: Constants.STORED_OBJECTS.MAIN,
@@ -906,12 +904,12 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'initializes ZObject, create new page, zid url parameter not well formed', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
-					store.setCreateNewPage = jest.fn();
-					store.setCurrentZid = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.changeTypeByKeyPath = jest.fn();
-					store.setInitialized = jest.fn();
+					store.fetchZids = vi.fn().mockResolvedValue();
+					store.setCreateNewPage = vi.fn();
+					store.setCurrentZid = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.changeTypeByKeyPath = vi.fn();
+					store.setInitialized = vi.fn();
 
 					const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.CREATE_OBJECT_TITLE }`;
 					const queryParams = { zid: 'notAzid' };
@@ -942,12 +940,12 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'initializes ZObject, create new page, zid url parameter not a type', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
-					store.setCreateNewPage = jest.fn();
-					store.setCurrentZid = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.changeTypeByKeyPath = jest.fn();
-					store.setInitialized = jest.fn();
+					store.fetchZids = vi.fn().mockResolvedValue();
+					store.setCreateNewPage = vi.fn();
+					store.setCurrentZid = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.changeTypeByKeyPath = vi.fn();
+					store.setInitialized = vi.fn();
 
 					const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.CREATE_OBJECT_TITLE }`;
 					const queryParams = { zid: 'Z1002' };
@@ -978,12 +976,12 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'initializes ZObject, create new page, initial type for Z2K2', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
-					store.setCreateNewPage = jest.fn();
-					store.setCurrentZid = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.changeTypeByKeyPath = jest.fn();
-					store.setInitialized = jest.fn();
+					store.fetchZids = vi.fn().mockResolvedValue();
+					store.setCreateNewPage = vi.fn();
+					store.setCurrentZid = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.changeTypeByKeyPath = vi.fn();
+					store.setInitialized = vi.fn();
 
 					const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.CREATE_OBJECT_TITLE }`;
 					const queryParams = { zid: Constants.Z_BOOLEAN };
@@ -1021,12 +1019,12 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'initializes ZObject, create new page, lowercase initial type for Z2K2', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
-					store.setCreateNewPage = jest.fn();
-					store.setCurrentZid = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.changeTypeByKeyPath = jest.fn();
-					store.setInitialized = jest.fn();
+					store.fetchZids = vi.fn().mockResolvedValue();
+					store.setCreateNewPage = vi.fn();
+					store.setCurrentZid = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.changeTypeByKeyPath = vi.fn();
+					store.setInitialized = vi.fn();
 
 					const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.CREATE_OBJECT_TITLE }`;
 					mockWindowLocation( buildUrl( baseUrl, { zid: 'z40' } ) );
@@ -1049,7 +1047,7 @@ describe( 'zobject Pinia store', () => {
 			describe( 'initializeRootZObject', () => {
 				const mockRevisionConfig = ( displayed, current ) => {
 					mw.config = {
-						get: jest.fn( ( varName ) => {
+						get: vi.fn( ( varName ) => {
 							if ( varName === 'wgRevisionId' ) {
 								return displayed;
 							}
@@ -1062,12 +1060,12 @@ describe( 'zobject Pinia store', () => {
 				};
 
 				it( 'requests initial ZObject for an old revision', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
+					store.fetchZids = vi.fn().mockResolvedValue();
 					const response = { query: { wikilambdaload_zobjects: {
 						Z10001: { data: {} }
 					} } };
-					const getMock = jest.fn().mockResolvedValueOnce( response );
-					mw.Api = jest.fn( function () {
+					const getMock = vi.fn().mockResolvedValueOnce( response );
+					mw.Api = vi.fn( function () {
 						return { get: getMock };
 					} );
 
@@ -1093,12 +1091,12 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'requests initial ZObject without revision', async () => {
-					store.fetchZids = jest.fn().mockResolvedValue();
+					store.fetchZids = vi.fn().mockResolvedValue();
 					const response = { query: { wikilambdaload_zobjects: {
 						Z10001: { data: {} }
 					} } };
-					const getMock = jest.fn().mockResolvedValueOnce( response );
-					mw.Api = jest.fn( function () {
+					const getMock = vi.fn().mockResolvedValueOnce( response );
+					mw.Api = vi.fn( function () {
 						return { get: getMock };
 					} );
 
@@ -1128,12 +1126,12 @@ describe( 'zobject Pinia store', () => {
 					// under the diff must reflect the new (right-side) revision. MediaWiki
 					// sets wgRevisionId to the right-side revision; previously the store
 					// read 'oldid' directly and so rendered the pre-diff content.
-					store.fetchZids = jest.fn().mockResolvedValue();
+					store.fetchZids = vi.fn().mockResolvedValue();
 					const response = { query: { wikilambdaload_zobjects: {
 						Z10001: { data: {} }
 					} } };
-					const getMock = jest.fn().mockResolvedValueOnce( response );
-					mw.Api = jest.fn( function () {
+					const getMock = vi.fn().mockResolvedValueOnce( response );
+					mw.Api = vi.fn( function () {
 						return { get: getMock };
 					} );
 
@@ -1176,13 +1174,13 @@ describe( 'zobject Pinia store', () => {
 					} );
 
 					it( 'uses the undo content and does not fetch the ZObject', async () => {
-						store.setCurrentZid = jest.fn();
-						store.saveMultilingualDataCopy = jest.fn();
-						store.setJsonObject = jest.fn();
-						store.setInitialized = jest.fn();
-						store.fetchZids = jest.fn().mockResolvedValue();
-						const getMock = jest.fn();
-						mw.Api = jest.fn( function () {
+						store.setCurrentZid = vi.fn();
+						store.saveMultilingualDataCopy = vi.fn();
+						store.setJsonObject = vi.fn();
+						store.setInitialized = vi.fn();
+						store.fetchZids = vi.fn().mockResolvedValue();
+						const getMock = vi.fn();
+						mw.Api = vi.fn( function () {
 							return { get: getMock };
 						} );
 
@@ -1200,11 +1198,11 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'initializes empty description and alias fields', async () => {
-					store.setCurrentZid = jest.fn();
-					store.saveMultilingualDataCopy = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.setInitialized = jest.fn();
-					store.fetchZids = jest.fn().mockResolvedValue();
+					store.setCurrentZid = vi.fn();
+					store.saveMultilingualDataCopy = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.setInitialized = vi.fn();
+					store.fetchZids = vi.fn().mockResolvedValue();
 
 					const Z1234 = {
 						Z1K1: 'Z2',
@@ -1229,8 +1227,8 @@ describe( 'zobject Pinia store', () => {
 							}
 						}
 					};
-					const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-					mw.Api = jest.fn( function () {
+					const getMock = vi.fn().mockResolvedValueOnce( mockApiResponse );
+					mw.Api = vi.fn( function () {
 						return { get: getMock };
 					} );
 
@@ -1279,11 +1277,11 @@ describe( 'zobject Pinia store', () => {
 					} );
 
 					it( 'initializes undefined type functions', async () => {
-						store.setCurrentZid = jest.fn();
-						store.saveMultilingualDataCopy = jest.fn();
-						store.setJsonObject = jest.fn();
-						store.setInitialized = jest.fn();
-						store.fetchZids = jest.fn().mockResolvedValue();
+						store.setCurrentZid = vi.fn();
+						store.saveMultilingualDataCopy = vi.fn();
+						store.setJsonObject = vi.fn();
+						store.setInitialized = vi.fn();
+						store.fetchZids = vi.fn().mockResolvedValue();
 
 						const Z1234 = {
 							Z1K1: 'Z2',
@@ -1320,8 +1318,8 @@ describe( 'zobject Pinia store', () => {
 								}
 							}
 						};
-						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( function () {
+						const getMock = vi.fn().mockResolvedValueOnce( mockApiResponse );
+						mw.Api = vi.fn( function () {
 							return { get: getMock };
 						} );
 
@@ -1366,11 +1364,11 @@ describe( 'zobject Pinia store', () => {
 					} );
 
 					it( 'initializes undefined identity flags for every key', async () => {
-						store.setCurrentZid = jest.fn();
-						store.saveMultilingualDataCopy = jest.fn();
-						store.setJsonObject = jest.fn();
-						store.setInitialized = jest.fn();
-						store.fetchZids = jest.fn().mockResolvedValue();
+						store.setCurrentZid = vi.fn();
+						store.saveMultilingualDataCopy = vi.fn();
+						store.setJsonObject = vi.fn();
+						store.setInitialized = vi.fn();
+						store.fetchZids = vi.fn().mockResolvedValue();
 						const Z1234 = {
 							Z1K1: 'Z2',
 							Z2K1: { Z1K1: 'Z6', Z6K1: 'Z1234' },
@@ -1415,8 +1413,8 @@ describe( 'zobject Pinia store', () => {
 								}
 							}
 						};
-						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( function () {
+						const getMock = vi.fn().mockResolvedValueOnce( mockApiResponse );
+						mw.Api = vi.fn( function () {
 							return { get: getMock };
 						} );
 
@@ -1466,11 +1464,11 @@ describe( 'zobject Pinia store', () => {
 					} );
 
 					it( 'initializes undefined converter lists for type editor', async () => {
-						store.setCurrentZid = jest.fn();
-						store.saveMultilingualDataCopy = jest.fn();
-						store.setJsonObject = jest.fn();
-						store.setInitialized = jest.fn();
-						store.fetchZids = jest.fn().mockResolvedValue();
+						store.setCurrentZid = vi.fn();
+						store.saveMultilingualDataCopy = vi.fn();
+						store.setJsonObject = vi.fn();
+						store.setInitialized = vi.fn();
+						store.fetchZids = vi.fn().mockResolvedValue();
 						const Z1234 = {
 							Z1K1: 'Z2',
 							Z2K1: { Z1K1: 'Z6', Z6K1: 'Z1234' },
@@ -1508,8 +1506,8 @@ describe( 'zobject Pinia store', () => {
 								}
 							}
 						};
-						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( function () {
+						const getMock = vi.fn().mockResolvedValueOnce( mockApiResponse );
+						mw.Api = vi.fn( function () {
 							return { get: getMock };
 						} );
 
@@ -1562,11 +1560,11 @@ describe( 'zobject Pinia store', () => {
 					} );
 
 					it( 'does not initialize undefined keys and type keys to falsy values', async () => {
-						store.setCurrentZid = jest.fn();
-						store.saveMultilingualDataCopy = jest.fn();
-						store.setJsonObject = jest.fn();
-						store.setInitialized = jest.fn();
-						store.fetchZids = jest.fn().mockResolvedValue();
+						store.setCurrentZid = vi.fn();
+						store.saveMultilingualDataCopy = vi.fn();
+						store.setJsonObject = vi.fn();
+						store.setInitialized = vi.fn();
+						store.fetchZids = vi.fn().mockResolvedValue();
 						const Z1234 = {
 							Z1K1: 'Z2',
 							Z2K1: { Z1K1: 'Z6', Z6K1: 'Z1234' },
@@ -1605,8 +1603,8 @@ describe( 'zobject Pinia store', () => {
 								}
 							}
 						};
-						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( function () {
+						const getMock = vi.fn().mockResolvedValueOnce( mockApiResponse );
+						mw.Api = vi.fn( function () {
 							return { get: getMock };
 						} );
 
@@ -1627,10 +1625,10 @@ describe( 'zobject Pinia store', () => {
 
 			describe( 'initializeEvaluateFunction', () => {
 				it( 'initializes evaluate function call page', async () => {
-					store.setCurrentZid = jest.fn();
-					store.setJsonObject = jest.fn();
-					store.changeTypeByKeyPath = jest.fn().mockResolvedValue();
-					store.setInitialized = jest.fn();
+					store.setCurrentZid = vi.fn();
+					store.setJsonObject = vi.fn();
+					store.changeTypeByKeyPath = vi.fn().mockResolvedValue();
+					store.setInitialized = vi.fn();
 
 					const expectedSetJsonObject = {
 						namespace: Constants.STORED_OBJECTS.FUNCTION_CALL,
@@ -1962,7 +1960,7 @@ describe( 'zobject Pinia store', () => {
 
 		describe( 'changeTypeByKeyPath', () => {
 			beforeEach( () => {
-				store.fetchZids = jest.fn();
+				store.fetchZids = vi.fn();
 				store.jsonObject.main = canonicalToHybrid( {
 					Z2K2: [
 						'Z1',
@@ -1977,7 +1975,7 @@ describe( 'zobject Pinia store', () => {
 
 				// Create blank string, in canonical form
 				Object.defineProperty( store, 'createObjectByType', {
-					value: jest.fn( () => '' )
+					value: vi.fn( () => '' )
 				} );
 			} );
 
@@ -2046,14 +2044,14 @@ describe( 'zobject Pinia store', () => {
 
 			it( 'requests all new zids', () => {
 				Object.defineProperty( store, 'createObjectByType', {
-					value: jest.fn( () => ( {
+					value: vi.fn( () => ( {
 						Z1K1: 'Z10001',
 						Z10001K1: { Z1K1: 'Z40', Z40K1: 'Z41' },
 						Z10001K2: { Z1K1: 'Z60', Z60K1: 'Z1002' }
 					} ) )
 				} );
 
-				store.fetchZids = jest.fn().mockResolvedValue();
+				store.fetchZids = vi.fn().mockResolvedValue();
 				store.changeTypeByKeyPath( {
 					keyPath: [ 'main', 'Z2K2', 2 ],
 					type: 'Z10001'
@@ -2477,7 +2475,7 @@ describe( 'zobject Pinia store', () => {
 					Z882K2: 'Z1'
 				} } );
 
-				store.fetchZids = jest.fn().mockResolvedValue();
+				store.fetchZids = vi.fn().mockResolvedValue();
 			} );
 
 			it( 'unsets current args and sets none if functionId is null or undefined', () => {
@@ -2497,7 +2495,7 @@ describe( 'zobject Pinia store', () => {
 
 			it( 'unsets current arguments and sets one argument for the given function', async () => {
 				Object.defineProperty( store, 'getInputsOfFunctionZid', {
-					value: jest.fn( () => [
+					value: vi.fn( () => [
 						{ Z1K1: 'Z17', Z17K1: 'Z4', Z17K2: 'Z881K1' }
 					] )
 				} );
@@ -2526,7 +2524,7 @@ describe( 'zobject Pinia store', () => {
 
 			it( 'sets three function arguments for the function If', async () => {
 				Object.defineProperty( store, 'getInputsOfFunctionZid', {
-					value: jest.fn( () => [
+					value: vi.fn( () => [
 						{ Z1K1: 'Z17', Z17K1: 'Z40', Z17K2: 'Z802K1' },
 						{ Z1K1: 'Z17', Z17K1: 'Z1', Z17K2: 'Z802K2' },
 						{ Z1K1: 'Z17', Z17K1: 'Z1', Z17K2: 'Z802K3' }
@@ -2558,11 +2556,11 @@ describe( 'zobject Pinia store', () => {
 			} );
 
 			it( 'makes no changes when the new function zid is the same as the old', () => {
-				store.setValueByKeyPath = jest.fn();
-				store.unsetPropertyByKeyPath = jest.fn();
+				store.setValueByKeyPath = vi.fn();
+				store.unsetPropertyByKeyPath = vi.fn();
 
 				Object.defineProperty( store, 'getInputsOfFunctionZid', {
-					value: jest.fn( () => [
+					value: vi.fn( () => [
 						{ Z1K1: 'Z17', Z17K1: 'Z1', Z17K2: 'Z882K1' },
 						{ Z1K1: 'Z17', Z17K1: 'Z1', Z17K2: 'Z882K2' }
 					] )
@@ -2629,7 +2627,7 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'fetches the function and then sets its arguments', async () => {
-					store.fetchZids = jest.fn( ( { zids } ) => {
+					store.fetchZids = vi.fn( ( { zids } ) => {
 						if ( zids.includes( 'Z10336' ) ) {
 							store.objects.Z10336 = { success: true, data: unstoredFunction };
 						}
@@ -2650,7 +2648,7 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'removes the old arguments before the function is fetched', () => {
-					store.fetchZids = jest.fn( () => new Promise( () => {} ) );
+					store.fetchZids = vi.fn( () => new Promise( () => {} ) );
 
 					store.setFunctionCallArguments( {
 						keyPath: [ 'main', 'Z2K2' ],
@@ -2666,7 +2664,7 @@ describe( 'zobject Pinia store', () => {
 				it( 'sets no arguments if the function call changes while the function is fetched', async () => {
 					// For example, a different function is selected before the fetch completes
 					let resolveFetch;
-					store.fetchZids = jest.fn( () => new Promise( ( resolve ) => {
+					store.fetchZids = vi.fn( () => new Promise( ( resolve ) => {
 						resolveFetch = resolve;
 					} ) );
 
@@ -2698,7 +2696,7 @@ describe( 'zobject Pinia store', () => {
 						Z14K2: { Z1K1: 'Z7', Z7K1: 'Z802', Z802K1: { Z1K1: 'Z7', Z7K1: 'Z10336' } }
 					} } );
 					let resolveFetch;
-					store.fetchZids = jest.fn( () => new Promise( ( resolve ) => {
+					store.fetchZids = vi.fn( () => new Promise( ( resolve ) => {
 						resolveFetch = resolve;
 					} ) );
 
@@ -2724,7 +2722,7 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'removes the old arguments and sets none if the function does not exist', async () => {
-					store.fetchZids = jest.fn( () => {
+					store.fetchZids = vi.fn( () => {
 						store.objects.Z10336 = { success: false, data: {} };
 						return Promise.resolve();
 					} );
@@ -2742,7 +2740,7 @@ describe( 'zobject Pinia store', () => {
 				} );
 
 				it( 'removes the old arguments and sets none if the fetch is rejected', async () => {
-					store.fetchZids = jest.fn().mockRejectedValue( new Error( 'Network error' ) );
+					store.fetchZids = vi.fn().mockRejectedValue( new Error( 'Network error' ) );
 
 					await expect( store.setFunctionCallArguments( {
 						keyPath: [ 'main', 'Z2K2' ],
@@ -2798,7 +2796,7 @@ describe( 'zobject Pinia store', () => {
 					Z7K1: 'Z882',
 					Z882K1: 'Z6'
 				} } );
-				store.fetchZids = jest.fn().mockResolvedValue();
+				store.fetchZids = vi.fn().mockResolvedValue();
 			} );
 
 			it( 'adds the missing arguments and does not change the existing ones', async () => {
@@ -2843,7 +2841,7 @@ describe( 'zobject Pinia store', () => {
 
 			beforeEach( () => {
 				Object.defineProperty( store, 'createObjectByType', {
-					value: jest.fn( ( payload ) => payload.type === 'Z16' ? blankCode : blankComposition )
+					value: vi.fn( ( payload ) => payload.type === 'Z16' ? blankCode : blankComposition )
 				} );
 			} );
 

@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { setActivePinia, createPinia } = require( 'pinia' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { setActivePinia, createPinia } from 'pinia';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'clipboard Pinia store', () => {
 	let store;
@@ -47,11 +45,11 @@ describe( 'clipboard Pinia store', () => {
 			beforeEach( () => {
 				store.clipboardItems = [];
 				// Mock mw.storage.get
-				mw.storage = { get: jest.fn().mockReturnValue( JSON.stringify( stored ) ) };
+				mw.storage = { get: vi.fn().mockReturnValue( JSON.stringify( stored ) ) };
 				// Spy on window.addEventListener
-				addEventListenerSpy = jest.spyOn( window, 'addEventListener' );
+				addEventListenerSpy = vi.spyOn( window, 'addEventListener' );
 				// Mock other store actions
-				store.fetchZids = jest.fn();
+				store.fetchZids = vi.fn();
 			} );
 
 			it( 'initializes the clipboard store with the localStorage content', () => {
@@ -109,18 +107,18 @@ describe( 'clipboard Pinia store', () => {
 				};
 
 				store.clipboardItems = [];
-				store.fetchZids = jest.fn();
+				store.fetchZids = vi.fn();
 
 				Object.defineProperty( store, 'getResolvingType', {
-					value: jest.fn().mockReturnValue( 'Z6' )
+					value: vi.fn().mockReturnValue( 'Z6' )
 				} );
 				Object.defineProperty( store, 'getLabelData', {
-					value: jest.fn().mockImplementation( ( zid ) => ( {
+					value: vi.fn().mockImplementation( ( zid ) => ( {
 						label: mockLabels[ zid ] || zid
 					} ) )
 				} );
 				Object.defineProperty( store, 'isAbstractContent', {
-					value: jest.fn().mockReturnValue( false )
+					value: vi.fn().mockReturnValue( false )
 				} );
 				Object.defineProperty( store, 'getCurrentZObjectType', {
 					value: 'Z14'
@@ -130,7 +128,7 @@ describe( 'clipboard Pinia store', () => {
 				} );
 
 				// Mock mw.storage.set
-				mw.storage = { set: jest.fn() };
+				mw.storage = { set: vi.fn() };
 			} );
 
 			it( 'copies one value to the clipboard when empty', () => {
@@ -178,7 +176,7 @@ describe( 'clipboard Pinia store', () => {
 			it( 'copies another value to the clipboard', () => {
 				// Set as abstract content to test different event data
 				Object.defineProperty( store, 'isAbstractContent', {
-					value: jest.fn().mockReturnValue( true )
+					value: vi.fn().mockReturnValue( true )
 				} );
 
 				store.clipboardItems = [ {
@@ -240,7 +238,7 @@ describe( 'clipboard Pinia store', () => {
 
 			it( 'copies a partially blank object to the clipboard', () => {
 				Object.defineProperty( store, 'getResolvingType', {
-					value: jest.fn().mockReturnValue( undefined )
+					value: vi.fn().mockReturnValue( undefined )
 				} );
 
 				const payload = {
@@ -283,7 +281,7 @@ describe( 'clipboard Pinia store', () => {
 		describe( 'clearClipboard', () => {
 			it( 'clears the clipboard in the Pinia store and local storage', () => {
 				store.clipboardItems = [ { itemId: 'one' }, { itemId: 'two' } ];
-				mw.storage = { set: jest.fn() };
+				mw.storage = { set: vi.fn() };
 
 				store.clearClipboard();
 
@@ -425,7 +423,7 @@ describe( 'clipboard Pinia store', () => {
 					} );
 					// Mock: Target function has three arguments:
 					Object.defineProperty( store, 'getInputsOfFunctionZid', {
-						value: jest.fn( () => [
+						value: vi.fn( () => [
 							{ Z1K1: 'Z17', Z17K2: 'Z999K1' },
 							{ Z1K1: 'Z17', Z17K2: 'Z999K2' },
 							{ Z1K1: 'Z17', Z17K2: 'Z999K3' }

@@ -4,14 +4,12 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPreviewFragment = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewFragment.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPreviewFragment from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreviewFragment.vue';
 
 const keyPath = 'abstractwiki.sections.Q8776414.fragments.1';
 const fragmentHash = 'somegood#';
@@ -43,15 +41,15 @@ describe( 'AbstractPreviewFragment', () => {
 		store = useMainStore();
 
 		store.sanitiseHtml.mockImplementation( ( html ) => Promise.resolve( html ) );
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
-		store.getFragmentPreview = jest.fn().mockReturnValue( undefined );
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
+		store.getFragmentPreview = vi.fn().mockReturnValue( undefined );
 		store.getPreviewLanguageZid = 'Z1002';
 		store.getLabelData = createLabelDataMock( {
 			Z500: 'Some unknown error'
 		} );
 		store.getAbstractWikiId = 'Q42';
 		store.getUserLangCode = 'en';
-		store.getZObjectByKeyPath = jest.fn().mockReturnValue( {
+		store.getZObjectByKeyPath = vi.fn().mockReturnValue( {
 			Z1K1: 'Z7',
 			Z7K1: 'Z10000',
 			Z10000K1: { Z1K1: 'Z18', Z18K1: 'Z825K1' },
@@ -60,9 +58,9 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		store.getHighlightedFragment = undefined;
-		store.setHighlightedFragment = jest.fn();
+		store.setHighlightedFragment = vi.fn();
 		store.getSelectedFragment = undefined;
-		store.setSelectedFragment = jest.fn();
+		store.setSelectedFragment = vi.fn();
 	} );
 
 	afterEach( () => {
@@ -94,7 +92,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'requests a preview when the fragment changes to a hash without a preview', async () => {
-		store.getFragmentPreview = jest.fn( ( hash ) => ( hash === fragmentHash ?
+		store.getFragmentPreview = vi.fn( ( hash ) => ( hash === fragmentHash ?
 			{ isLoading: false, isPending: false, hasError: false, html: '<p>Text</p>' } :
 			undefined
 		) );
@@ -106,7 +104,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'does not request a preview when the fragment changes to one without a hash', async () => {
-		store.getFragmentPreview = jest.fn( ( hash ) => ( hash === fragmentHash ?
+		store.getFragmentPreview = vi.fn( ( hash ) => ( hash === fragmentHash ?
 			{ isLoading: false, isPending: false, hasError: false, html: '<p>Text</p>' } :
 			undefined
 		) );
@@ -130,7 +128,7 @@ describe( 'AbstractPreviewFragment', () => {
 	// ================
 
 	it( 'renders pending label when preview is pending', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			isLoading: false,
 			isPending: true,
 			hasError: false,
@@ -143,7 +141,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'renders retry button when preview is pending', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			isLoading: false,
 			isPending: true,
 			hasError: false,
@@ -157,7 +155,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'emits retry when retry button is clicked on pending fragment', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			isLoading: false,
 			isPending: true,
 			hasError: false,
@@ -175,7 +173,7 @@ describe( 'AbstractPreviewFragment', () => {
 	// =======
 
 	it( 'renders progress indicator when preview is being rendered', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			isLoading: true,
 			isPending: false,
 			hasError: false,
@@ -192,7 +190,7 @@ describe( 'AbstractPreviewFragment', () => {
 	// ==============
 
 	it( 'renders fragment output html when preview is available', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '<p>A very bold fragment</p>',
 			hasError: false,
 			error: null,
@@ -209,7 +207,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'renders error message when preview has text error', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -231,8 +229,8 @@ describe( 'AbstractPreviewFragment', () => {
 	it( 'renders html error message when error type has error message key', async () => {
 		const htmlErrorMessage = 'Some <b>error message</b>';
 		store.sanitiseHtml.mockResolvedValue( htmlErrorMessage );
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( htmlErrorMessage );
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( htmlErrorMessage );
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -266,7 +264,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'renders warning message when preview has warning', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -285,7 +283,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'renders retry button when error has retry=true', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -311,10 +309,10 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'renders error message when preview has i18n+zerror error', async () => {
-		store.getLabelData = jest.fn().mockImplementation( ( zid ) => ( {
+		store.getLabelData = vi.fn().mockImplementation( ( zid ) => ( {
 			label: zid === 'Z555' ? 'Some zerror happened' : zid
 		} ) );
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -335,7 +333,7 @@ describe( 'AbstractPreviewFragment', () => {
 	} );
 
 	it( 'renders the error params as message parameters when the error has them', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -389,22 +387,22 @@ describe( 'AbstractPreviewFragment', () => {
 		 * @return {Promise}
 		 */
 		function setPreview( preview ) {
-			store.getFragmentPreview = jest.fn().mockReturnValue( preview );
+			store.getFragmentPreview = vi.fn().mockReturnValue( preview );
 			return wrapper.vm.$nextTick();
 		}
 
 		beforeEach( () => {
-			jest.useFakeTimers();
-			store.getFragmentPreview = jest.fn().mockReturnValue( busyPreview() );
+			vi.useFakeTimers();
+			store.getFragmentPreview = vi.fn().mockReturnValue( busyPreview() );
 		} );
 
 		afterEach( () => {
 			wrapper.unmount();
-			jest.useRealTimers();
+			vi.useRealTimers();
 		} );
 
 		it( 'keeps the notice, without the progress indicator, while the fragment loads', () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( busyPreview( { isLoading: true } ) );
+			store.getFragmentPreview = vi.fn().mockReturnValue( busyPreview( { isLoading: true } ) );
 
 			wrapper = renderFragment();
 
@@ -422,10 +420,10 @@ describe( 'AbstractPreviewFragment', () => {
 		it( 'emits retry after the delay that the notice states', () => {
 			wrapper = renderFragment();
 
-			jest.advanceTimersByTime( delay - 1 );
+			vi.advanceTimersByTime( delay - 1 );
 			expect( wrapper.emitted( 'retry' ) ).toBeFalsy();
 
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 			expect( wrapper.emitted( 'retry' ) ).toHaveLength( 1 );
 		} );
 
@@ -433,10 +431,10 @@ describe( 'AbstractPreviewFragment', () => {
 			wrapper = renderFragment();
 
 			// Nothing handles the event, so the fragment still waits and is not loading
-			jest.advanceTimersByTime( delay );
+			vi.advanceTimersByTime( delay );
 			expect( wrapper.emitted( 'retry' ) ).toHaveLength( 1 );
 
-			jest.advanceTimersByTime( delay );
+			vi.advanceTimersByTime( delay );
 			expect( wrapper.emitted( 'retry' ) ).toHaveLength( 2 );
 		} );
 
@@ -444,33 +442,33 @@ describe( 'AbstractPreviewFragment', () => {
 			wrapper = renderFragment();
 			await setPreview( busyPreview( { isLoading: true } ) );
 
-			jest.advanceTimersByTime( delay * 2 );
+			vi.advanceTimersByTime( delay * 2 );
 			expect( wrapper.emitted( 'retry' ) ).toBeFalsy();
 		} );
 
 		it( 'starts the delay again when a request ends with the notice', async () => {
 			wrapper = renderFragment();
 			await setPreview( busyPreview( { isLoading: true } ) );
-			jest.advanceTimersByTime( delay / 2 );
+			vi.advanceTimersByTime( delay / 2 );
 
 			// The request ends: the fragment still waits for the service
 			await setPreview( busyPreview() );
 
-			jest.advanceTimersByTime( delay - 1 );
+			vi.advanceTimersByTime( delay - 1 );
 			expect( wrapper.emitted( 'retry' ) ).toBeFalsy();
-			jest.advanceTimersByTime( 1 );
+			vi.advanceTimersByTime( 1 );
 			expect( wrapper.emitted( 'retry' ) ).toHaveLength( 1 );
 		} );
 
 		it( 'starts the delay again when the fragment changes', async () => {
 			wrapper = renderFragment();
-			jest.advanceTimersByTime( delay / 2 );
+			vi.advanceTimersByTime( delay / 2 );
 
 			await wrapper.setProps( { fragmentHash: 'someother#' } );
 
-			jest.advanceTimersByTime( delay / 2 );
+			vi.advanceTimersByTime( delay / 2 );
 			expect( wrapper.emitted( 'retry' ) ).toBeFalsy();
-			jest.advanceTimersByTime( delay / 2 );
+			vi.advanceTimersByTime( delay / 2 );
 			expect( wrapper.emitted( 'retry' ) ).toHaveLength( 1 );
 		} );
 
@@ -485,22 +483,22 @@ describe( 'AbstractPreviewFragment', () => {
 				isUnavailable: false
 			} );
 
-			jest.advanceTimersByTime( delay * 2 );
+			vi.advanceTimersByTime( delay * 2 );
 			expect( wrapper.emitted( 'retry' ) ).toBeFalsy();
 		} );
 
 		it( 'stops its timer when it unmounts', () => {
 			wrapper = renderFragment();
-			const timerCount = jest.getTimerCount();
+			const timerCount = vi.getTimerCount();
 
 			wrapper.unmount();
 
-			expect( jest.getTimerCount() ).toBe( timerCount - 1 );
+			expect( vi.getTimerCount() ).toBe( timerCount - 1 );
 		} );
 	} );
 
 	it( 'emits retry when fragment preview becomes blank', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '<em>Old fragment in italics</em>',
 			hasError: false,
 			error: null,
@@ -513,7 +511,7 @@ describe( 'AbstractPreviewFragment', () => {
 
 		expect( wrapper.emitted( 'retry' ) ).toBeFalsy();
 
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			isBlank: true, /* changed! */
 			isLoading: false
 		} );
@@ -523,10 +521,10 @@ describe( 'AbstractPreviewFragment', () => {
 
 	it( 'renders replicate in Wikifunctions link when fragment fails', async () => {
 
-		jest.useFakeTimers();
-		jest.setSystemTime( new Date( '2026-08-31T12:00:00Z' ) );
+		vi.useFakeTimers();
+		vi.setSystemTime( new Date( '2026-08-31T12:00:00Z' ) );
 
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			html: '',
 			hasError: true,
 			error: {
@@ -568,12 +566,12 @@ describe( 'AbstractPreviewFragment', () => {
 			}
 		} );
 
-		jest.useRealTimers();
+		vi.useRealTimers();
 	} );
 
 	describe( 'replicate in Wikifunctions link length', () => {
 		beforeEach( () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				html: '',
 				hasError: true,
 				error: {
@@ -587,7 +585,7 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		function mockFragmentWithArgument( value ) {
-			store.getZObjectByKeyPath = jest.fn().mockReturnValue( {
+			store.getZObjectByKeyPath = vi.fn().mockReturnValue( {
 				Z1K1: 'Z7',
 				Z7K1: 'Z10000',
 				Z10000K1: value
@@ -654,7 +652,7 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		it( 'sets highlight when the keyboard moves the focus into the fragment', async () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				html: '<a href="#">Link</a>',
 				isLoading: false
 			} );
@@ -690,7 +688,7 @@ describe( 'AbstractPreviewFragment', () => {
 		it( 'keeps highlight when the focus leaves while the mouse is on the fragment', async () => {
 			wrapper = renderFragment();
 			const fragment = wrapper.find( '.ext-wikilambda-app-abstract-preview-fragment' );
-			fragment.element.matches = jest.fn( ( selector ) => selector === ':hover' );
+			fragment.element.matches = vi.fn( ( selector ) => selector === ':hover' );
 
 			await fragment.trigger( 'focusout' );
 
@@ -738,7 +736,7 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		it( 'does not select the fragment on a click on a link or a button', async () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				html: '<a href="#">Link</a><button type="button">Reference</button>',
 				isLoading: false
 			} );
@@ -751,7 +749,7 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		it( 'selects the fragment when the keyboard moves the focus into it', async () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				html: '<a href="#">Link</a>',
 				isLoading: false
 			} );
@@ -778,7 +776,7 @@ describe( 'AbstractPreviewFragment', () => {
 		it( 'selects the fragment on any focus in a browser without :focus-visible', async () => {
 			wrapper = renderFragment();
 			const fragment = wrapper.find( '.ext-wikilambda-app-abstract-preview-fragment' );
-			fragment.element.matches = jest.fn( () => {
+			fragment.element.matches = vi.fn( () => {
 				throw new SyntaxError( 'Unknown pseudo-class' );
 			} );
 
@@ -791,7 +789,7 @@ describe( 'AbstractPreviewFragment', () => {
 			// The fragment moves into view only at desktop width
 			window.innerWidth = Constants.BREAKPOINTS.DESKTOP;
 			wrapper = renderFragment();
-			const scrollIntoView = jest.fn();
+			const scrollIntoView = vi.fn();
 			wrapper.find( '.ext-wikilambda-app-abstract-preview-fragment' )
 				.element.scrollIntoView = scrollIntoView;
 
@@ -808,8 +806,8 @@ describe( 'AbstractPreviewFragment', () => {
 	describe( 'provenance popover', () => {
 		beforeEach( () => {
 			store.getProvenanceFragment = undefined;
-			store.setProvenanceFragment = jest.fn();
-			store.clearFreshRequestError = jest.fn();
+			store.setProvenanceFragment = vi.fn();
+			store.clearFreshRequestError = vi.fn();
 		} );
 
 		it( 'does not show the popover when another fragment has it open', () => {
@@ -821,7 +819,7 @@ describe( 'AbstractPreviewFragment', () => {
 
 		it( 'shows the popover, pointing at the fragment, when it is opened for this fragment', async () => {
 			const preview = { html: '<p>Some text</p>', metadata: null, renderDate: null };
-			store.getFragmentPreview = jest.fn().mockReturnValue( preview );
+			store.getFragmentPreview = vi.fn().mockReturnValue( preview );
 			store.getProvenanceFragment = keyPath;
 			wrapper = renderFragment();
 			// The anchor is a template ref, which is set once the fragment has mounted
@@ -837,7 +835,7 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		it( 'does not show the popover when the generated text under the fragment shows it', async () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( { html: '<p>Some text</p>' } );
+			store.getFragmentPreview = vi.fn().mockReturnValue( { html: '<p>Some text</p>' } );
 			store.getProvenanceFragment = keyPath;
 			wrapper = renderFragment( { hideProvenance: true } );
 			await wrapper.vm.$nextTick();
@@ -846,11 +844,11 @@ describe( 'AbstractPreviewFragment', () => {
 		} );
 
 		it( 'points at the first element with a width when the fragment itself has none, e.g. an infobox', async () => {
-			store.getFragmentPreview = jest.fn().mockReturnValue( {
+			store.getFragmentPreview = vi.fn().mockReturnValue( {
 				html: '<table class="infobox"><tr><td>Infobox</td></tr></table>'
 			} );
 			const widthOf = ( element ) => ( element.tagName === 'TABLE' || element.tagName === 'TD' ) ? 200 : 0;
-			const getRect = jest.spyOn( HTMLElement.prototype, 'getBoundingClientRect' )
+			const getRect = vi.spyOn( HTMLElement.prototype, 'getBoundingClientRect' )
 				.mockImplementation( function () {
 					return { width: widthOf( this ) };
 				} );
@@ -865,8 +863,8 @@ describe( 'AbstractPreviewFragment', () => {
 
 		it( 'points at the new element when the generated text changes', async () => {
 			const preview = { html: '<table><tr><td>Old</td></tr></table>' };
-			store.getFragmentPreview = jest.fn( () => preview );
-			const getRect = jest.spyOn( HTMLElement.prototype, 'getBoundingClientRect' )
+			store.getFragmentPreview = vi.fn( () => preview );
+			const getRect = vi.spyOn( HTMLElement.prototype, 'getBoundingClientRect' )
 				.mockImplementation( function () {
 					return { width: this.tagName === 'TABLE' ? 200 : 0 };
 				} );
@@ -876,7 +874,7 @@ describe( 'AbstractPreviewFragment', () => {
 			const oldTable = wrapper.find( 'table' ).element;
 
 			// e.g. after "Run with latest data"
-			store.getFragmentPreview = jest.fn( () => ( { html: '<table><tr><td>New</td></tr></table>' } ) );
+			store.getFragmentPreview = vi.fn( () => ( { html: '<table><tr><td>New</td></tr></table>' } ) );
 			await wrapper.vm.$nextTick();
 			await wrapper.vm.$nextTick();
 
@@ -900,7 +898,7 @@ describe( 'AbstractPreviewFragment', () => {
 
 		it( 'gives the popover the state of a fresh render request (T441584)', async () => {
 			const freshRequest = { isLoading: true, error: null };
-			store.getFreshRequest = jest.fn().mockReturnValue( freshRequest );
+			store.getFreshRequest = vi.fn().mockReturnValue( freshRequest );
 			store.getProvenanceFragment = keyPath;
 			wrapper = renderFragment();
 			await wrapper.vm.$nextTick();

@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const DialogItemList = require( '../../../../resources/ext.wikilambda.app/components/base/DialogItemList.vue' );
+import { mount } from '@vue/test-utils';
+import DialogItemList from '../../../../resources/ext.wikilambda.app/components/base/DialogItemList.vue';
 
 describe( 'DialogItemList', () => {
 	const groups = [

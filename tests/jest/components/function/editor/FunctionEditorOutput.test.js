@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const FunctionEditorOutput = require( '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditorOutput.vue' );
+import { shallowMount } from '@vue/test-utils';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import FunctionEditorOutput from '../../../../../resources/ext.wikilambda.app/components/function/editor/FunctionEditorOutput.vue';
 
 describe( 'FunctionEditorOutput', () => {
 	let store;

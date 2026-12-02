@@ -1,12 +1,10 @@
 /*!
  * WikiLambda unit test suite for the useShareUrl composable.
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../fixtures/location.js' );
-const useShareUrl = require( '../../../resources/ext.wikilambda.app/composables/useShareUrl.js' );
-const urlUtils = require( '../../../resources/ext.wikilambda.app/utils/urlUtils.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import { mockWindowLocation, restoreWindowLocation } from '../fixtures/location.js';
+import useShareUrl from '../../../resources/ext.wikilambda.app/composables/useShareUrl.js';
+import urlUtils from '../../../resources/ext.wikilambda.app/utils/urlUtils.js';
 
 describe( 'useShareUrl', () => {
 	let share;

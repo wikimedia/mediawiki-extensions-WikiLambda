@@ -4,17 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const {
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import {
 	canonicalToHybrid,
 	hybridToCanonical
-} = require( '../../../../resources/ext.wikilambda.app/utils/schemata.js' );
+} from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
 
 describe( 'factory Pinia store', () => {
 	let store;
@@ -34,7 +32,7 @@ describe( 'factory Pinia store', () => {
 		describe( 'createObjectByType', () => {
 			beforeEach( () => {
 				Object.defineProperty( store, 'isCustomEnum', {
-					value: jest.fn( ( zid ) => zid === 'Z30000' )
+					value: vi.fn( ( zid ) => zid === 'Z30000' )
 				} );
 				Object.defineProperty( store, 'getUserLangZid', {
 					value: 'Z1003'
@@ -50,7 +48,7 @@ describe( 'factory Pinia store', () => {
 						Z10001: { Z2K2: { Z1K1: 'Z4', Z4K2: [ 'Z3', { Z1K1: 'Z3', Z3K1: 'Z10001', Z3K2: 'Z10001K1' } ] } }
 					};
 					Object.defineProperty( store, 'getStoredObject', {
-						value: jest.fn( ( zid ) => types[ zid ] )
+						value: vi.fn( ( zid ) => types[ zid ] )
 					} );
 
 					const payload = { type: 'Z10001' };
@@ -70,7 +68,7 @@ describe( 'factory Pinia store', () => {
 						Z20003: { Z2K2: { Z1K1: 'Z4', Z4K2: [ 'Z3', { Z1K1: 'Z3', Z3K1: 'Z20002', Z3K2: 'Z20003K1' } ] } }
 					};
 					Object.defineProperty( store, 'getStoredObject', {
-						value: jest.fn( ( zid ) => types[ zid ] )
+						value: vi.fn( ( zid ) => types[ zid ] )
 					} );
 
 					const payload = { type: 'Z20001' };
@@ -99,7 +97,7 @@ describe( 'factory Pinia store', () => {
 						] } }
 					};
 					Object.defineProperty( store, 'getStoredObject', {
-						value: jest.fn( ( zid ) => types[ zid ] )
+						value: vi.fn( ( zid ) => types[ zid ] )
 					} );
 
 					const payload = { type: 'Z20004' };
@@ -335,10 +333,10 @@ describe( 'factory Pinia store', () => {
 
 				beforeEach( () => {
 					Object.defineProperty( store, 'isWikidataEnum', {
-						value: jest.fn( () => true )
+						value: vi.fn( () => true )
 					} );
 					Object.defineProperty( store, 'getTypeOfWikidataEnum', {
-						value: jest.fn( () => 'Z6095' )
+						value: vi.fn( () => 'Z6095' )
 					} );
 				} );
 
@@ -1102,7 +1100,7 @@ describe( 'factory Pinia store', () => {
 						] } }
 					};
 					Object.defineProperty( store, 'getStoredObject', {
-						value: jest.fn( ( zid ) => types[ zid ] )
+						value: vi.fn( ( zid ) => types[ zid ] )
 					} );
 
 					const payload = { type: Constants.Z_KEY };
@@ -1125,7 +1123,7 @@ describe( 'factory Pinia store', () => {
 						] } }
 					};
 					Object.defineProperty( store, 'getStoredObject', {
-						value: jest.fn( ( zid ) => types[ zid ] )
+						value: vi.fn( ( zid ) => types[ zid ] )
 					} );
 
 					const payload = { type: Constants.Z_MULTILINGUALSTRINGSET };
@@ -1155,10 +1153,10 @@ describe( 'factory Pinia store', () => {
 						Z30000: { Z2K2: { Z1K1: 'Z4', Z4K2: [ 'Z3', { Z1K1: 'Z3', Z3K1: 'Z30000', Z3K2: 'Z30000K1' } ] } }
 					};
 					Object.defineProperty( store, 'getStoredObject', {
-						value: jest.fn( ( zid ) => types[ zid ] )
+						value: vi.fn( ( zid ) => types[ zid ] )
 					} );
 					Object.defineProperty( store, 'isCustomEnum', {
-						value: jest.fn( () => true )
+						value: vi.fn( () => true )
 					} );
 				} );
 
@@ -1187,7 +1185,7 @@ describe( 'factory Pinia store', () => {
 
 			describe( 'preset argument references when abstract content', () => {
 				beforeEach( () => {
-					store.isAbstractContent = jest.fn().mockReturnValue( true );
+					store.isAbstractContent = vi.fn().mockReturnValue( true );
 					Object.defineProperty( store, 'getAbstractWikiId', {
 						value: 'Q7197'
 					} );

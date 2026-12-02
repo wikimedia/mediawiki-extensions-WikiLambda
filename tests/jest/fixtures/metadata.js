@@ -423,7 +423,7 @@ const metadataFunctionCalls = convertSetToMap( {
 	cachedFunctionCallPairCounts: [ 'Z6', '(top level) → Z10000: 1' ]
 } );
 
-module.exports = {
+export {
 	metadataBasic,
 	metadataErrors,
 	metadataMaliciousError,

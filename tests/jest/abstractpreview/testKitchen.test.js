@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { flushPromises } = require( '@vue/test-utils' );
-const testKitchen = require( '../../../resources/ext.wikilambda.abstractpreview/testKitchen.js' );
+import { flushPromises } from '@vue/test-utils';
+import testKitchen from '../../../resources/ext.wikilambda.abstractpreview/testKitchen.js';
 
 describe( 'ext.wikilambda.abstractpreview testKitchen', () => {
 	let instrument;

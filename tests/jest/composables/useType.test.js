@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const loadComposable = require( '../helpers/loadComposable.js' );
-const useType = require( '../../../resources/ext.wikilambda.app/composables/useType.js' );
+import loadComposable from '../helpers/loadComposable.js';
+import useType from '../../../resources/ext.wikilambda.app/composables/useType.js';
 
 describe( 'useType', () => {
 	let type;

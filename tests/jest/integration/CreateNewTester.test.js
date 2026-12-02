@@ -4,16 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { fireEvent, render, waitFor } from '@testing-library/vue';
+import { within } from '@testing-library/dom';
 
-const { fireEvent, render, waitFor } = require( '@testing-library/vue' );
-const { within } = require( '@testing-library/dom' );
-require( '@testing-library/jest-dom' );
-
-const App = require( '../../../resources/ext.wikilambda.app/components/App.vue' );
-const { clickMenuOption } = require( './helpers/interactionHelpers.js' );
-const { runSetup, runTeardown } = require( './helpers/testEditorTestHelpers.js' );
-const expectedNewTesterPostedToApi = require( './objects/expectedNewTesterPostedToApi.js' );
+import App from '../../../resources/ext.wikilambda.app/components/App.vue';
+import { clickMenuOption } from './helpers/interactionHelpers.js';
+import { runSetup, runTeardown } from './helpers/testEditorTestHelpers.js';
+import expectedNewTesterPostedToApi from './objects/expectedNewTesterPostedToApi.js';
 
 describe( 'WikiLambda frontend, on zobject-editor view', () => {
 	let apiPostWithEditTokenMock;

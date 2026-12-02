@@ -4,17 +4,15 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { createPinia } from 'pinia';
+import * as vueTestUtils from '@vue/test-utils';
 
-const { createPinia } = require( 'pinia' );
-const vueTestUtils = require( '@vue/test-utils' );
-
-const ApiMock = require( './apiMock.js' );
-const apiGetMock = require( './apiGetMock.js' );
-const mockMWConfigGet = require( './mwConfigMock.js' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const { buildUrl } = require( '../../helpers/urlHelpers.js' );
-const { mockWindowLocation, restoreWindowLocation } = require( '../../fixtures/location.js' );
+import ApiMock from './apiMock.js';
+import * as apiGetMock from './apiGetMock.js';
+import mockMWConfigGet from './mwConfigMock.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { buildUrl } from '../../helpers/urlHelpers.js';
+import { mockWindowLocation, restoreWindowLocation } from '../../fixtures/location.js';
 
 const lookupZObjectTypeLabels = new ApiMock(
 	apiGetMock.typeLabelsFunctionEditor,
@@ -53,7 +51,7 @@ const runSetup = function ( pageConfig ) {
 	el.id = 'ext-wikilambda-app';
 	document.body.appendChild( el );
 
-	jest.useFakeTimers();
+	vi.useFakeTimers();
 
 	const url = buildUrl( new window.mw.Title( pageConfig.title ).getUrl( pageConfig.queryParams ) );
 	mockWindowLocation( url );
@@ -63,13 +61,13 @@ const runSetup = function ( pageConfig ) {
 	// Configure the Vue test utils to use our store
 	vueTestUtils.config.global.plugins = [ global.store ];
 
-	const apiPostWithEditTokenMock = jest.fn( () => Promise.resolve( {
+	const apiPostWithEditTokenMock = vi.fn( () => Promise.resolve( {
 		wikilambda_edit: {
 			page: 'newPage'
 		}
 	} ) );
 
-	mw.Api = jest.fn( function () {
+	mw.Api = vi.fn( function () {
 		return {
 			postWithEditToken: apiPostWithEditTokenMock,
 			get: apiGetMock.createMockApi( [
@@ -102,11 +100,11 @@ const runSetup = function ( pageConfig ) {
 const runTeardown = () => {
 	restoreWindowLocation();
 	document.body.outerHTML = '';
-	jest.runOnlyPendingTimers();
-	jest.useRealTimers();
+	vi.runOnlyPendingTimers();
+	vi.useRealTimers();
 };
 
-module.exports = {
-	runSetup: runSetup,
-	runTeardown: runTeardown
+export {
+	runSetup,
+	runTeardown
 };

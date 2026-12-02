@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { waitFor } = require( '@testing-library/vue' );
-const { shallowMount } = require( '@vue/test-utils' );
-const createGettersWithFunctionsMock = require( '../../helpers/getterHelpers.js' ).createGettersWithFunctionsMock;
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZTester = require( '../../../../resources/ext.wikilambda.app/components/types/ZTester.vue' );
+import { waitFor } from '@testing-library/vue';
+import { shallowMount } from '@vue/test-utils';
+import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZTester from '../../../../resources/ext.wikilambda.app/components/types/ZTester.vue';
 
 // General use
 const keyPath = 'main.Z2K2';
@@ -79,7 +77,7 @@ describe( 'ZTester', () => {
 		store.getLabelData = createLabelDataMock();
 		store.getStoredObject = createGettersWithFunctionsMock();
 		store.isCreateNewPage = false;
-		store.fetchZids = jest.fn().mockResolvedValue();
+		store.fetchZids = vi.fn().mockResolvedValue();
 	} );
 
 	describe( 'in view mode', () => {
@@ -197,7 +195,7 @@ describe( 'ZTester', () => {
 
 		beforeEach( () => {
 			store.isCreateNewPage = true;
-			store.getStoredObject = jest.fn().mockImplementation( ( zid ) => storedObjects[ zid ] || undefined );
+			store.getStoredObject = vi.fn().mockImplementation( ( zid ) => storedObjects[ zid ] || undefined );
 		} );
 
 		it( 'sets test call and validation on initialize', async () => {
@@ -241,7 +239,7 @@ describe( 'ZTester', () => {
 				Z10000: { Z2K2: { Z1K1: 'Z8', Z8K2: typeZid } },
 				Z10001: { Z2K2: { Z1K1: 'Z4' } }
 			};
-			store.getStoredObject = jest.fn().mockImplementation( ( zid ) => storedNoEquality[ zid ] || undefined );
+			store.getStoredObject = vi.fn().mockImplementation( ( zid ) => storedNoEquality[ zid ] || undefined );
 
 			const wrapper = renderZTester( { edit: true } );
 

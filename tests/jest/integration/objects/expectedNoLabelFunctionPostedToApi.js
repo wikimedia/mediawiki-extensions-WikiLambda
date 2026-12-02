@@ -4,11 +4,9 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-
-module.exports = {
+export default {
 	[ Constants.Z_OBJECT_TYPE ]: Constants.Z_PERSISTENTOBJECT,
 	[ Constants.Z_PERSISTENTOBJECT_ID ]: {
 		[ Constants.Z_OBJECT_TYPE ]: Constants.Z_STRING,

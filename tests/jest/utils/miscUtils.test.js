@@ -5,16 +5,14 @@
  * @license MIT
  */
 
-'use strict';
-
-const {
+import {
 	getNestedProperty,
 	createConnectedItemsChangesSummaryMessage,
 	arraysAreEqual,
 	throttle,
 	sha256,
 	stabilize
-} = require( '../../../resources/ext.wikilambda.app/utils/miscUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/miscUtils.js';
 
 describe( 'miscUtils', () => {
 	describe( 'getNestedProperty', () => {
@@ -57,14 +55,14 @@ describe( 'miscUtils', () => {
 	describe( 'createConnectedItemsChangesSummaryMessage', () => {
 		beforeAll( () => {
 			// Mocking the global mw object
-			const textMock = jest.fn().mockReturnValue( 'Mocked message' );
-			const paramsMock = jest.fn().mockReturnValue( { text: textMock } );
-			const messageMock = jest.fn().mockReturnValue( { params: paramsMock } );
+			const textMock = vi.fn().mockReturnValue( 'Mocked message' );
+			const paramsMock = vi.fn().mockReturnValue( { text: textMock } );
+			const messageMock = vi.fn().mockReturnValue( { params: paramsMock } );
 
 			global.mw = {
 				message: messageMock,
 				language: {
-					listToText: jest.fn().mockImplementation( ( ZIDs ) => ZIDs.join( ', ' ) )
+					listToText: vi.fn().mockImplementation( ( ZIDs ) => ZIDs.join( ', ' ) )
 				}
 			};
 		} );
@@ -137,10 +135,10 @@ describe( 'miscUtils', () => {
 	} );
 
 	describe( 'throttle', () => {
-		jest.useFakeTimers();
+		vi.useFakeTimers();
 
 		it( 'should call the function at most once within the delay period', () => {
-			const func = jest.fn();
+			const func = vi.fn();
 			const throttledFunc = throttle( func, 1000 );
 
 			throttledFunc();
@@ -149,14 +147,14 @@ describe( 'miscUtils', () => {
 
 			expect( func ).toHaveBeenCalledTimes( 1 );
 
-			jest.advanceTimersByTime( 1000 );
+			vi.advanceTimersByTime( 1000 );
 			throttledFunc();
 
 			expect( func ).toHaveBeenCalledTimes( 2 );
 		} );
 
 		it( 'should call the function with the correct arguments', () => {
-			const func = jest.fn();
+			const func = vi.fn();
 			const throttledFunc = throttle( func, 1000 );
 
 			throttledFunc( 'arg1', 'arg2' );

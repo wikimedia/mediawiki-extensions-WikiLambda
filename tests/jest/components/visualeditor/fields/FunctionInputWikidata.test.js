@@ -1,12 +1,10 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const FunctionInputWikidata = require( '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputWikidata.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const { createGettersWithFunctionsMock } = require( '../../../helpers/getterHelpers.js' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import FunctionInputWikidata from '../../../../../resources/ext.wikilambda.app/components/visualeditor/fields/FunctionInputWikidata.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import { createGettersWithFunctionsMock } from '../../../helpers/getterHelpers.js';
 
 describe( 'FunctionInputWikidata', () => {
 	const entityType = Constants.Z_WIKIDATA_ITEM;
@@ -43,8 +41,8 @@ describe( 'FunctionInputWikidata', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.getWikidataEntityLabelData = createGettersWithFunctionsMock( { label } );
-		store.getWikidataEntityDataAsync = jest.fn().mockResolvedValue( entityData );
-		store.fetchWikidataEntitiesByType = jest.fn().mockResolvedValue();
+		store.getWikidataEntityDataAsync = vi.fn().mockResolvedValue( entityData );
+		store.fetchWikidataEntitiesByType = vi.fn().mockResolvedValue();
 		store.getDefaultValueForType = createGettersWithFunctionsMock( entityId );
 		store.hasDefaultValueForType = createGettersWithFunctionsMock( false );
 		store.getWikidataEntityFetchFailed = createGettersWithFunctionsMock( false );
@@ -124,7 +122,7 @@ describe( 'FunctionInputWikidata', () => {
 	} );
 
 	it( 'emits update event after fetch fallback when a value is selected', async () => {
-		store.getWikidataEntityDataAsync = jest.fn()
+		store.getWikidataEntityDataAsync = vi.fn()
 			.mockRejectedValueOnce( new Error( 'Not found' ) )
 			.mockResolvedValueOnce( entityData );
 
@@ -146,7 +144,7 @@ describe( 'FunctionInputWikidata', () => {
 	} );
 
 	it( 'emits validate event with isValid false for invalid entity', async () => {
-		store.getWikidataEntityDataAsync = jest.fn().mockRejectedValue( new Error( 'Not found' ) );
+		store.getWikidataEntityDataAsync = vi.fn().mockRejectedValue( new Error( 'Not found' ) );
 
 		const wrapper = renderFunctionInputWikidata( {
 			value: 'Q999'
@@ -162,7 +160,7 @@ describe( 'FunctionInputWikidata', () => {
 	} );
 
 	it( 'reports the failed request, not an invalid ID, when the fetch failed', async () => {
-		store.getWikidataEntityDataAsync = jest.fn().mockRejectedValue( new Error( 'Not found' ) );
+		store.getWikidataEntityDataAsync = vi.fn().mockRejectedValue( new Error( 'Not found' ) );
 		store.getWikidataEntityFetchFailed = createGettersWithFunctionsMock( true );
 
 		const wrapper = renderFunctionInputWikidata( {
@@ -176,7 +174,7 @@ describe( 'FunctionInputWikidata', () => {
 	} );
 
 	it( 'tries to fetch entity if not found, then validates again', async () => {
-		store.getWikidataEntityDataAsync = jest.fn()
+		store.getWikidataEntityDataAsync = vi.fn()
 			.mockRejectedValueOnce( new Error( 'Not found' ) )
 			.mockResolvedValueOnce( entityData );
 

@@ -4,11 +4,9 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractFragmentStatus = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractFragmentStatus.vue' );
+import { shallowMount } from '@vue/test-utils';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractFragmentStatus from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractFragmentStatus.vue';
 
 const keyPath = 'abstractwiki.sections.Q8776414.fragments.1';
 const fragmentHash = 'somegood#';
@@ -30,10 +28,10 @@ describe( 'AbstractFragmentStatus', () => {
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
-		store.getFragmentPreview = jest.fn().mockReturnValue( undefined );
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
+		store.getFragmentPreview = vi.fn().mockReturnValue( undefined );
 		store.getPreviewLanguageZid = 'Z1002';
-		store.getFunctionCallLink = jest.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
+		store.getFunctionCallLink = vi.fn().mockReturnValue( '/view/en/Z444?call=%7B%7D' );
 	} );
 
 	it( 'shows the missing state with a retry button when no generated text is stored', async () => {
@@ -47,21 +45,21 @@ describe( 'AbstractFragmentStatus', () => {
 	} );
 
 	it( 'shows the pending state when the generated text is pending', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: false, isPending: true, html: '' } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: false, isPending: true, html: '' } );
 		const wrapper = renderStatus();
 
 		expect( wrapper.find( '.ext-wikilambda-app-abstract-fragment-status-blank' ).text() ).toContain( 'Pending' );
 	} );
 
 	it( 'shows a progress indicator while the fragment renders', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: true, html: '' } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: true, html: '' } );
 		const wrapper = renderStatus();
 
 		expect( wrapper.find( '.ext-wikilambda-app-abstract-fragment-status-loading' ).exists() ).toBe( true );
 	} );
 
 	it( 'shows the error with a retry button and the link to Wikifunctions', async () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			isLoading: false,
 			hasError: true,
 			error: { text: 'some error happened', retry: true },
@@ -79,7 +77,7 @@ describe( 'AbstractFragmentStatus', () => {
 	} );
 
 	it( 'shows nothing when the generated text is ready', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: false, html: '<p>Text</p>' } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: false, html: '<p>Text</p>' } );
 		const wrapper = renderStatus();
 
 		expect( wrapper.find( 'div' ).exists() ).toBe( false );

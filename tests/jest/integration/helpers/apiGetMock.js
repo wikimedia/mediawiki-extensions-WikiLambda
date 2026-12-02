@@ -5,16 +5,14 @@
  * @license MIT
  */
 
-'use strict';
+import fs from 'fs';
+import path from 'path';
 
-const fs = require( 'fs' );
-const path = require( 'path' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const existingFunctionFromApi = require( '../objects/existingFunctionFromApi.js' );
-const existingImplementationByCompositionFromApi = require( '../objects/existingImplementationByCompositionFromApi.js' );
-const existingImplementationInCodeFromApi = require( '../objects/existingImplementationInCodeFromApi.js' );
-const existingTesterFromApi = require( '../objects/existingTesterFromApi.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import existingFunctionFromApi from '../objects/existingFunctionFromApi.js';
+import existingImplementationByCompositionFromApi from '../objects/existingImplementationByCompositionFromApi.js';
+import existingImplementationInCodeFromApi from '../objects/existingImplementationInCodeFromApi.js';
+import * as existingTesterFromApi from '../objects/existingTesterFromApi.js';
 
 const existingFunctionZid = existingFunctionFromApi[ Constants.Z_PERSISTENTOBJECT_ID ][ Constants.Z_STRING_VALUE ];
 const existingImplementationInCodeZid =
@@ -61,7 +59,7 @@ const zObjectApiResponseBuilder = ( zids, language ) => {
 		} else {
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
 			const json = fs.readFileSync( path.join(
-				__dirname, '../../../../function-schemata/data/definitions/' + zid + '.json' ) );
+				import.meta.dirname, '../../../../function-schemata/data/definitions/' + zid + '.json' ) );
 			if ( !json ) {
 				throw new Error( 'Definition not found to emulate API response for ZID: ' + zid );
 			}
@@ -508,7 +506,7 @@ const performTestResponse = ( request ) => performTestResponseBuilder( request.w
 	request.wikilambda_perform_test_zimplementations,
 	request.wikilambda_perform_test_ztesters );
 
-module.exports = {
+export {
 	createMockApi,
 	labelsMatcher,
 	labelsResponse,

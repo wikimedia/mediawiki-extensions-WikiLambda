@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const WikidataLexemeSense = require( '../../../../../resources/ext.wikilambda.app/components/types/wikidata/LexemeSense.vue' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../../helpers/getterHelpers.js' );
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import WikidataLexemeSense from '../../../../../resources/ext.wikilambda.app/components/types/wikidata/LexemeSense.vue';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../../helpers/getterHelpers.js';
 
 const lexemeSenseId = 'L333333-S2';
 const [ lexemeId, senseId ] = lexemeSenseId.split( '-' );
@@ -92,7 +90,7 @@ describe( 'WikidataLexemeSense', () => {
 		store.getLexemeData = createGettersWithFunctionsMock();
 		store.getLexemeDataAsync = createGettersWithFunctionsMock();
 		store.getLexemeSensesData = createGettersWithFunctionsMock();
-		store.fetchLexemeSenses = jest.fn().mockResolvedValue();
+		store.fetchLexemeSenses = vi.fn().mockResolvedValue();
 		store.getWikidataEntityFetchFailed = createGettersWithFunctionsMock( false );
 		store.getUserLangCode = 'en';
 	} );
@@ -196,7 +194,7 @@ describe( 'WikidataLexemeSense', () => {
 
 		it( 'populates sense selector with available senses from lexeme', async () => {
 			store.getLexemeSensesData = createGettersWithFunctionsMock( lexemeData.senses );
-			store.getLexemeSenseData = jest.fn( ( id ) => id === 'L333333-S2' ? lexemeData.senses[ 1 ] : lexemeData.senses[ 0 ] );
+			store.getLexemeSenseData = vi.fn( ( id ) => id === 'L333333-S2' ? lexemeData.senses[ 1 ] : lexemeData.senses[ 0 ] );
 
 			const wrapper = renderWikidataLexemeSense( {
 				edit: true

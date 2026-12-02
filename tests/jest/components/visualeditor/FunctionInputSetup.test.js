@@ -1,10 +1,8 @@
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const FunctionInputSetup = require( '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputSetup.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import FunctionInputSetup from '../../../../resources/ext.wikilambda.app/components/visualeditor/FunctionInputSetup.vue';
 
 describe( 'FunctionInputSetup', () => {
 	let store;

@@ -4,8 +4,6 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 /**
  * Dispatch a pointer event on the window, as the browser does during a drag.
  *
@@ -28,4 +26,4 @@ function pointerDown( properties = {} ) {
 	return Object.assign( { pointerId: 1, button: 0, clientX: 50, clientY: 110 }, properties );
 }
 
-module.exports = { firePointer, pointerDown };
+export { firePointer, pointerDown };

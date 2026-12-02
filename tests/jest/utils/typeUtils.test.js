@@ -5,10 +5,8 @@
  * @license MIT
  */
 
-'use strict';
-
-const Constants = require( '../../../resources/ext.wikilambda.app/Constants.js' );
-const {
+import Constants from '../../../resources/ext.wikilambda.app/Constants.js';
+import {
 	isGenericType,
 	isValidZidFormat,
 	typeToString,
@@ -24,7 +22,7 @@ const {
 	initializePayloadForType,
 	isTruthyOrEqual,
 	isTypeCompatible
-} = require( '../../../resources/ext.wikilambda.app/utils/typeUtils.js' );
+} from '../../../resources/ext.wikilambda.app/utils/typeUtils.js';
 
 describe( 'typeUtils', () => {
 

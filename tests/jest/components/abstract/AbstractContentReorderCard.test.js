@@ -4,12 +4,10 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractContentReorderCard = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentReorderCard.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractContentReorderCard from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractContentReorderCard.vue';
 
 const keyPath = 'abstractwiki.sections.Q8776414.fragments.1';
 const fragmentHash = 'somegood#';
@@ -36,14 +34,14 @@ describe( 'AbstractContentReorderCard', () => {
 	 * @param {string} html
 	 */
 	function setGeneratedText( html ) {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { hasError: false, html } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { hasError: false, html } );
 	}
 
 	beforeEach( () => {
 		store = useMainStore();
-		store.getFragmentPreview = jest.fn().mockReturnValue( undefined );
+		store.getFragmentPreview = vi.fn().mockReturnValue( undefined );
 		store.getPreviewLanguageZid = 'Z1002';
-		store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: 'en', langDir: 'ltr' } );
+		store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: 'en', langDir: 'ltr' } );
 		store.getLabelData = createLabelDataMock( {
 			Z444: 'capital of country'
 		} );
@@ -101,7 +99,7 @@ describe( 'AbstractContentReorderCard', () => {
 	it( 'shows the generated text in the preview language', () => {
 		setGeneratedText( '<p>باريس عاصمة فرنسا.</p>' );
 		store.getPreviewLanguageZid = 'Z1001';
-		store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: 'ar', langDir: 'rtl' } );
+		store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: 'ar', langDir: 'rtl' } );
 
 		const wrapper = renderCard();
 
@@ -121,7 +119,7 @@ describe( 'AbstractContentReorderCard', () => {
 	} );
 
 	it( 'shows that the render of a fragment waits', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { isPending: true } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { isPending: true } );
 
 		const wrapper = renderCard();
 
@@ -130,7 +128,7 @@ describe( 'AbstractContentReorderCard', () => {
 	} );
 
 	it( 'shows that the fragment renders', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( { isLoading: true } );
+		store.getFragmentPreview = vi.fn().mockReturnValue( { isLoading: true } );
 
 		const wrapper = renderCard();
 
@@ -138,12 +136,12 @@ describe( 'AbstractContentReorderCard', () => {
 	} );
 
 	it( 'shows the error of a fragment that failed to render', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			hasError: true,
 			error: { text: 'The function call failed.' }
 		} );
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
-		store.getFunctionCallLink = jest.fn().mockReturnValue( null );
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
+		store.getFunctionCallLink = vi.fn().mockReturnValue( null );
 
 		const wrapper = renderCard();
 
@@ -152,12 +150,12 @@ describe( 'AbstractContentReorderCard', () => {
 	} );
 
 	it( 'shows a busy rendering service as a notice, not as an error', () => {
-		store.getFragmentPreview = jest.fn().mockReturnValue( {
+		store.getFragmentPreview = vi.fn().mockReturnValue( {
 			hasError: true,
 			isUnavailable: true,
 			error: { type: 'notice', text: 'The rendering service is busy right now.' }
 		} );
-		store.getHtmlErrorMessage = jest.fn().mockReturnValue( null );
+		store.getHtmlErrorMessage = vi.fn().mockReturnValue( null );
 
 		const wrapper = renderCard();
 

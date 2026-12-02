@@ -4,12 +4,10 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPublish = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPublish.vue' );
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPublish from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPublish.vue';
 
 describe( 'AbstractPublish', () => {
 	let store;
@@ -18,8 +16,8 @@ describe( 'AbstractPublish', () => {
 		store = useMainStore();
 		store.isDirty = true;
 		store.getReorderingSection = undefined;
-		store.validateAbstractWikiContent = jest.fn().mockReturnValue( true );
-		store.submitAbstractWikiContent = jest.fn();
+		store.validateAbstractWikiContent = vi.fn().mockReturnValue( true );
+		store.submitAbstractWikiContent = vi.fn();
 		store.waitForRunningParsers = Promise.resolve();
 		store.getInteractionData = {
 			zobjectid: 'Q42',
@@ -27,8 +25,8 @@ describe( 'AbstractPublish', () => {
 			zlang: 'Z1002',
 			action_source: 'abstractwiki'
 		};
-		jest.spyOn( window, 'addEventListener' ).mockImplementation( () => {} );
-		jest.spyOn( window, 'removeEventListener' ).mockImplementation( () => {} );
+		vi.spyOn( window, 'addEventListener' ).mockImplementation( () => {} );
+		vi.spyOn( window, 'removeEventListener' ).mockImplementation( () => {} );
 	} );
 
 	afterEach( () => {
@@ -68,7 +66,7 @@ describe( 'AbstractPublish', () => {
 			const link = document.createElement( 'a' );
 			link.href = 'https://example.com/leave';
 
-			handleClickAway( { target: link, button: 0, preventDefault: jest.fn() } );
+			handleClickAway( { target: link, button: 0, preventDefault: vi.fn() } );
 
 			await waitFor( () => expect( mw.testKitchen.getInstrument().send )
 				.toHaveBeenCalledWith( 'cancel', store.getInteractionData ) );
@@ -163,8 +161,8 @@ describe( 'AbstractPublish', () => {
 
 	it( 'sets a publish warning before opening dialog when there are empty reference errors', async () => {
 		store.getErrorPaths = [ 'abstractwiki.sections.Q8776414.fragments.2.Z12781K2' ];
-		store.getErrors = jest.fn().mockReturnValue( [ { messageKey: 'wikilambda-empty-reference-warning' } ] );
-		store.setError = jest.fn();
+		store.getErrors = vi.fn().mockReturnValue( [ { messageKey: 'wikilambda-empty-reference-warning' } ] );
+		store.setError = vi.fn();
 
 		const wrapper = renderAbstractPublish();
 		const publishButton = wrapper.find( '.ext-wikilambda-app-abstract-publish__publish' );

@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZMultilingualString = require( '../../../../resources/ext.wikilambda.app/components/types/ZMultilingualString.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZMultilingualString from '../../../../resources/ext.wikilambda.app/components/types/ZMultilingualString.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
 
 // Test data
 const keyPath = 'main.Z2K2.Z12K1';
@@ -169,7 +167,7 @@ describe( 'ZMultilingualString', () => {
 		} );
 		store.getZMultilingualValues = createGettersWithFunctionsMock( objectValue.Z12K1.slice( 1 ) );
 		store.getZMultilingualLangs = createGettersWithFunctionsMock( [ 'Z1002', 'Z1003', 'Z1004', '' ] );
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockImplementation( ( zid ) => {
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockImplementation( ( zid ) => {
 			const zidToIsoMap = {
 				Z1001: 'ar', // Arabic
 				Z1002: 'en', // English
@@ -182,7 +180,7 @@ describe( 'ZMultilingualString', () => {
 			};
 			return zidToIsoMap[ zid ];
 		} );
-		store.getLanguageZidOfCode = jest.fn().mockImplementation( ( isoCode ) => {
+		store.getLanguageZidOfCode = vi.fn().mockImplementation( ( isoCode ) => {
 			const isoToZidMap = {
 				ar: 'Z1001',
 				en: 'Z1002',
@@ -195,13 +193,13 @@ describe( 'ZMultilingualString', () => {
 			};
 			return isoToZidMap[ isoCode ];
 		} );
-		store.getZMonolingualLangValue = jest.fn().mockImplementation( ( obj ) => {
+		store.getZMonolingualLangValue = vi.fn().mockImplementation( ( obj ) => {
 			if ( obj.Z11K1 && obj.Z11K1.Z9K1 ) {
 				return obj.Z11K1.Z9K1;
 			}
 			return obj.Z11K1 || '';
 		} );
-		store.getZMonolingualTextValue = jest.fn().mockImplementation( ( obj ) => {
+		store.getZMonolingualTextValue = vi.fn().mockImplementation( ( obj ) => {
 			if ( obj.Z11K2 && obj.Z11K2.Z6K1 !== undefined ) {
 				return obj.Z11K2.Z6K1;
 			}
@@ -221,8 +219,8 @@ describe( 'ZMultilingualString', () => {
 				Z6K1: ''
 			}
 		} );
-		store.ensureLanguageCodes = jest.fn().mockResolvedValue( undefined );
-		store.fetchZids = jest.fn().mockResolvedValue( undefined );
+		store.ensureLanguageCodes = vi.fn().mockResolvedValue( undefined );
+		store.fetchZids = vi.fn().mockResolvedValue( undefined );
 	} );
 
 	describe( 'in view mode', () => {

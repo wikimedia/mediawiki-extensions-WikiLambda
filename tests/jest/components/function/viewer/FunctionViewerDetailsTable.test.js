@@ -4,10 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const FunctionViewerDetailsTable = require( '../../../../../resources/ext.wikilambda.app/components/function/viewer/FunctionViewerDetailsTable.vue' );
+import { shallowMount } from '@vue/test-utils';
+import FunctionViewerDetailsTable from '../../../../../resources/ext.wikilambda.app/components/function/viewer/FunctionViewerDetailsTable.vue';
 
 describe( 'FunctionViewerDetailsTable', () => {
 	/**

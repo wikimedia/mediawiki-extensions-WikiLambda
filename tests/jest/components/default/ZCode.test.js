@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { shallowMount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
 
-const { shallowMount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZCode = require( '../../../../resources/ext.wikilambda.app/components/types/ZCode.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const { createGettersWithFunctionsMock, createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZCode from '../../../../resources/ext.wikilambda.app/components/types/ZCode.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
 
 // General use
 const keyPath = 'main.Z2K2.Z14K3';

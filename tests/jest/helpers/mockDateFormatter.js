@@ -1,11 +1,9 @@
 /*!
- * Mock for mediawiki.DateFormatter for Jest tests
+ * Mock for mediawiki.DateFormatter for the unit tests
  *
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
 /**
  * Mock implementation of DateFormatter class for testing.
  * Simple mock that returns a predictable value based on the date difference.
@@ -28,4 +26,4 @@ class DateFormatter {
 	}
 }
 
-module.exports = DateFormatter;
+export default DateFormatter;

@@ -4,11 +4,9 @@
  * @copyright 2020–
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const AbstractPreview = require( '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreview.vue' );
+import { shallowMount } from '@vue/test-utils';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import AbstractPreview from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPreview.vue';
 
 const ledeQid = 'Q8776414';
 const biblioQid = 'Q1631107';
@@ -60,12 +58,12 @@ describe( 'AbstractPreview', () => {
 		store.getAbstractWikiId = 'Q42';
 		store.getUserLangZid = 'Z1002';
 		store.getPreviewLanguageZid = 'Z1002';
-		store.getLabelData = jest.fn().mockReturnValue( { label: 'English' } );
-		store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: 'en', langDir: 'ltr' } );
-		store.getItemLabelData = jest.fn().mockImplementation( ( id ) => ( id === 'Q42' ) ? { label: 'Douglas Adams' } : undefined );
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockReturnValue( 'en' );
-		store.fetchItemLabelInLanguage = jest.fn();
-		store.setPreviewLanguageZid = jest.fn();
+		store.getLabelData = vi.fn().mockReturnValue( { label: 'English' } );
+		store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: 'en', langDir: 'ltr' } );
+		store.getItemLabelData = vi.fn().mockImplementation( ( id ) => ( id === 'Q42' ) ? { label: 'Douglas Adams' } : undefined );
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockReturnValue( 'en' );
+		store.fetchItemLabelInLanguage = vi.fn();
+		store.setPreviewLanguageZid = vi.fn();
 		store.getInteractionData = {
 			zobjectid: 'Q42',
 			zobjecttype: 'abstractwiki',
@@ -178,7 +176,7 @@ describe( 'AbstractPreview', () => {
 
 	it( 'sets lang and dir attributes in preview body from selected preview language', () => {
 		store.getPreviewLanguageZid = 'Z11926';
-		store.getLabelDataForLangCode = jest.fn().mockReturnValue( {
+		store.getLabelDataForLangCode = vi.fn().mockReturnValue( {
 			langCode: 'he',
 			langDir: 'rtl'
 		} );
@@ -192,7 +190,7 @@ describe( 'AbstractPreview', () => {
 	} );
 
 	it( 'requests each section again when the preview language changes', async () => {
-		store.fetchSectionPreview = jest.fn();
+		store.fetchSectionPreview = vi.fn();
 		const wrapper = renderPreview();
 		expect( store.fetchSectionPreview ).toHaveBeenCalledTimes( 2 );
 
@@ -211,7 +209,7 @@ describe( 'AbstractPreview', () => {
 
 	it( 'fetches the topic item label again when the preview language changes', async () => {
 		const wrapper = renderPreview();
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockReturnValue( 'ar' );
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockReturnValue( 'ar' );
 
 		store.getPreviewLanguageZid = 'Z1001';
 		await wrapper.vm.$nextTick();
@@ -223,7 +221,7 @@ describe( 'AbstractPreview', () => {
 	it( 'waits for the selected ZLanguage before fetching the topic item label', async () => {
 		const wrapper = renderPreview();
 		// ZLanguage object not fetched yet, so the ZID is returned
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockImplementation( ( zid ) => zid );
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockImplementation( ( zid ) => zid );
 
 		store.getPreviewLanguageZid = 'Z1830';
 		await wrapper.vm.$nextTick();
@@ -231,7 +229,7 @@ describe( 'AbstractPreview', () => {
 		expect( store.fetchItemLabelInLanguage ).not.toHaveBeenCalled();
 
 		// ZLanguage object is now fetched
-		store.getLanguageIsoCodeOfZLang = jest.fn().mockReturnValue( 'ja' );
+		store.getLanguageIsoCodeOfZLang = vi.fn().mockReturnValue( 'ja' );
 		await wrapper.vm.$nextTick();
 
 		expect( store.fetchItemLabelInLanguage ).toHaveBeenCalledTimes( 1 );

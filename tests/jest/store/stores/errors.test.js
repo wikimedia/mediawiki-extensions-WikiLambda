@@ -4,16 +4,14 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { waitFor } from '@testing-library/vue';
+import { createPinia, setActivePinia } from 'pinia';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import { metadataBasic, convertSetToMap } from '../../fixtures/metadata.js';
 
-const { waitFor } = require( '@testing-library/vue' );
-const { createPinia, setActivePinia } = require( 'pinia' );
-const { createLabelDataMock } = require( '../../helpers/getterHelpers.js' );
-const { metadataBasic, convertSetToMap } = require( '../../fixtures/metadata.js' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ErrorData = require( '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ErrorData from '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
 
 const mockErrors = {
 	// Global errors
@@ -107,7 +105,7 @@ describe( 'Errors Pinia store', () => {
 			beforeEach( () => {
 				// by default, returns undefined
 				Object.defineProperty( store, 'getErrorMessageForUserLanguage', {
-					value: jest.fn().mockReturnValue( undefined )
+					value: vi.fn().mockReturnValue( undefined )
 				} );
 			} );
 
@@ -126,7 +124,7 @@ describe( 'Errors Pinia store', () => {
 			it( 'returns the error message of the given error type', () => {
 				const simpleError = '<b>Bad input format</b>';
 				Object.defineProperty( store, 'getErrorMessageForUserLanguage', {
-					value: jest.fn().mockReturnValue( simpleError )
+					value: vi.fn().mockReturnValue( simpleError )
 				} );
 
 				expect( store.getHtmlErrorMessage( errorZid, errorBase ) ).toEqual( simpleError );
@@ -135,7 +133,7 @@ describe( 'Errors Pinia store', () => {
 
 			it( 'replaces the message parameters with the global key arguments', () => {
 				Object.defineProperty( store, 'getErrorMessageForUserLanguage', {
-					value: jest.fn().mockReturnValue( errorMessage )
+					value: vi.fn().mockReturnValue( errorMessage )
 				} );
 
 				expect( store.getHtmlErrorMessage( errorZid, errorBase ) )
@@ -144,7 +142,7 @@ describe( 'Errors Pinia store', () => {
 
 			it( 'replaces the message parameters when error argumenst are local keys', () => {
 				Object.defineProperty( store, 'getErrorMessageForUserLanguage', {
-					value: jest.fn().mockReturnValue( errorMessage )
+					value: vi.fn().mockReturnValue( errorMessage )
 				} );
 
 				const errorLocal = {
@@ -164,7 +162,7 @@ describe( 'Errors Pinia store', () => {
 			it( 'leaves the placeholder intact when the argument is not found', () => {
 				const longerMessage = '<b>Bad input format</b>: expected $1, got "$2" and "$3"';
 				Object.defineProperty( store, 'getErrorMessageForUserLanguage', {
-					value: jest.fn().mockReturnValue( longerMessage )
+					value: vi.fn().mockReturnValue( longerMessage )
 				} );
 
 				expect( store.getHtmlErrorMessage( errorZid, errorBase ) )
@@ -208,7 +206,7 @@ describe( 'Errors Pinia store', () => {
 		describe( 'handleMetadataError', () => {
 			beforeEach( () => {
 				// Mock actions
-				store.fetchZids = jest.fn().mockResolvedValue();
+				store.fetchZids = vi.fn().mockResolvedValue();
 				// Mock getters
 				Object.defineProperty( store, 'getStoredObject', {
 					value: () => undefined
@@ -223,7 +221,7 @@ describe( 'Errors Pinia store', () => {
 
 			it( 'calls errorHandler with fallback message if there is no metadata', () => {
 				const fallbackErrorData = { errorMessageKey: 'fallback-error-message' };
-				const errorHandler = jest.fn();
+				const errorHandler = vi.fn();
 
 				store.handleMetadataError( { metadata: null, fallbackErrorData, errorHandler } );
 				expect( errorHandler ).toHaveBeenCalledWith( fallbackErrorData );
@@ -231,14 +229,14 @@ describe( 'Errors Pinia store', () => {
 
 			it( 'calls errorHandler with fallback message if metadata has no errors', () => {
 				const fallbackErrorData = { errorMessageKey: 'fallback-error-message' };
-				const errorHandler = jest.fn();
+				const errorHandler = vi.fn();
 
 				store.handleMetadataError( { metadata: metadataBasic, fallbackErrorData, errorHandler } );
 				expect( errorHandler ).toHaveBeenCalledWith( fallbackErrorData );
 			} );
 
 			it( 'calls errorHandler with generic error message (global keys)', () => {
-				const errorHandler = jest.fn();
+				const errorHandler = vi.fn();
 				const fallbackErrorData = { errorMessageKey: 'fallback-error-message' };
 				const metadata = convertSetToMap( { errors: {
 					Z1K1: 'Z5',
@@ -258,7 +256,7 @@ describe( 'Errors Pinia store', () => {
 			} );
 
 			it( 'calls errorHandler with generic error message (local keys)', () => {
-				const errorHandler = jest.fn();
+				const errorHandler = vi.fn();
 				const fallbackErrorData = { errorMessageKey: 'fallback-error-message' };
 				const metadata = convertSetToMap( { errors: {
 					Z1K1: 'Z5',
@@ -278,7 +276,7 @@ describe( 'Errors Pinia store', () => {
 			} );
 
 			it( 'calls errorHandler with fallback error message when generic error has non-string key', async () => {
-				const errorHandler = jest.fn();
+				const errorHandler = vi.fn();
 				const fallbackErrorData = { errorMessageKey: 'fallback-error-message' };
 				const metadata = convertSetToMap( { errors: {
 					Z1K1: 'Z5',
@@ -309,7 +307,7 @@ describe( 'Errors Pinia store', () => {
 					} )
 				} );
 
-				const errorHandler = jest.fn();
+				const errorHandler = vi.fn();
 				const fallbackErrorData = { errorMessageKey: 'fallback-error-message' };
 				const metadata = convertSetToMap( { errors: {
 					Z1K1: 'Z5',

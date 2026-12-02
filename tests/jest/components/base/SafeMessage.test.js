@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { mount } = require( '@vue/test-utils' );
-const { waitFor } = require( '@testing-library/vue' );
-const ErrorData = require( '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js' );
-const SafeMessage = require( '../../../../resources/ext.wikilambda.app/components/base/SafeMessage.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
+import { mount } from '@vue/test-utils';
+import { waitFor } from '@testing-library/vue';
+import ErrorData from '../../../../resources/ext.wikilambda.app/store/classes/ErrorData.js';
+import SafeMessage from '../../../../resources/ext.wikilambda.app/components/base/SafeMessage.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 
 describe( 'SafeMessage', () => {
 	let store;
@@ -39,17 +37,17 @@ describe( 'SafeMessage', () => {
 		store = useMainStore();
 		// By default, echo the input back as the "sanitised" output
 		store.sanitiseHtml.mockImplementation( ( html ) => Promise.resolve( html ) );
-		global.mw.message = jest.fn().mockReturnValue( {
-			exists: jest.fn().mockReturnValue( true ),
-			params: jest.fn().mockReturnValue( {
-				parse: jest.fn().mockReturnValue( '<b>Some safe error message</b>' )
+		global.mw.message = vi.fn().mockReturnValue( {
+			exists: vi.fn().mockReturnValue( true ),
+			params: vi.fn().mockReturnValue( {
+				parse: vi.fn().mockReturnValue( '<b>Some safe error message</b>' )
 			} )
 		} );
 	} );
 
 	it( 'renders a message key that is not a message as plain text', () => {
-		global.mw.message = jest.fn().mockReturnValue( {
-			exists: jest.fn().mockReturnValue( false )
+		global.mw.message = vi.fn().mockReturnValue( {
+			exists: vi.fn().mockReturnValue( false )
 		} );
 		const wrapper = renderSafeMessage( {
 			error: new ErrorData( 'not-a-message-key', [], null, 'error' )

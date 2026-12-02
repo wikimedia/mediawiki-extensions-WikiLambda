@@ -4,9 +4,7 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-module.exports = {
+export default {
 	Z1K1: 'Z2',
 	Z2K1: {
 		Z1K1: 'Z6',

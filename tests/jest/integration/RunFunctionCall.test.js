@@ -4,16 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { fireEvent, render, waitFor } from '@testing-library/vue';
+import { within } from '@testing-library/dom';
 
-const { fireEvent, render, waitFor } = require( '@testing-library/vue' );
-const { within } = require( '@testing-library/dom' );
-require( '@testing-library/jest-dom' );
-
-const App = require( '../../../resources/ext.wikilambda.app/components/App.vue' );
-const { lookupSearchAndSelect } = require( './helpers/interactionHelpers.js' );
-const { runSetup, runTeardown } = require( './helpers/runFunctionTestHelpers.js' );
-const expectedFunctionCallPostedToApi = require( './objects/expectedFunctionCallPostedToApi.js' );
+import App from '../../../resources/ext.wikilambda.app/components/App.vue';
+import { lookupSearchAndSelect } from './helpers/interactionHelpers.js';
+import { runSetup, runTeardown } from './helpers/runFunctionTestHelpers.js';
+import expectedFunctionCallPostedToApi from './objects/expectedFunctionCallPostedToApi.js';
 
 describe( 'WikiLambda frontend, running a function on Run Function Special page', () => {
 	let apiPostWithFunctionCallMock;
@@ -24,13 +21,13 @@ describe( 'WikiLambda frontend, running a function on Run Function Special page'
 
 		// Mock navigator.clipboard for share functionality
 		navigator.clipboard = {
-			writeText: jest.fn()
+			writeText: vi.fn()
 		};
 	} );
 
 	afterEach( () => {
 		runTeardown();
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	} );
 
 	it( 'allows choosing a function and calling it', async () => {

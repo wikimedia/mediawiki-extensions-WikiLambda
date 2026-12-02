@@ -4,15 +4,13 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
+import { waitFor } from '@testing-library/vue';
+import { mount, shallowMount } from '@vue/test-utils';
 
-const { waitFor } = require( '@testing-library/vue' );
-const { mount, shallowMount } = require( '@vue/test-utils' );
-
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const ZMonolingualString = require( '../../../../resources/ext.wikilambda.app/components/types/ZMonolingualString.vue' );
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const { createGettersWithFunctionsMock } = require( '../../helpers/getterHelpers.js' );
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import ZMonolingualString from '../../../../resources/ext.wikilambda.app/components/types/ZMonolingualString.vue';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
 
 // General use
 const keyPath = 'main.Z2K2';
@@ -66,7 +64,7 @@ describe( 'ZMonolingualString', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.getLanguageIsoCodeOfZLang = createGettersWithFunctionsMock( 'EN' );
-		store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: 'EN', langDir: 'ltr' } );
+		store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: 'EN', langDir: 'ltr' } );
 	} );
 
 	describe( 'in view mode', () => {
@@ -101,7 +99,7 @@ describe( 'ZMonolingualString', () => {
 
 		it( 'sets dir from the declared language, not from the text content', () => {
 			// An RTL language's label keeps dir=rtl regardless of the glyphs it contains.
-			store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: 'ar', langDir: 'rtl' } );
+			store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: 'ar', langDir: 'rtl' } );
 			const wrapper = renderZMonolingualString();
 
 			const textSpan = wrapper.find( '.ext-wikilambda-app-monolingual-string__view-mode > span' );
@@ -110,7 +108,7 @@ describe( 'ZMonolingualString', () => {
 
 		it( 'falls back to dir=auto on the wrapping span when the language is empty', () => {
 			store.getLanguageIsoCodeOfZLang = createGettersWithFunctionsMock( '' );
-			store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: '', langDir: '' } );
+			store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: '', langDir: '' } );
 			const wrapper = renderZMonolingualString( { objectValue: emptyObjectValue } );
 
 			const textSpan = wrapper.find( '.ext-wikilambda-app-monolingual-string__view-mode > span' );
@@ -157,7 +155,7 @@ describe( 'ZMonolingualString', () => {
 		describe( 'with empty language', () => {
 			beforeEach( () => {
 				store.getLanguageIsoCodeOfZLang = createGettersWithFunctionsMock( '' );
-				store.getLabelDataForLangCode = jest.fn().mockReturnValue( { langCode: '', langDir: '' } );
+				store.getLabelDataForLangCode = vi.fn().mockReturnValue( { langCode: '', langDir: '' } );
 			} );
 
 			it( 'wraps chip in button when language is empty and in edit mode', () => {

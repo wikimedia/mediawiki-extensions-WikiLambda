@@ -4,13 +4,11 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-'use strict';
-
-const { shallowMount } = require( '@vue/test-utils' );
-const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const createLabelDataMock = require( '../../helpers/getterHelpers.js' ).createLabelDataMock;
-const useMainStore = require( '../../../../resources/ext.wikilambda.app/store/index.js' );
-const ZReference = require( '../../../../resources/ext.wikilambda.app/components/types/ZReference.vue' );
+import { shallowMount } from '@vue/test-utils';
+import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import { createLabelDataMock } from '../../helpers/getterHelpers.js';
+import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import ZReference from '../../../../resources/ext.wikilambda.app/components/types/ZReference.vue';
 
 // General use
 const keyPath = 'main.Z2K2.Z1K1';
@@ -126,7 +124,7 @@ describe( 'ZReference', () => {
 		} );
 
 		it( 'shows helper text and help button inline in abstract content when function field is empty', () => {
-			store.isAbstractContent = jest.fn().mockReturnValue( true );
+			store.isAbstractContent = vi.fn().mockReturnValue( true );
 
 			const wrapper = renderZReference( {
 				keyPath: functionCallKeyPath,
@@ -144,7 +142,7 @@ describe( 'ZReference', () => {
 		} );
 
 		it( 'hides helper text when a function is already selected', () => {
-			store.isAbstractContent = jest.fn().mockReturnValue( true );
+			store.isAbstractContent = vi.fn().mockReturnValue( true );
 
 			const wrapper = renderZReference( {
 				keyPath: functionCallKeyPath,
@@ -159,7 +157,7 @@ describe( 'ZReference', () => {
 		} );
 
 		it( 'does not show helper text outside abstract content', () => {
-			store.isAbstractContent = jest.fn().mockReturnValue( false );
+			store.isAbstractContent = vi.fn().mockReturnValue( false );
 
 			const wrapper = renderZReference( {
 				keyPath: functionCallKeyPath,
@@ -176,7 +174,7 @@ describe( 'ZReference', () => {
 			store.getLabelData = createLabelDataMock( {
 				Z6: 'String'
 			} );
-			store.isAbstractContent = jest.fn().mockReturnValue( true );
+			store.isAbstractContent = vi.fn().mockReturnValue( true );
 
 			const wrapper = renderZReference( {
 				keyPath: functionCallKeyPath,
@@ -218,7 +216,7 @@ describe( 'ZReference', () => {
 			}
 
 			beforeEach( () => {
-				store.isAbstractContent = jest.fn().mockReturnValue( true );
+				store.isAbstractContent = vi.fn().mockReturnValue( true );
 			} );
 
 			it( 'adds the next steps to the selector menu in abstract content', () => {
@@ -246,7 +244,7 @@ describe( 'ZReference', () => {
 			} );
 
 			it( 'does not add the next steps outside abstract content', () => {
-				store.isAbstractContent = jest.fn().mockReturnValue( false );
+				store.isAbstractContent = vi.fn().mockReturnValue( false );
 				const wrapper = renderFunctionField();
 
 				expect( wrapper.findComponent( { name: 'wl-function-search-next-steps' } ).exists() ).toBe( false );

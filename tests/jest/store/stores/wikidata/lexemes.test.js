@@ -5,12 +5,10 @@
  * @license MIT
  */
 
-'use strict';
-
-const { createPinia, setActivePinia } = require( 'pinia' );
-const Constants = require( '../../../../../resources/ext.wikilambda.app/Constants.js' );
-const useMainStore = require( '../../../../../resources/ext.wikilambda.app/store/index.js' );
-const LabelData = require( '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js' );
+import { createPinia, setActivePinia } from 'pinia';
+import Constants from '../../../../../resources/ext.wikilambda.app/Constants.js';
+import useMainStore from '../../../../../resources/ext.wikilambda.app/store/index.js';
+import LabelData from '../../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 
 const lexemeFormId = 'L333333-F5';
 
@@ -394,13 +392,13 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				store.lexemePromises = new Map();
 				store.scheduledLexemes = [];
 				store.scheduledLexemesPromise = null;
-				jest.useFakeTimers();
+				vi.useFakeTimers();
 				Object.defineProperty( store, 'getUserLangCode', { value: 'en' } );
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( {} );
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( {} );
 			} );
 
 			afterEach( () => {
-				jest.useRealTimers();
+				vi.useRealTimers();
 			} );
 
 			it( 'opens a window and schedules the ids on the first call', () => {
@@ -438,7 +436,7 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				store.fetchLexemes( { ids: [ 'L111111' ] } );
 				store.fetchLexemes( { ids: [ 'L222222' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledWith( {
 					ids: [ 'L111111', 'L222222' ]
@@ -446,12 +444,12 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 			} );
 
 			it( 'caches the lexemes which the request returned', async () => {
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( {
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( {
 					L111111: Object.assign( {}, lexemeData, { extra: 'should not be stored' } )
 				} );
 
 				const promise = store.fetchLexemes( { ids: [ 'L111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.lexemes.L111111.extra ).toBeUndefined();
@@ -461,30 +459,30 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 
 			it( 'does not cache an id which the request left out, and asks again', async () => {
 				const promise = store.fetchLexemes( { ids: [ 'L111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.lexemes.L111111 ).toBeUndefined();
 				expect( store.lexemePromises.size ).toBe( 0 );
 
 				const retry = store.fetchLexemes( { ids: [ 'L111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
 			} );
 
 			it( 'caches null for an id which Wikidata does not have, and does not ask again', async () => {
-				store.fetchWikidataEntitiesBatched = jest.fn().mockResolvedValue( { L111111: null } );
+				store.fetchWikidataEntitiesBatched = vi.fn().mockResolvedValue( { L111111: null } );
 
 				const promise = store.fetchLexemes( { ids: [ 'L111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.lexemes.L111111 ).toBeNull();
 
 				const retry = store.fetchLexemes( { ids: [ 'L111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await retry;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
@@ -493,7 +491,7 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 			it( 'resolves the promise after the time window', async () => {
 				const promise = store.fetchLexemes( { ids: [ 'L111111' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 1 );
@@ -502,7 +500,7 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 			it( 'resets scheduledLexemes and scheduledLexemesPromise after the time window', async () => {
 				const promise = store.fetchLexemes( { ids: [ 'L111111' ] } );
 
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise;
 
 				expect( store.scheduledLexemes ).toEqual( [] );
@@ -511,11 +509,11 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 
 			it( 'allows a new window to start after the previous one resolves', async () => {
 				const promise1 = store.fetchLexemes( { ids: [ 'L111111' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise1;
 
 				const promise2 = store.fetchLexemes( { ids: [ 'L222222' ] } );
-				jest.runAllTimers();
+				vi.runAllTimers();
 				await promise2;
 
 				expect( store.fetchWikidataEntitiesBatched ).toHaveBeenCalledTimes( 2 );
@@ -587,7 +585,7 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				Object.defineProperty( store, 'getUserLangCode', {
 					value: 'en'
 				} );
-				store.setLexemeSensesData = jest.fn();
+				store.setLexemeSensesData = vi.fn();
 			} );
 
 			// The LexemeSense component calls fetchLexemes and fetchLexemeSenses in the
@@ -597,9 +595,9 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				delete store.lexemes.L333333;
 				store.scheduledLexemes = [];
 				store.scheduledLexemesPromise = null;
-				mw.ForeignApi = jest.fn( function () {
+				mw.ForeignApi = vi.fn( function () {
 					return {
-						get: jest.fn().mockResolvedValue( { entities: { L333333: lexemeData }, success: 1 } )
+						get: vi.fn().mockResolvedValue( { entities: { L333333: lexemeData }, success: 1 } )
 					};
 				} );
 
@@ -627,8 +625,8 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 			it( 'resets only the lexeme whose fetch failed', async () => {
 				delete store.lexemes.L333333;
 				store.lexemes.L444444 = lexemeData;
-				store.fetchLexemes = jest.fn( () => Promise.reject( new Error( 'network failure' ) ) );
-				store.resetLexemeSensesData = jest.fn();
+				store.fetchLexemes = vi.fn( () => Promise.reject( new Error( 'network failure' ) ) );
+				store.resetLexemeSensesData = vi.fn();
 
 				await store.fetchLexemeSenses( { lexemeIds: [ 'L333333', 'L444444' ] } );
 
