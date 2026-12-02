@@ -1023,6 +1023,8 @@
 				"wikilambda-functioncall-metadata-function-calls-distinct-functions",
 				"wikilambda-functioncall-metadata-function-calls-summary-calls",
 				"wikilambda-functioncall-metadata-function-calls-summary-functions",
+				"wikilambda-functioncall-metadata-function-calls-cached-pairs",
+				"wikilambda-functioncall-metadata-function-calls-cached-total",
 				"wikilambda-functioncall-metadata-orchestration",
 				"wikilambda-functioncall-metadata-evaluation",
 				"wikilambda-functioncall-metadata-execution",
