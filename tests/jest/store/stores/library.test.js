@@ -1004,7 +1004,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: 'Z1',
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 					expect( getMock ).toHaveBeenCalledWith( {
 						action: 'query',
@@ -1013,7 +1013,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: 'Z1002',
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 				} );
 			} );
@@ -1031,7 +1031,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: expectedWikiLambdaloadZids,
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 					expect( getMock ).toHaveBeenCalledWith( {
 						action: 'query',
@@ -1040,7 +1040,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: 'Z1002',
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 				} );
 			} );
@@ -1072,7 +1072,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: expectedWikiLambdaloadZids,
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 					expect( getMock ).toHaveBeenCalledWith( {
 						action: 'query',
@@ -1081,7 +1081,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: 'Z1002',
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 				} );
 			} );
@@ -1130,7 +1130,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: batch1.join( '|' ),
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 					expect( getMock ).toHaveBeenNthCalledWith( 2, {
 						action: 'query',
@@ -1139,7 +1139,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: batch2.join( '|' ),
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 					expect( getMock ).toHaveBeenNthCalledWith( 3, {
 						action: 'query',
@@ -1148,7 +1148,7 @@ describe( 'library Pinia store', () => {
 						formatversion: '2',
 						wikilambdaload_zids: batch3.join( '|' ),
 						wikilambdaload_language: 'en',
-						wikilambdaload_get_dependencies: 'true'
+						wikilambdaload_get_dependencies: true
 					} );
 				} );
 			} );

@@ -182,7 +182,7 @@ const apiUtils = {
 				wikilambdaload_zids: payload.zids,
 				wikilambdaload_revisions: payload.revisions,
 				wikilambdaload_language: payload.language,
-				wikilambdaload_get_dependencies: payload.dependencies ? 'true' : 'false'
+				wikilambdaload_get_dependencies: !!payload.dependencies
 			}, {
 				signal: payload.signal
 			} )

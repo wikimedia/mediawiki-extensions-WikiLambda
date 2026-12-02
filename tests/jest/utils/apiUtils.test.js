@@ -216,7 +216,7 @@ describe( 'apiUtils', () => {
 			} ) ).resolves.toEqual( { Z1: { success: true } } );
 
 			expect( apiGetMock ).toHaveBeenCalledWith( expect.objectContaining( {
-				wikilambdaload_get_dependencies: 'true'
+				wikilambdaload_get_dependencies: true
 			} ), { signal: undefined } );
 		} );
 	} );

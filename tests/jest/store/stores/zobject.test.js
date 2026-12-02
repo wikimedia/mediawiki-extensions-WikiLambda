@@ -1052,7 +1052,7 @@ describe( 'zobject Pinia store', () => {
 						list: 'wikilambdaload_zobjects',
 						format: 'json',
 						formatversion: '2',
-						wikilambdaload_get_dependencies: 'false',
+						wikilambdaload_get_dependencies: false,
 						wikilambdaload_language: undefined,
 						wikilambdaload_zids: 'Z10001',
 						wikilambdaload_revisions: 10002
@@ -1081,7 +1081,7 @@ describe( 'zobject Pinia store', () => {
 						list: 'wikilambdaload_zobjects',
 						format: 'json',
 						formatversion: '2',
-						wikilambdaload_get_dependencies: 'false',
+						wikilambdaload_get_dependencies: false,
 						wikilambdaload_language: undefined,
 						wikilambdaload_zids: 'Z10001',
 						wikilambdaload_revisions: undefined
