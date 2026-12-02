@@ -46,13 +46,14 @@ module.exports = {
 		 * @param {boolean} payload.freshResult
 		 * @return {Promise}
 		 */
-		callZFunction: function ( payload ) {
+		callZFunction: async function ( payload ) {
 			const { functionCall, resultKeyPath, freshResult } = payload;
-			return performFunctionCall( {
-				functionCall,
-				language: this.getUserLangCode,
-				freshResult
-			} ).then( ( data ) => {
+			try {
+				const data = await performFunctionCall( {
+					functionCall,
+					language: this.getUserLangCode,
+					freshResult
+				} );
 				// Asynchronously collect the necessary labels
 				const zids = extractZIDs( data.response );
 				this.fetchZids( { zids } );
@@ -62,14 +63,14 @@ module.exports = {
 					keyPath: resultKeyPath,
 					value: data.response
 				} );
-			} ).catch( ( error ) => {
+			} catch ( error ) {
 				// Error, we set response error
 				this.setError( {
 					errorId: Constants.STORED_OBJECTS.RESPONSE,
 					errorType: Constants.ERROR_TYPES.ERROR,
 					errorMessage: error.messageOrFallback( 'wikilambda-unknown-exec-error-message' )
 				} );
-			} );
+			}
 		}
 	}
 };

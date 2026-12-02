@@ -355,11 +355,10 @@ module.exports = exports = defineComponent( {
 		 * @param {string} functionZid - The function ZID to fetch
 		 * @return {Promise} Promise that resolves when all data is loaded
 		 */
-		function fetchFunctionAndArguments( functionZid ) {
-			return store.fetchZids( { zids: [ functionZid ] } ).then( () => {
-				const inputTypeZids = getInputTypeZids( functionZid );
-				return store.fetchZids( { zids: inputTypeZids } );
-			} );
+		async function fetchFunctionAndArguments( functionZid ) {
+			await store.fetchZids( { zids: [ functionZid ] } );
+			const inputTypeZids = getInputTypeZids( functionZid );
+			return store.fetchZids( { zids: inputTypeZids } );
 		}
 
 		/**
@@ -373,7 +372,7 @@ module.exports = exports = defineComponent( {
 		/**
 		 * Loads a shared function call from the prop
 		 */
-		function loadSharedFunctionCall() {
+		async function loadSharedFunctionCall() {
 			hasLoadError.value = false;
 
 			// Get the function ZID from the shared function call
@@ -388,18 +387,21 @@ module.exports = exports = defineComponent( {
 				zobject: canonicalToHybrid( props.sharedFunctionCall )
 			} );
 
-			// Fetch all ZIDs mentioned in the function call, plus the function and argument types
-			Promise.all( [
-				store.fetchZids( { zids: allZids } ),
-				fetchFunctionAndArguments( functionZid )
-			] ).then( () => {
+			try {
+				// Fetch all ZIDs mentioned in the function call, plus the function and argument types
+				await Promise.all( [
+					store.fetchZids( { zids: allZids } ),
+					fetchFunctionAndArguments( functionZid )
+				] );
 				isLoading.value = false;
 
 				// Always auto-run when loading from shared URL
 				if ( canRunFunction.value ) {
 					waitAndCallFunction();
 				}
-			} ).catch( showLoadError );
+			} catch ( e ) {
+				showLoadError();
+			}
 		}
 
 		/**
@@ -410,7 +412,7 @@ module.exports = exports = defineComponent( {
 		 *
 		 * @param {string|undefined} functionZid
 		 */
-		function initialize( functionZid ) {
+		async function initialize( functionZid ) {
 			isLoading.value = true;
 			hasLoadError.value = false;
 
@@ -439,7 +441,8 @@ module.exports = exports = defineComponent( {
 			if ( functionZid ) {
 				// Ignore the result of a fetch for a function that is no longer selected
 				const isStale = () => functionZid !== props.functionZid;
-				fetchFunctionAndArguments( functionZid ).then( () => {
+				try {
+					await fetchFunctionAndArguments( functionZid );
 					if ( isStale() ) {
 						return;
 					}
@@ -448,11 +451,11 @@ module.exports = exports = defineComponent( {
 						functionZid
 					} );
 					isLoading.value = false;
-				} ).catch( () => {
+				} catch ( e ) {
 					if ( !isStale() ) {
 						showLoadError();
 					}
-				} );
+				}
 			} else {
 				isLoading.value = false;
 			}
@@ -522,7 +525,7 @@ module.exports = exports = defineComponent( {
 		 * @param {boolean} freshResult
 		 * @param {Object} [call] The call to run. Defaults to the current inputs.
 		 */
-		function callFunction( freshResult = false, call = functionCall.value ) {
+		async function callFunction( freshResult = false, call = functionCall.value ) {
 			// Keep a copy of the call that runs. The result shows this call, not the
 			// current inputs, which the user can change after the run (T433744).
 			const submittedCall = JSON.parse( JSON.stringify( call ) );
@@ -530,27 +533,26 @@ module.exports = exports = defineComponent( {
 			running.value = true;
 			store.clearErrors( Constants.STORED_OBJECTS.RESPONSE );
 
-			store.callZFunction( {
+			await store.callZFunction( {
 				functionCall: forImplementation.value ?
 					buildImplementationCall( submittedCall ) :
 					submittedCall,
 				resultKeyPath: [ Constants.STORED_OBJECTS.RESPONSE ],
 				freshResult
-			} ).then( () => {
-				running.value = false;
-				hasResult.value = true;
-				// Set the copy with its response, so that the shown result and
-				// its share link come from the same run
-				submittedFunctionCall.value = submittedCall;
+			} );
+			running.value = false;
+			hasResult.value = true;
+			// Set the copy with its response, so that the shown result and
+			// its share link come from the same run
+			submittedFunctionCall.value = submittedCall;
 
-				// Log an event using Test Kitchen's core interaction events
-				submitInteraction( 'call', {
-					zobjecttype: store.getCurrentZObjectType || null,
-					zobjectid: store.getCurrentZObjectId || null,
-					zlang: store.getUserLangZid || null,
-					selectedfunctionzid: selectedFunctionZid.value || null,
-					haserrors: !!store.hasMetadataErrors
-				} );
+			// Log an event using Test Kitchen's core interaction events
+			submitInteraction( 'call', {
+				zobjecttype: store.getCurrentZObjectType || null,
+				zobjectid: store.getCurrentZObjectId || null,
+				zlang: store.getUserLangZid || null,
+				selectedfunctionzid: selectedFunctionZid.value || null,
+				haserrors: !!store.hasMetadataErrors
 			} );
 		}
 
