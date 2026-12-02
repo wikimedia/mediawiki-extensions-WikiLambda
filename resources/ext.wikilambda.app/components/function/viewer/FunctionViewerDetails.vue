@@ -314,7 +314,7 @@ module.exports = exports = defineComponent( {
 		/**
 		 * Get the set of checked implementations and connect them to the current function
 		 */
-		function connectCheckedImplementations() {
+		async function connectCheckedImplementations() {
 			closeToast();
 
 			const zids = Object.keys( implementationsState.value ).filter(
@@ -323,19 +323,20 @@ module.exports = exports = defineComponent( {
 
 			implementationsLoading.value = true;
 
-			store.connectImplementations( { zids } ).then( () => {
+			try {
+				await store.connectImplementations( { zids } );
 				setImplementationsState();
-			} ).catch( ( error ) => {
+			} catch ( error ) {
 				errorToastId.value = toast.error( error.messageOrFallback( 'wikilambda-unknown-save-error-message' ) );
-			} ).finally( () => {
+			} finally {
 				implementationsLoading.value = false;
-			} );
+			}
 		}
 
 		/**
 		 * Get the set of checked implementations and disconnect them from the current function
 		 */
-		function disconnectCheckedImplementations() {
+		async function disconnectCheckedImplementations() {
 			closeToast();
 
 			const zids = Object.keys( implementationsState.value ).filter(
@@ -343,27 +344,29 @@ module.exports = exports = defineComponent( {
 			);
 
 			implementationsLoading.value = true;
-			store.disconnectImplementations( { zids } ).then( () => {
+			try {
+				await store.disconnectImplementations( { zids } );
 				setImplementationsState();
-			} ).catch( ( error ) => {
+			} catch ( error ) {
 				errorToastId.value = toast.error( error.messageOrFallback( 'wikilambda-unknown-save-error-message' ) );
-			} ).finally( () => {
+			} finally {
 				implementationsLoading.value = false;
-			} );
+			}
 		}
 
 		/**
 		 * Fetches all the associated implementations and
 		 * initializes the local state variables
 		 */
-		function initializeImplementations() {
-			// Fetch implementations for the current Function Zid
-			store.fetchImplementations( store.getCurrentZObjectId ).then( ( zids ) => {
+		async function initializeImplementations() {
+			try {
+				// Fetch implementations for the current Function Zid
+				const zids = await store.fetchImplementations( store.getCurrentZObjectId );
 				setImplementationsState( zids );
 				implementationsFetched.value = true;
-			} ).catch( () => {
+			} catch ( e ) {
 				implementationsFetchFailed.value = true;
-			} );
+			}
 		}
 
 		// Tests data
@@ -567,53 +570,56 @@ module.exports = exports = defineComponent( {
 		/**
 		 * Get the set of checked tests and connect them to the current function
 		 */
-		function connectCheckedTests() {
+		async function connectCheckedTests() {
 			closeToast();
 
 			const zids = Object.keys( testsState.value )
 				.filter( ( zid ) => testsState.value[ zid ].checked && !testsState.value[ zid ].available );
 
 			testsLoading.value = true;
-			store.connectTests( { zids } ).then( () => {
+			try {
+				await store.connectTests( { zids } );
 				setTestsState();
-			} ).catch( ( error ) => {
+			} catch ( error ) {
 				errorToastId.value = toast.error( error.messageOrFallback( 'wikilambda-unknown-save-error-message' ) );
-			} ).finally( () => {
+			} finally {
 				testsLoading.value = false;
-			} );
+			}
 		}
 
 		/**
 		 * Get the set of checked tests and disconnect them from the current function
 		 */
-		function disconnectCheckedTests() {
+		async function disconnectCheckedTests() {
 			closeToast();
 
 			const zids = Object.keys( testsState.value )
 				.filter( ( zid ) => testsState.value[ zid ].checked && testsState.value[ zid ].available );
 
 			testsLoading.value = true;
-			store.disconnectTests( { zids } ).then( () => {
+			try {
+				await store.disconnectTests( { zids } );
 				setTestsState();
-			} ).catch( ( error ) => {
+			} catch ( error ) {
 				errorToastId.value = toast.error( error.messageOrFallback( 'wikilambda-unknown-save-error-message' ) );
-			} ).finally( () => {
+			} finally {
 				testsLoading.value = false;
-			} );
+			}
 		}
 
 		/**
 		 * Fetches all the associated tests and
 		 * initializes the local state variables
 		 */
-		function initializeTests() {
-			// Fetch tests for the current Function Zid
-			store.fetchTests( store.getCurrentZObjectId ).then( ( zids ) => {
+		async function initializeTests() {
+			try {
+				// Fetch tests for the current Function Zid
+				const zids = await store.fetchTests( store.getCurrentZObjectId );
 				setTestsState( zids );
 				testsFetched.value = true;
-			} ).catch( () => {
+			} catch ( e ) {
 				testsFetchFailed.value = true;
-			} );
+			}
 		}
 
 		// Test execution
