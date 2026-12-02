@@ -82,6 +82,7 @@ const runSetup = function ( pageConfig ) {
 	} ) );
 
 	global.mw.config.get = mockMWConfigGet( {
+		wgCanonicalSpecialPageName: pageConfig.createNewPage ? Constants.SPECIAL_PAGES.CREATE_OBJECT : null,
 		wgWikiLambda: {
 			createNewPage: pageConfig.createNewPage,
 			viemode: false,

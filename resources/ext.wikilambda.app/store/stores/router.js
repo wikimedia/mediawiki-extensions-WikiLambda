@@ -84,18 +84,8 @@ module.exports = {
 		 * Evaluate the Uri path and determine what View should be displayed.
 		 */
 		evaluateUri: function () {
-			const url = new URL( window.location.href );
-			const params = url.searchParams;
-			const path = url.pathname;
-
-			// Set title if URL is in `/wiki/{{ title }}` format
-			let title = params.get( 'title' );
-			if ( !title && path.includes( '/wiki' ) ) {
-				title = path.slice( path.lastIndexOf( '/' ) + 1 );
-			}
-
 			// 1. if Special page Create Object
-			if ( this.isCreatePath( title ) ) {
+			if ( this.isCreatePath() ) {
 				const specialCreateView = urlUtils.getZidParameterByName( 'zid' ) === Constants.Z_FUNCTION ?
 					Constants.VIEWS.FUNCTION_EDITOR :
 					Constants.VIEWS.DEFAULT;
@@ -110,7 +100,7 @@ module.exports = {
 			}
 
 			// 3. if Special page Run Function
-			if ( this.isEvaluateFunctionCallPath( title ) ) {
+			if ( this.isEvaluateFunctionCallPath() ) {
 				this.changeCurrentView( Constants.VIEWS.FUNCTION_EVALUATOR );
 				return;
 			}
@@ -153,13 +143,13 @@ module.exports = {
 		},
 
 		/**
-		 * Check if the path is for Special:CreateZObject
+		 * Check if the page is Special:CreateObject. Uses the canonical name,
+		 * because the URL can spell it differently (e.g. special:CreateObject).
 		 *
-		 * @param {string} title
 		 * @return {boolean}
 		 */
-		isCreatePath: function ( title ) {
-			return title === Constants.PATHS.CREATE_OBJECT_TITLE;
+		isCreatePath: function () {
+			return mw.config.get( 'wgCanonicalSpecialPageName' ) === Constants.SPECIAL_PAGES.CREATE_OBJECT;
 		},
 
 		/**
@@ -182,13 +172,12 @@ module.exports = {
 		},
 
 		/**
-		 * Check if the path is for Special:EvaluateFunctionCall
+		 * Check if the page is Special:RunFunction
 		 *
-		 * @param {string} title
 		 * @return {boolean}
 		 */
-		isEvaluateFunctionCallPath: function ( title ) {
-			return title === Constants.PATHS.RUN_FUNCTION_TITLE;
+		isEvaluateFunctionCallPath: function () {
+			return mw.config.get( 'wgCanonicalSpecialPageName' ) === Constants.SPECIAL_PAGES.RUN_FUNCTION;
 		},
 
 		/**

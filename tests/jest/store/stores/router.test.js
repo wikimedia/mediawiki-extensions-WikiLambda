@@ -573,14 +573,16 @@ describe( 'Router Pinia store', () => {
 						value: false
 					} );
 
-					window.mw.config = {
-						get: jest.fn( () => ( {
+					const config = {
+						wgWikiLambda: {
 							createNewPage: true,
 							viewmode: false,
 							title: 'Z0',
 							zId: 'Z0'
-						} ) )
+						},
+						wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.CREATE_OBJECT
 					};
+					window.mw.config = { get: jest.fn( ( key ) => config[ key ] ) };
 				} );
 
 				describe( 'with URL Format One (/w/index.php)', () => {
@@ -628,14 +630,16 @@ describe( 'Router Pinia store', () => {
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
 					} );
-					window.mw.config = {
-						get: jest.fn( () => ( {
+					const config = {
+						wgWikiLambda: {
 							createNewPage: true,
 							viewmode: false,
 							title: 'Z0',
 							zId: 'Z0'
-						} ) )
+						},
+						wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.CREATE_OBJECT
 					};
+					window.mw.config = { get: jest.fn( ( key ) => config[ key ] ) };
 				} );
 
 				it( 'with URL Format One (/w/index.php)', () => {
@@ -667,13 +671,15 @@ describe( 'Router Pinia store', () => {
 					Object.defineProperty( store, 'getViewMode', {
 						value: false
 					} );
-					window.mw.config = {
-						get: jest.fn( () => ( {
+					const config = {
+						wgWikiLambda: {
 							createNewPage: false,
 							viewmode: false,
 							runFunction: true
-						} ) )
+						},
+						wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.RUN_FUNCTION
 					};
+					window.mw.config = { get: jest.fn( ( key ) => config[ key ] ) };
 				} );
 
 				it( 'with URL Format One (/w/index.php)', () => {
@@ -690,6 +696,14 @@ describe( 'Router Pinia store', () => {
 				it( 'with URL Format Two (/wiki/{{title}})', () => {
 					const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.RUN_FUNCTION_TITLE }`;
 					mockWindowLocation( buildUrl( baseUrl ) );
+
+					store.evaluateUri();
+
+					expect( store.changeCurrentView ).toHaveBeenCalledWith( Constants.VIEWS.FUNCTION_EVALUATOR );
+				} );
+
+				it( 'with a lowercase special: namespace in the URL', () => {
+					mockWindowLocation( buildUrl( '/wiki/special:RunFunction', { uselang: 'en' } ) );
 
 					store.evaluateUri();
 

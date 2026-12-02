@@ -43,6 +43,7 @@ const runSetup = function () {
 	mockWindowLocation( url );
 
 	global.mw.config.get = mockMWConfigGet( {
+		wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.CREATE_OBJECT,
 		wgWikiLambda: {
 			viewmode: false,
 			createNewPage: true,

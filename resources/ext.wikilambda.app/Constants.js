@@ -627,6 +627,12 @@ Constants.PATHS = {
 	ROUTE_FORMAT_TWO: '/wiki/'
 };
 
+// Canonical special page names, as in wgCanonicalSpecialPageName
+Constants.SPECIAL_PAGES = {
+	CREATE_OBJECT: 'CreateObject',
+	RUN_FUNCTION: 'RunFunction'
+};
+
 Constants.RESOLVER_TYPES = [
 	Constants.Z_REFERENCE,
 	Constants.Z_FUNCTION_CALL,

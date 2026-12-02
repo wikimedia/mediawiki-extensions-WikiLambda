@@ -43,6 +43,7 @@ const runSetup = function () {
 	mockWindowLocation( url );
 
 	global.mw.config.get = mockMWConfigGet( {
+		wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.CREATE_OBJECT,
 		wgWikiLambda: {
 			zlangZid: Constants.Z_NATURAL_LANGUAGE_ENGLISH,
 			zlang: 'en',

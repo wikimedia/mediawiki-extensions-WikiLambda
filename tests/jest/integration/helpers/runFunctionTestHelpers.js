@@ -48,6 +48,7 @@ const runSetup = function () {
 
 	// Set mw.config variables
 	global.mw.config.get = mockMWConfigGet( {
+		wgCanonicalSpecialPageName: Constants.SPECIAL_PAGES.RUN_FUNCTION,
 		wgWikiLambda: {
 			runFunction: true,
 			viewmode: false,
