@@ -6,9 +6,9 @@ code; when a term here names a class, the class is the source of truth.
 ## Feature modes
 
 WikiLambda runs in independently-toggled **feature modes**, each backed by a
-config flag (all default `true`; production safety depends on downstream
-overrides). "Feature mode" is distinct from the value-representation *mode* in
-`ModeSelector.vue`, which is unrelated.
+config flag (all but OAuth Central mode default `true`; production safety
+depends on downstream overrides). "Feature mode" is distinct from the
+value-representation *mode* in `ModeSelector.vue`, which is unrelated.
 
 - **Repo mode** (`WikiLambdaEnableRepoMode`) — the wiki hosts ZObjects in the
   main namespace (the Wikifunctions case). Implies the DB-backed
@@ -28,6 +28,10 @@ overrides). "Feature mode" is distinct from the value-representation *mode* in
   - *Integration* modifier (`WikiLambdaEnableAbstractClientModeIntegration`) —
     kill-switch for the in-place rendering; only meaningful when Abstract
     Client mode is also on.
+- **OAuth Central mode** (`WikiLambdaEnableOAuthCentralMode`) — the wiki is
+  where OAuth clients are registered (`$wgMWOAuthCentralWiki`), so it knows
+  WikiLambda's OAuth grants, but none of its rights. Changes no other
+  behaviour.
 
 ### Allowed combinations (as encoded, not enforced)
 
@@ -36,8 +40,9 @@ fixtures) are:
 
  - **Repo wiki** = Repo: wikifunctions.org (also in practice a Client);
  - **Abstract wiki** = Abstract: abstract.wikipedia.org (also a Client and AbstractClient);
- - **Client wiki** = Client (no Repo): e.g. fr.wiktionary.org; and
- - **Abstract Client wiki** = AbstractClient (no Repo or Abstract): e.g. fr.wikipedia.org.
+ - **Client wiki** = Client (no Repo): e.g. fr.wiktionary.org;
+ - **Abstract Client wiki** = AbstractClient (no Repo or Abstract): e.g. fr.wikipedia.org; and
+ - **OAuth central wiki** = OAuthCentral only: meta.wikimedia.org.
 
 Development machines might have all four modes live at once.
 

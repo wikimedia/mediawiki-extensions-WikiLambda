@@ -150,6 +150,10 @@
 			"description": "If true (and WikiLambdaEnableAbstractClientMode is also true), Abstract Wikipedia generated content is rendered in place of opted-in missing local articles. Acts as a kill-switch for the integration behaviour, independent of the rest of abstract client mode.",
 			"value": true
 		},
+		"WikiLambdaEnableOAuthCentralMode": {
+			"description": "If true, register WikiLambda's OAuth grants, but none of its rights, so that OAuth clients can be registered with them. Set this on the OAuth central wiki ($wgMWOAuthCentralWiki), e.g. Meta in production.",
+			"value": false
+		},
 		"WikiLambdaAbstractWikiArticleStoreTopics": {
 			"description": "Default list of Abstract Wikipedia Topic QIDs to update when the updateAbstractWikiArticleStore.php maintenance script is run without --topics. Overridden by --topics when that option is given.",
 			"value": []

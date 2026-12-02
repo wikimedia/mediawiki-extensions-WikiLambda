@@ -65,6 +65,7 @@ wiki profiles.
 | Client | `$wgWikiLambdaEnableClientMode` | Wiki calls a remote repo via `{{#function:…}}` and `$wgWikiLambdaClientTargetAPI`. Modifier: `$wgWikiLambdaClientModeOffline`. |
 | Abstract | `$wgWikiLambdaEnableAbstractMode` | Wiki hosts Abstract Wikipedia content (stored as ZObjects). Reshapes repo-mode behaviour. |
 | Abstract Client | `$wgWikiLambdaEnableAbstractClientMode` | Wiki shows rendered abstract articles in place of missing local ones. Modifier: `$wgWikiLambdaEnableAbstractClientModeIntegration`. |
+| OAuth Central | `$wgWikiLambdaEnableOAuthCentralMode` | Wiki where OAuth clients are registered (Meta). Registers only WikiLambda's OAuth grants. Off by default. |
 
 * Read modes through `WikiLambdaServices::getMode()` (`WikiLambdaMode`:
   `isRepo()`, `isClient()`, `isAbstract()`, `isAbstractClient()`,

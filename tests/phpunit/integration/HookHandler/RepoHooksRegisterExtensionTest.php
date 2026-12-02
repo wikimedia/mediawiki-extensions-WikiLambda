@@ -80,6 +80,7 @@ class RepoHooksRegisterExtensionTest extends MediaWikiIntegrationTestCase {
 			'wgWikiLambdaEnableAbstractMode' => $enableAbstractMode,
 			'wgWikiLambdaEnableAbstractClientMode' => $enableAbstractClientMode,
 			'wgWikiLambdaEnableClientMode' => false,
+			'wgWikiLambdaEnableOAuthCentralMode' => false,
 			'wgVisualEditorPluginModules' => [],
 			'wgNamespaceContentModels' => [],
 			'wgNamespaceProtection' => [],
@@ -294,6 +295,38 @@ class RepoHooksRegisterExtensionTest extends MediaWikiIntegrationTestCase {
 				'Abstract-client-mode rights must NOT leak into wikis without abstract-client mode (T407066)'
 			);
 		}
+	}
+
+	/**
+	 * The OAuth central wiki (Meta in production) must know WikiLambda's grants, so that
+	 * clients can be registered with them, but gets none of the rights or groups. (T446801)
+	 *
+	 * @covers \MediaWiki\Extension\WikiLambda\HookHandler\RepoHooks::registerOAuthCentralModeConfig
+	 */
+	public function testRegisterExtensionRegistersOnlyGrantsOnOAuthCentralWiki(): void {
+		$this->primeGlobals( false, false, false );
+		$this->setMwGlobals( 'wgWikiLambdaEnableOAuthCentralMode', true );
+
+		RepoHooks::registerExtension();
+
+		global $wgAvailableRights, $wgGroupPermissions, $wgRateLimits, $wgNamespaceContentModels,
+			$wgAddGroups, $wgRemoveGroups, $wgPrivilegedGroups,
+			$wgGrantPermissions, $wgGrantPermissionGroups, $wgGrantRiskGroups;
+
+		$this->assertSame( true, $wgGrantPermissions['basic']['wikifunctions-run'] ?? null );
+		$this->assertSame( true, $wgGrantPermissions['editpage'][self::REPO_USER_RIGHT] ?? null );
+		$this->assertSame( true, $wgGrantPermissions['editpage'][self::ABSTRACT_USER_RIGHT] ?? null );
+		$this->assertArrayHasKey( self::SPECIAL_GRANT_GROUP, $wgGrantPermissions );
+		$this->assertSame( 'page-interaction', $wgGrantPermissionGroups[self::SPECIAL_GRANT_GROUP] ?? null );
+		$this->assertSame( 'vandalism', $wgGrantRiskGroups[self::SPECIAL_GRANT_GROUP] ?? null );
+
+		$this->assertSame( [], $wgAvailableRights );
+		$this->assertSame( [], $wgGroupPermissions );
+		$this->assertSame( [], $wgRateLimits );
+		$this->assertSame( [], $wgNamespaceContentModels );
+		$this->assertSame( [], $wgAddGroups );
+		$this->assertSame( [], $wgRemoveGroups );
+		$this->assertSame( [], $wgPrivilegedGroups );
 	}
 
 	public static function provideVisualEditorPluginModule(): array {

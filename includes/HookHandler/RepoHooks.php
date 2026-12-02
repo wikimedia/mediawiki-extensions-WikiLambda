@@ -40,7 +40,7 @@ class RepoHooks implements
 
 		// Can't use MediaWikiServices or config objects yet, so use globals
 		global $wgWikiLambdaEnableRepoMode, $wgWikiLambdaEnableClientMode, $wgWikiLambdaEnableAbstractMode,
-			$wgWikiLambdaEnableAbstractClientMode;
+			$wgWikiLambdaEnableAbstractClientMode, $wgWikiLambdaEnableOAuthCentralMode;
 
 		if ( $wgWikiLambdaEnableRepoMode ) {
 			self::registerRepoModeConfig();
@@ -57,13 +57,18 @@ class RepoHooks implements
 		if ( $wgWikiLambdaEnableAbstractClientMode ) {
 			self::registerAbstractClientModeConfig();
 		}
+
+		if ( $wgWikiLambdaEnableOAuthCentralMode ) {
+			self::registerOAuthCentralModeConfig();
+		}
 	}
 
 	/**
 	 * Configure namespaces, user rights, groups, rate limits, and OAuth grants that exist
-	 * only on a Wikifunctions-style repo wiki. Doing this from the registerExtension callback
-	 * (rather than statically in extension.json) keeps them off Special:ListGroupRights and
-	 * Special:ListGrants on client-only wikis such as Wikipedia. (T407066, T423542)
+	 * only on a Wikifunctions-style repo wiki (the grants also on the OAuth central wiki).
+	 * Doing this from the registerExtension callback (rather than statically in extension.json)
+	 * keeps them off Special:ListGroupRights and Special:ListGrants on client-only wikis such as
+	 * Wikipedia. (T407066, T423542)
 	 *
 	 * Safe to call repeatedly: the merges are duplicate-free so tests that re-fire
 	 * the callback via setUpAsRepoMode() converge on the same state.
@@ -257,6 +262,16 @@ class RepoHooks implements
 			$availableRights, $groupPermissions, $rateLimits, $groupChangeRights
 		);
 
+		self::registerRepoModeGrants();
+	}
+
+	/**
+	 * Register the OAuth grants for repo-mode rights. Also called on the OAuth central wiki,
+	 * see registerOAuthCentralModeConfig().
+	 *
+	 * Safe to call repeatedly.
+	 */
+	private static function registerRepoModeGrants(): void {
 		// OAuth grants. 'basic' and 'editpage' are core grant groups we extend; 'wikilambda-
 		// specialedit' is a new grant group, flagged 'page-interaction'/'vandalism' below so bot
 		// operators see that the rights it can assign carry real risk. Note that users can't grant
@@ -272,7 +287,7 @@ class RepoHooks implements
 			],
 			// Normal page editing: creating tests, adding labels, and similar everyday edits.
 			// Matches the repo-mode 'user' group permissions above. (The abstract-authoring
-			// rights also live on 'editpage', but are added by registerAbstractModeConfig().)
+			// rights also live on 'editpage', but are added by registerAbstractModeGrants().)
 			'editpage' => [
 				'wikilambda-execute-unsaved-code' => true,
 				'wikilambda-create' => true,
@@ -361,11 +376,21 @@ class RepoHooks implements
 
 		self::applyRegisteredConfig( $availableRights, $groupPermissions, $rateLimits, [] );
 
+		self::registerAbstractModeGrants();
+	}
+
+	/**
+	 * Register the OAuth grants for abstract-mode rights. Also called on the OAuth central wiki,
+	 * see registerOAuthCentralModeConfig().
+	 *
+	 * Safe to call repeatedly.
+	 */
+	private static function registerAbstractModeGrants(): void {
 		// The abstract-authoring rights are also reachable through the core 'editpage' OAuth grant.
-		// Registered here (not in registerRepoModeConfig) so they only appear on Special:ListGrants
-		// where abstract mode is enabled. (T423542) wikilambda-abstract-request-fresh-result is
-		// deliberately in no grant: tools should not trigger fresh results without a decision
-		// to allow it. (T442772)
+		// Registered here (not in registerRepoModeGrants) so they only appear on Special:ListGrants
+		// where abstract mode or OAuth central mode is enabled. (T423542)
+		// wikilambda-abstract-request-fresh-result is deliberately in no grant: tools should not
+		// trigger fresh results without a decision to allow it. (T442772)
 		self::applyGrantConfig(
 			[
 				'editpage' => [
@@ -421,6 +446,19 @@ class RepoHooks implements
 		];
 
 		self::applyRegisteredConfig( $availableRights, $groupPermissions, [], [] );
+	}
+
+	/**
+	 * Register WikiLambda's OAuth grants, but none of the rights, groups or rate limits, on the
+	 * wiki where OAuth clients are registered (Meta in production). Registration there accepts
+	 * only the grants that it knows, while the rights apply on the wikis that receive the
+	 * requests. (T446801)
+	 *
+	 * Safe to call repeatedly.
+	 */
+	private static function registerOAuthCentralModeConfig(): void {
+		self::registerRepoModeGrants();
+		self::registerAbstractModeGrants();
 	}
 
 	/**
