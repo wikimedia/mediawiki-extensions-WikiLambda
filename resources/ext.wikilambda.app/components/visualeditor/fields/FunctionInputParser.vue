@@ -331,16 +331,17 @@ module.exports = exports = defineComponent( {
 		 * Updates the `areTestsFetched` flag during the process.
 		 * The results are gathered as reactive computed properties.
 		 */
-		function generateRendererExamples() {
+		async function generateRendererExamples() {
 			areTestsFetched.value = false;
 
-			store.getTestResults( {
-				zFunctionId: rendererZid.value
-			} ).then( () => {
-				// Do nothing, the results will be gathered as reactive computed properties
-			} ).finally( () => {
+			try {
+				// The results will be gathered as reactive computed properties
+				await store.getTestResults( {
+					zFunctionId: rendererZid.value
+				} );
+			} finally {
 				areTestsFetched.value = true;
-			} );
+			}
 		}
 
 		// Watch

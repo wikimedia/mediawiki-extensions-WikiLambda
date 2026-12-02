@@ -369,7 +369,7 @@ module.exports = exports = defineComponent( {
 		 * @param {Array} payload.params - The parameters to pass to the function call.
 		 * @return {Promise} - A promise that resolves when the function call completes.
 		 */
-		function runFunctionCall( payload ) {
+		async function runFunctionCall( payload ) {
 			const { functionZid, params } = payload;
 
 			// Track the preview action
@@ -385,33 +385,32 @@ module.exports = exports = defineComponent( {
 
 			startLoading();
 
-			return performFunctionCall( {
-				functionCall: constructFunctionCall( functionZid, params ),
-				language: store.getUserLangCode,
-				signal
-			} )
-				.then( ( data ) => {
-					const response = data.response[ Constants.Z_RESPONSEENVELOPE_VALUE ];
-
-					// If the function call returns void or an unexpected type, set an error message
-					const type = typeToString( getZObjectType( response ) );
-					const isAllowedOutputType = type === Constants.Z_STRING || type === Constants.Z_HTML_FRAGMENT;
-					if ( response === Constants.Z_VOID || !isAllowedOutputType ) {
-						functionCallError.value = i18n( 'wikilambda-visualeditor-wikifunctionscall-preview-error' ).text();
-						isLoading.value = false;
-						return;
-					}
-					// Else, set the function call result
-					functionCallResult.value = getFunctionCallResult( type, response );
-					isLoading.value = false;
-				} )
-				.catch( ( error ) => {
-					if ( error.code === 'abort' ) {
-						return;
-					}
-					functionCallError.value = error.messageOrFallback( 'wikilambda-unknown-exec-error-message' );
-					isLoading.value = false;
+			try {
+				const data = await performFunctionCall( {
+					functionCall: constructFunctionCall( functionZid, params ),
+					language: store.getUserLangCode,
+					signal
 				} );
+				const response = data.response[ Constants.Z_RESPONSEENVELOPE_VALUE ];
+
+				// If the function call returns void or an unexpected type, set an error message
+				const type = typeToString( getZObjectType( response ) );
+				const isAllowedOutputType = type === Constants.Z_STRING || type === Constants.Z_HTML_FRAGMENT;
+				if ( response === Constants.Z_VOID || !isAllowedOutputType ) {
+					functionCallError.value = i18n( 'wikilambda-visualeditor-wikifunctionscall-preview-error' ).text();
+					isLoading.value = false;
+					return;
+				}
+				// Else, set the function call result
+				functionCallResult.value = getFunctionCallResult( type, response );
+				isLoading.value = false;
+			} catch ( error ) {
+				if ( error.code === 'abort' ) {
+					return;
+				}
+				functionCallError.value = error.messageOrFallback( 'wikilambda-unknown-exec-error-message' );
+				isLoading.value = false;
+			}
 		}
 
 		/**

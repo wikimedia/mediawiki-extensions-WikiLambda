@@ -287,7 +287,7 @@ module.exports = exports = defineComponent( {
 		 * @param {Array} inputs - The list of function inputs.
 		 * @param {string} outputType - The output type of the function.
 		 */
-		function fetchInputAndOutputTypes( inputs, outputType ) {
+		async function fetchInputAndOutputTypes( inputs, outputType ) {
 			const zidsToFetch = [
 				...inputs.map( ( arg ) => arg[ Constants.Z_ARGUMENT_TYPE ] ),
 				outputType
@@ -299,16 +299,14 @@ module.exports = exports = defineComponent( {
 
 			emit( 'loading-start' );
 
-			store.fetchZids( { zids: zidsToFetch } )
-				.then( () => {
-					allTypesFetched.value = true;
-				} )
-				.catch( () => {
-					hasLoadError.value = true;
-				} )
-				.finally( () => {
-					emit( 'loading-end' );
-				} );
+			try {
+				await store.fetchZids( { zids: zidsToFetch } );
+				allTypesFetched.value = true;
+			} catch ( e ) {
+				hasLoadError.value = true;
+			} finally {
+				emit( 'loading-end' );
+			}
 		}
 
 		// Watch

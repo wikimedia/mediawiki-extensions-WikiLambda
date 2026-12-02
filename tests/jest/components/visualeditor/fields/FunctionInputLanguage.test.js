@@ -165,6 +165,24 @@ describe( 'FunctionInputLanguage', () => {
 		} ] );
 	} );
 
+	it( 'triggers async validation and fails when the fetch fails', async () => {
+		store.fetchZids.mockImplementation( ( { zids } ) => zids.includes( 'Z1003' ) ?
+			Promise.reject( new Error( 'network' ) ) :
+			Promise.resolve() );
+		const wrapper = renderFunctionInputLanguage( {
+			value: 'Z1003'
+		} );
+
+		// Wait for validation to complete
+		await waitFor( () => expect( wrapper.emitted().validate.length ).toBe( 2 ) );
+
+		// Emits validation result once finished
+		expect( wrapper.emitted().validate[ 1 ] ).toEqual( [ {
+			isValid: false,
+			error: errorLang
+		} ] );
+	} );
+
 	it( 'triggers async validation and succeeds with language zid', async () => {
 		const wrapper = renderFunctionInputLanguage( {
 			value: 'Z1003'

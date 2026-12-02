@@ -113,38 +113,37 @@ module.exports = exports = defineComponent( {
 		 * @param {string} zid
 		 * @param {boolean} emitUpdate
 		 */
-		function validateLanguage( zid, emitUpdate ) {
+		async function validateLanguage( zid, emitUpdate ) {
 			// Set validating flag and emit invalid until we get a response
 			isValidating.value = true;
 			emit( 'validate', { isValid: false } );
 
-			store.fetchZids( { zids: [ zid ] } )
-				.then( () => {
-					// If zid does not exist; not valid
-					const selectedObject = store.getStoredObject( zid );
-					if ( !selectedObject ) {
-						updateValidationState( false );
-						return;
-					}
+			try {
+				await store.fetchZids( { zids: [ zid ] } );
 
-					// Check if zid belongs to a language
-					const innerObject = selectedObject[ Constants.Z_PERSISTENTOBJECT_VALUE ];
-					const innerType = typeUtils.typeToString( zobjectUtils.getZObjectType( innerObject ), true );
-					const isValidLang = innerType === Constants.Z_NATURAL_LANGUAGE;
-
-					updateValidationState( isValidLang );
-					if ( emitUpdate && isValidLang ) {
-						emit( 'update', zid );
-					}
-				} )
-				.catch( () => {
-					// Fetch failed, set as non valid
+				// If zid does not exist; not valid
+				const selectedObject = store.getStoredObject( zid );
+				if ( !selectedObject ) {
 					updateValidationState( false );
-				} )
-				.finally( () => {
-					// Unset validating flag
-					isValidating.value = false;
-				} );
+					return;
+				}
+
+				// Check if zid belongs to a language
+				const innerObject = selectedObject[ Constants.Z_PERSISTENTOBJECT_VALUE ];
+				const innerType = typeUtils.typeToString( zobjectUtils.getZObjectType( innerObject ), true );
+				const isValidLang = innerType === Constants.Z_NATURAL_LANGUAGE;
+
+				updateValidationState( isValidLang );
+				if ( emitUpdate && isValidLang ) {
+					emit( 'update', zid );
+				}
+			} catch ( e ) {
+				// Fetch failed, set as non valid
+				updateValidationState( false );
+			} finally {
+				// Unset validating flag
+				isValidating.value = false;
+			}
 		}
 
 		/**

@@ -173,32 +173,30 @@ module.exports = exports = defineComponent( {
 		 * @param {string} entityIdValue - The Wikidata entity ID to validate (e.g., 'Q42', 'L123', 'P31')
 		 * @param {boolean} [emitUpdate=false] - Whether to emit an 'update' event if validation succeeds
 		 */
-		function validateEntity( entityIdValue, emitUpdate = false ) {
+		async function validateEntity( entityIdValue, emitUpdate = false ) {
 			// Set validating state and emit invalid until we get a response
 			isValidating.value = true;
 			emit( 'validate', { isValid: false } );
 
-			// Helper function to validate and update the validation state
-			function validateAndUpdate() {
+			try {
+				// First, try to get the entity data asynchronously
+				await store.getWikidataEntityDataAsync( entityType.value, entityIdValue )
+					// If the entity data is not found, fetch it from Wikidata
+					.catch( () => store.fetchWikidataEntitiesByType( {
+						type: entityType.value,
+						ids: [ entityIdValue ]
+					} ).then( () => store.getWikidataEntityDataAsync( entityType.value, entityIdValue ) ) );
+				// If the entity data is found, validate and update
 				updateValidationState( true );
 				if ( emitUpdate ) {
 					emit( 'update', entityIdValue );
 				}
-			}
-
-			// First, try to get the entity data asynchronously
-			store.getWikidataEntityDataAsync( entityType.value, entityIdValue )
-				// If the entity data is not found, fetch it from Wikidata
-				.catch( () => store.fetchWikidataEntitiesByType( { type: entityType.value, ids: [ entityIdValue ] } )
-					.then( () => store.getWikidataEntityDataAsync( entityType.value, entityIdValue ) )
-				)
-				// If the entity data is found, validate and update
-				.then( validateAndUpdate )
+			} catch ( e ) {
 				// If the entity data is not found or there was an error, set the validation state to false
-				.catch( () => updateValidationState( false, entityIdValue ) )
-				.finally( () => {
-					isValidating.value = false;
-				} );
+				updateValidationState( false, entityIdValue );
+			} finally {
+				isValidating.value = false;
+			}
 		}
 
 		/**

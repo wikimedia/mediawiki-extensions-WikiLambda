@@ -191,14 +191,12 @@ module.exports = exports = defineComponent( {
 		/**
 		 * Fetches all enum values for the input type
 		 */
-		const fetchAndValidateEnumValues = () => {
-			store.fetchEnumValues( { type: props.inputType, limit: Constants.API_ENUMS_FIRST_LIMIT } )
-				.then( () => {
-					if ( !enumValues.value.length ) {
-						return;
-					}
-					validate( props.value );
-				} );
+		const fetchAndValidateEnumValues = async () => {
+			await store.fetchEnumValues( { type: props.inputType, limit: Constants.API_ENUMS_FIRST_LIMIT } );
+			if ( !enumValues.value.length ) {
+				return;
+			}
+			validate( props.value );
 		};
 
 		// Watch
