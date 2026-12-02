@@ -102,7 +102,7 @@ const resourceComponents = {
 	}
 };
 
-const testPath = ( path ) => resolve( import.meta.dirname, 'tests/jest', path );
+const testPath = ( path ) => resolve( import.meta.dirname, 'tests/vitest', path );
 
 export default defineConfig( {
 	plugins: [ resourceRequires, resourceComponents, vue() ],
@@ -141,7 +141,7 @@ export default defineConfig( {
 		clearMocks: true,
 		// The integration tests start the whole app, and they run slowly on CI.
 		testTimeout: 20000,
-		include: [ 'tests/jest/**/*.test.js' ],
+		include: [ 'tests/vitest/**/*.test.js' ],
 		setupFiles: [ './vitest.setup.js' ],
 		// On a warm cache, components in the ZObjectKeyValue import cycle get the Codex
 		// stand-in before it has run, so their Codex components are undefined.

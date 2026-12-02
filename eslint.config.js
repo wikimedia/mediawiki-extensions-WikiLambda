@@ -14,7 +14,7 @@ const rootDirs = {
 
 module.exports = defineConfig( [
 	globalIgnores( [
-		'tests/jest/fixtures/',
+		'tests/vitest/fixtures/',
 		'vendor/',
 		'coverage/',
 		'function-schemata/',
@@ -135,7 +135,7 @@ module.exports = defineConfig( [
 		}
 	},
 	{
-		files: [ 'vitest.config.mjs', 'vitest.setup.js', 'tests/jest/**' ],
+		files: [ 'vitest.config.mjs', 'vitest.setup.js', 'tests/vitest/**' ],
 		languageOptions: {
 			sourceType: 'module',
 			globals: {

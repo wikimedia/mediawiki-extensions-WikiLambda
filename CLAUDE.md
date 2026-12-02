@@ -198,9 +198,9 @@ The PHP code follows the life of a ZObject: JSON → typed PHP objects → stora
 * `tests/phpunit/{unit,integration,maintenance}/` mirror `includes/` and
   `maintenance/`. Integration tests need a database. Fixtures are in
   `tests/phpunit/test_data/`.
-* `tests/jest/` has one directory per area (`components/`, `store/`,
-  `composables/`, `abstractpreview/`, …). Mocks are in `tests/jest/helpers/`;
-  ZObject fixtures in `tests/jest/fixtures/`. Global `mw.*` mocks are in
+* `tests/vitest/` has one directory per area (`components/`, `store/`,
+  `composables/`, `abstractpreview/`, …). Mocks are in `tests/vitest/helpers/`;
+  ZObject fixtures in `tests/vitest/fixtures/`. Global `mw.*` mocks are in
   `vitest.setup.js`; add to it when a test fails on an undefined
   `mw.something`.
 * `tests/selenium/` — WebdriverIO end-to-end tests and a `stress-test/`
