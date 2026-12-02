@@ -226,7 +226,7 @@ module.exports = {
 		 * @param {Array} payload.zids - the Zids of the tests to connect
 		 * @return {Promise}
 		 */
-		connectTests: function ( payload ) {
+		connectTests: async function ( payload ) {
 			// Save a copy of the pre-submission ZObject in case the submission returns an error
 			const zobjectCopy = JSON.parse( JSON.stringify( this.getJsonObject( Constants.STORED_OBJECTS.MAIN ) ) );
 
@@ -240,14 +240,16 @@ module.exports = {
 				values: payload.zids.map( ( zid ) => canonicalToHybrid( zid ) )
 			} );
 
-			return this.submitZObject( {
-				summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-testers-approved-summary', payload.zids ),
-				checkEditConflict: true
-			} ).catch( ( /* ApiError */ e ) => {
+			try {
+				return await this.submitZObject( {
+					summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-testers-approved-summary', payload.zids ),
+					checkEditConflict: true
+				} );
+			} catch ( /* ApiError */ e ) {
 				// Reset old ZObject if something failed
 				this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
 				throw e;
-			} );
+			}
 		},
 
 		/**
@@ -258,7 +260,7 @@ module.exports = {
 		 * @param {Array} payload.zids - the Zids of the implementations to connect
 		 * @return {Promise}
 		 */
-		connectImplementations: function ( payload ) {
+		connectImplementations: async function ( payload ) {
 			// Save a copy of the pre-submission ZObject in case the submission returns an error
 			const zobjectCopy = JSON.parse( JSON.stringify( this.getJsonObject( Constants.STORED_OBJECTS.MAIN ) ) );
 
@@ -272,16 +274,17 @@ module.exports = {
 				values: payload.zids.map( ( zid ) => canonicalToHybrid( zid ) )
 			} );
 
-			return this.submitZObject( {
-				summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-implementations-approved-summary', payload.zids ),
-				checkEditConflict: true
-			} )
-				.then( () => this.updateStoredObject() )
-				.catch( ( /* ApiError */ e ) => {
-					// Reset old ZObject if something failed
-					this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
-					throw e;
+			try {
+				await this.submitZObject( {
+					summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-implementations-approved-summary', payload.zids ),
+					checkEditConflict: true
 				} );
+				this.updateStoredObject();
+			} catch ( /* ApiError */ e ) {
+				// Reset old ZObject if something failed
+				this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
+				throw e;
+			}
 		},
 
 		/**
@@ -292,7 +295,7 @@ module.exports = {
 		 * @param {Array} payload.zids - the Zids of the tests to disconnect
 		 * @return {Promise}
 		 */
-		disconnectTests: function ( payload ) {
+		disconnectTests: async function ( payload ) {
 			// Save a copy of the pre-submission ZObject in case the submission returns an error
 			const zobjectCopy = JSON.parse( JSON.stringify( this.getJsonObject( Constants.STORED_OBJECTS.MAIN ) ) );
 
@@ -312,14 +315,16 @@ module.exports = {
 
 			this.deleteListItemsByKeyPath( { keyPath, indexes } );
 
-			return this.submitZObject( {
-				summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-testers-deactivated-summary', payload.zids ),
-				checkEditConflict: true
-			} ).catch( ( /* ApiError */ e ) => {
+			try {
+				return await this.submitZObject( {
+					summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-testers-deactivated-summary', payload.zids ),
+					checkEditConflict: true
+				} );
+			} catch ( /* ApiError */ e ) {
 				// Reset old ZObject if something failed
 				this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
 				throw e;
-			} );
+			}
 		},
 
 		/**
@@ -330,7 +335,7 @@ module.exports = {
 		 * @param {Array} payload.zids - the Zids of the implementations to disconnect
 		 * @return {Promise}
 		 */
-		disconnectImplementations: function ( payload ) {
+		disconnectImplementations: async function ( payload ) {
 			const zobjectCopy = JSON.parse( JSON.stringify( this.getJsonObject( Constants.STORED_OBJECTS.MAIN ) ) );
 
 			// Find the item indexes to delete from the list
@@ -349,16 +354,17 @@ module.exports = {
 
 			this.deleteListItemsByKeyPath( { keyPath, indexes } );
 
-			return this.submitZObject( {
-				summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-implementations-deactivated-summary', payload.zids ),
-				checkEditConflict: true
-			} )
-				.then( () => this.updateStoredObject() )
-				.catch( ( /* ApiError */ e ) => {
-					// Reset old ZObject if something failed
-					this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
-					throw e;
+			try {
+				await this.submitZObject( {
+					summary: createConnectedItemsChangesSummaryMessage( 'wikilambda-updated-implementations-deactivated-summary', payload.zids ),
+					checkEditConflict: true
 				} );
+				this.updateStoredObject();
+			} catch ( /* ApiError */ e ) {
+				// Reset old ZObject if something failed
+				this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
+				throw e;
+			}
 		},
 
 		/**

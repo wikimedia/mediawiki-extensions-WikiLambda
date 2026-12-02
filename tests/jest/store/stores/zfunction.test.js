@@ -524,45 +524,29 @@ describe( 'zFunction Pinia store', () => {
 				} );
 
 				it( 'connectTests', async () => {
-					try {
-						await store.connectTests( { zids: [ 'Z777', 'Z888' ] } );
-					} catch ( error ) {
-						expect( error ).toEqual( 'error' );
-						expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Added list to the approved list of test cases', checkEditConflict: true } );
-						expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
-					}
+					await expect( store.connectTests( { zids: [ 'Z777', 'Z888' ] } ) ).rejects.toEqual( 'error' );
+					expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Added list to the approved list of test cases', checkEditConflict: true } );
+					expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
 				} );
 
 				it( 'disconnectTests', async () => {
-					try {
-						await store.disconnectTests( { zids: [ 'Z111', 'Z333' ] } );
-					} catch ( error ) {
-						expect( error ).toEqual( 'error' );
-						expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Removed list from the approved list of test cases', checkEditConflict: true } );
-						expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
-					}
+					await expect( store.disconnectTests( { zids: [ 'Z111', 'Z333' ] } ) ).rejects.toEqual( 'error' );
+					expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Removed list from the approved list of test cases', checkEditConflict: true } );
+					expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
 				} );
 
 				it( 'connectImplementations', async () => {
-					try {
-						await store.connectImplementations( { zids: [ 'Z777', 'Z888' ] } );
-					} catch ( error ) {
-						expect( error ).toEqual( 'error' );
-						expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Added list to the approved list of implementations', checkEditConflict: true } );
-						expect( store.updateStoredObject ).not.toHaveBeenCalled();
-						expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
-					}
+					await expect( store.connectImplementations( { zids: [ 'Z777', 'Z888' ] } ) ).rejects.toEqual( 'error' );
+					expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Added list to the approved list of implementations', checkEditConflict: true } );
+					expect( store.updateStoredObject ).not.toHaveBeenCalled();
+					expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
 				} );
 
 				it( 'disconnectImplementations', async () => {
-					try {
-						await store.disconnectImplementations( { zids: [ 'Z444', 'Z666' ] } );
-					} catch ( error ) {
-						expect( error ).toEqual( 'error' );
-						expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Removed list from the approved list of implementations', checkEditConflict: true } );
-						expect( store.updateStoredObject ).not.toHaveBeenCalled();
-						expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
-					}
+					await expect( store.disconnectImplementations( { zids: [ 'Z444', 'Z666' ] } ) ).rejects.toEqual( 'error' );
+					expect( store.submitZObject ).toHaveBeenCalledWith( { summary: 'Removed list from the approved list of implementations', checkEditConflict: true } );
+					expect( store.updateStoredObject ).not.toHaveBeenCalled();
+					expect( store.setJsonObject ).toHaveBeenCalledWith( restorePayload );
 				} );
 			} );
 		} );

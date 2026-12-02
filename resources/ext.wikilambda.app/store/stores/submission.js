@@ -270,7 +270,7 @@ module.exports = {
 		 *  has a newer revision than the one loaded in the store
 		 * @return {Promise}
 		 */
-		submitZObject: function ( { summary, checkEditConflict = false } ) {
+		submitZObject: async function ( { summary, checkEditConflict = false } ) {
 			// Save a copy of the editor state. The transformation changes it, and
 			// the editor must not keep these changes if the submission fails.
 			const zobjectCopy = JSON.parse( JSON.stringify( this.getJsonObject( Constants.STORED_OBJECTS.MAIN ) ) );
@@ -287,27 +287,30 @@ module.exports = {
 			// (T335713) Set only if the editor loaded the content of an undo request
 			const { undo } = this.getWikilambdaConfig;
 
-			return saveZObject( {
-				zobject,
-				zid,
-				summary,
-				language: this.getUserLangCode,
-				baseRevisionId,
-				undo: undo && undo.rev,
-				undoAfter: undo && undo.after
-			} ).catch( ( /* ApiError */ e ) => {
+			let response;
+			try {
+				response = await saveZObject( {
+					zobject,
+					zid,
+					summary,
+					language: this.getUserLangCode,
+					baseRevisionId,
+					undo: undo && undo.rev,
+					undoAfter: undo && undo.after
+				} );
+			} catch ( /* ApiError */ e ) {
 				// Reset the editor state if the submission failed
 				this.setJsonObject( { namespace: Constants.STORED_OBJECTS.MAIN, zobject: zobjectCopy } );
 				this.invalidListItems = invalidListItemsCopy;
 				this.errors = errorsCopy;
 				throw e;
-			} ).then( ( response ) => {
-				// Keep the new revision, so that later saves from this page do not conflict
-				if ( response && response.revisionId ) {
-					this.setCurrentRevisionId( response.revisionId );
-				}
-				return response;
-			} );
+			}
+
+			// Keep the new revision, so that later saves from this page do not conflict
+			if ( response && response.revisionId ) {
+				this.setCurrentRevisionId( response.revisionId );
+			}
+			return response;
 		},
 
 		/**
