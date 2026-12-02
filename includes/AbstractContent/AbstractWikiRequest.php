@@ -15,6 +15,7 @@ use MediaWiki\Config\Config;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
+use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Renderer\WikifunctionsFragmentRenderer;
 use MediaWiki\Extension\WikiLambda\WikifunctionCallException;
@@ -191,7 +192,7 @@ class AbstractWikiRequest {
 					] + $logContext + $apiErrorContext
 				);
 			} elseif ( $httpStatusCode === HttpStatus::TOO_MANY_REQUESTS ) {
-				// e.g. Z570/Orchestrator rate limit, or the Wikifunctions API limits. The job
+				// e.g. Z571/Evaluator rate limit, or the Wikifunctions API limits. The job
 				// tries again later, so log it without the trace.
 				$this->logger->info(
 					__METHOD__ . ': AbstractWikiRequest::callRenderFunctionCall was rate limited: {error}',
@@ -582,6 +583,11 @@ class AbstractWikiRequest {
 			// in `function-schemata/test_data/errors/http_status_mappings.yaml`
 			$orchestratorHttpStatusCode = $responseData['wikilambda_function_call']['orchestratorHttpStatusCode'] ??
 				HttpStatus::BAD_REQUEST;
+			// Z570 limits the sub-calls of this call only. Load does not cause it, so only a
+			// change to the content can clear it.
+			if ( ( $zerror->{'Z5K1'} ?? null ) === ZErrorTypeRegistry::Z_ERROR_ORCHESTRATOR_RATE_LIMIT ) {
+				$orchestratorHttpStatusCode = HttpStatus::UNPROCESSABLE_ENTITY;
+			}
 			throw new WikifunctionCallException(
 				'apierror-abstractwiki_run_fragment-returned-zerror',
 				$orchestratorHttpStatusCode,

@@ -199,6 +199,20 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 		}
 	}
 
+	public function testCallRenderFunctionCall_orchestratorRateLimitIsContentError() {
+		// The orchestrator sends Z570 with http 429, but only a change to the content clears it
+		$factory = $this->getMockHttpFactoryForVoidZError( 'Z570', HttpStatus::TOO_MANY_REQUESTS );
+		$request = $this->buildAbstractWikiRequest( $factory );
+
+		try {
+			$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ] );
+			$this->fail( 'Expected WikifunctionCallException was not thrown' );
+		} catch ( WikifunctionCallException $e ) {
+			$this->assertSame( HttpStatus::UNPROCESSABLE_ENTITY, $e->getHttpStatusCode() );
+			$this->assertContains( $e->getHttpStatusCode(), HttpStatus::CONTENT_ERROR_CODES );
+		}
+	}
+
 	public function testCallRenderFunctionCall_voidResponseCarriesFreshnessMetadata() {
 		// (T441561) A failed response says how fresh it is, as a successful one does
 		$freshnessMetadata = [
@@ -243,7 +257,7 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 			'orchestrator_time_limit (Z574) -> http 408' => [ 'Z574', 408 ],
 			'resolved_object_without_z2k2 (Z513) -> http 409' => [ 'Z513', 409 ],
 			'unknown_error (Z500) -> http 422' => [ 'Z500', 422 ],
-			'orchestrator_rate_limit (Z570) -> http 429' => [ 'Z570', 429 ],
+			'evaluator_rate_limit (Z571) -> http 429' => [ 'Z571', 429 ],
 			// 5xx
 			'api_failure (Z530) -> http 500' => [ 'Z530', 500 ],
 			'not_implemented_yet (Z503) -> http 501' => [ 'Z503', 501 ],
@@ -866,8 +880,10 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 			'id_not_found (Z504) -> http 404' => [ 'Z504', 404, LogLevel::INFO ],
 			'resolved_object_without_z2k2 (Z513) -> http 409' => [ 'Z513', 409, LogLevel::INFO ],
 			'unknown_error (Z500) -> http 422' => [ 'Z500', 422, LogLevel::INFO ],
-			// Rate limits: expected under load, and the job tries again, so quiet
+			// The limit on the sub-calls of one call: the fragment caused it, so quiet
 			'orchestrator_rate_limit (Z570) -> http 429' => [ 'Z570', 429, LogLevel::INFO ],
+			// Rate limits: expected under load, and the job tries again, so quiet
+			'evaluator_rate_limit (Z571) -> http 429' => [ 'Z571', 429, LogLevel::INFO ],
 			// Errors that our services caused, or load problems: noisy
 			'user_not_permitted_to_evaluate_function (Z559) -> http 401' => [ 'Z559', 401, LogLevel::WARNING ],
 			'disallowed_root_object (Z553) -> http 403' => [ 'Z553', 403, LogLevel::WARNING ],
