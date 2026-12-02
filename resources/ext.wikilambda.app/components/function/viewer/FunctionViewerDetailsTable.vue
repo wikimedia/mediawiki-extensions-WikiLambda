@@ -21,7 +21,10 @@
 			@load-more="onLoadMore"
 		>
 			<template #header>
-				<div v-if="canConnect || canDisconnect">
+				<div
+					v-if="canConnect || canDisconnect"
+					class="ext-wikilambda-app-function-viewer-details-table__actions"
+				>
 					<cdx-button
 						v-if="!isMobile || canConnect"
 						:disabled="!canConnect || isLoading"
@@ -250,6 +253,12 @@ module.exports = exports = defineComponent( {
 
 .ext-wikilambda-app-function-viewer-details-table {
 	margin-bottom: @spacing-200;
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: @spacing-75;
+	}
 
 	.cdx-table.ext-wikilambda-app-function-viewer-details-table___table-container {
 		overflow-wrap: unset;
