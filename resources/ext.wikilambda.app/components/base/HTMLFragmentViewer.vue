@@ -92,20 +92,20 @@ module.exports = exports = defineComponent( {
 		 *
 		 * @param {string} html - The raw HTML to sanitise
 		 */
-		function sanitiseHtml( html ) {
+		async function sanitiseHtml( html ) {
 			isSanitising.value = true;
-			store.sanitiseHtml( html ).then( ( sanitised ) => {
-				sanitisedHtml.value = sanitised;
+			try {
+				sanitisedHtml.value = await store.sanitiseHtml( html );
 				isSanitising.value = false;
 				// Initialize references after HTML is rendered
 				nextTick( () => {
 					initReferences();
 					initImages();
 				} );
-			} ).catch( () => {
+			} catch ( e ) {
 				sanitisedHtml.value = '';
 				isSanitising.value = false;
-			} );
+			}
 		}
 
 		// Watch for HTML changes and sanitise when showing rendered view

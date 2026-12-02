@@ -143,25 +143,24 @@ module.exports = exports = defineComponent( {
 		 *
 		 * @param {string} id
 		 */
-		function checkAvailability( id ) {
+		async function checkAvailability( id ) {
 			isLoading.value = true;
 			itemPage.value = null;
 
 			// Build title with primary namespace and qid
 			const title = buildAbstractWikiTitle( store.getAbstractWikipediaNamespace, id );
 
-			fetchPageInfo( { titles: [ title ] } )
-				.then( ( pages ) => {
-					for ( const page of pages ) {
-						if ( !page.missing ) {
-							itemPage.value = page;
-							return;
-						}
+			try {
+				const pages = await fetchPageInfo( { titles: [ title ] } );
+				for ( const page of pages ) {
+					if ( !page.missing ) {
+						itemPage.value = page;
+						return;
 					}
-				} )
-				.finally( () => {
-					isLoading.value = false;
-				} );
+				}
+			} finally {
+				isLoading.value = false;
+			}
 		}
 
 		/**

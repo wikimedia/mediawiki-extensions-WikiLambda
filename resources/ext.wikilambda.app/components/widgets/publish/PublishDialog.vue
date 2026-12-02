@@ -239,7 +239,7 @@ module.exports = exports = defineComponent( {
 		 *    in the Publish Dialog notification block.
 		 * 2. If the response is successful, navigates to the content page.
 		 */
-		function publishPage() {
+		async function publishPage() {
 			// The disabled button does not stop Ctrl/Cmd + Enter in the summary field.
 			// Do not send a second request while the first one is in progress.
 			if ( isPublishing.value ) {
@@ -253,9 +253,10 @@ module.exports = exports = defineComponent( {
 				isPublishing.value = true;
 				let outcome = 'failure';
 
-				props.submitAction( {
-					summary: summary.value
-				} ).then( ( response ) => {
+				try {
+					const response = await props.submitAction( {
+						summary: summary.value
+					} );
 					// Successful submission: push event, unset dirty and close
 					outcome = 'success';
 					emit( 'before-exit' );
@@ -263,9 +264,9 @@ module.exports = exports = defineComponent( {
 					closeDialog();
 					// Finally, run additional success actions passed by parent
 					props.successCallback( response );
-				} ).catch( ( /* ApiError */ error ) => {
+				} catch ( /* ApiError */ error ) {
 					props.errorCallback( error );
-				} ).finally( () => {
+				} finally {
 					isPublishing.value = false;
 					const interactionData = Object.assign( {}, store.getInteractionData, {
 						implementationtype: store.getCurrentZImplementationType || null,
@@ -275,7 +276,7 @@ module.exports = exports = defineComponent( {
 					// pages keep their single event, to not break their data series.
 					const subtype = store.isAbstractContent() ? outcome : undefined;
 					eventLogUtils.submitInteraction( 'publish', interactionData, subtype );
-				} );
+				}
 			}
 		}
 

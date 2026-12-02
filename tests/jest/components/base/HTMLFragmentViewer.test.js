@@ -92,6 +92,22 @@ describe( 'HTMLFragmentViewer', () => {
 				expect( wrapper.findComponent( { name: 'cdx-progress-indicator' } ).exists() ).toBe( false );
 			} );
 		} );
+
+		it( 'stops the progress indicator and clears the old HTML when sanitizing new HTML fails', async () => {
+			store.sanitiseHtml.mockResolvedValueOnce( '<p>Old</p>' );
+			const wrapper = renderHTMLFragmentViewer( { html: '<p>Old</p>' } );
+			await waitFor( () => {
+				expect( wrapper.find( '.ext-wikilambda-app-html-fragment-viewer__rendered' ).html() ).toContain( 'Old' );
+			} );
+
+			store.sanitiseHtml.mockRejectedValueOnce( new Error( 'network' ) );
+			await wrapper.setProps( { html: '<p>New</p>' } );
+
+			await waitFor( () => {
+				expect( wrapper.findComponent( { name: 'cdx-progress-indicator' } ).exists() ).toBe( false );
+				expect( wrapper.find( '.ext-wikilambda-app-html-fragment-viewer__rendered' ).html() ).not.toContain( 'Old' );
+			} );
+		} );
 	} );
 
 	describe( 'toggle functionality', () => {
