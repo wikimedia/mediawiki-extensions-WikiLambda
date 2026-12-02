@@ -144,6 +144,17 @@ describe( 'Wikidata Entities Pinia store', () => {
 			it( 'rejects for unknown entity type', async () => {
 				expect( store.getWikidataEntityDataAsync( 'Z_UNKNOWN', 'X1' ) ).rejects.toThrow( 'Unknown entity type: Z_UNKNOWN' );
 			} );
+			it( 'resolves for lexeme sense', async () => {
+				const senseData = { id: 'L111111-S1', glosses: {} };
+				store.senses = { [ lexemeId ]: [ senseData ] };
+				const result = await store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_LEXEME_SENSE, 'L111111-S1' );
+				expect( result ).toEqual( senseData );
+			} );
+			it( 'rejects for missing lexeme sense', async () => {
+				store.senses = { [ lexemeId ]: [ { id: 'L111111-S1', glosses: {} } ] };
+				await expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_LEXEME_SENSE, 'L111111-S2' ) )
+					.rejects.toThrow( 'Lexeme sense L111111-S2 not found' );
+			} );
 		} );
 
 		describe( 'getWikidataBatchSize', () => {

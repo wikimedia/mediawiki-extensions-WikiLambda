@@ -391,7 +391,7 @@ module.exports = {
 		 * @param {Object} sense - The initial lexeme sense object
 		 * @return {Promise<Object>} - Promise that resolves to a new sense object
 		 */
-		fetchLexemeSenseFallbackLabels: function ( sense ) {
+		fetchLexemeSenseFallbackLabels: async function ( sense ) {
 			const claims = sense.claims;
 			const itemId = getNestedProperty( claims, 'P5137.0.mainsnak.datavalue.value.id' );
 
@@ -404,30 +404,32 @@ module.exports = {
 			// - there is already a gloss in one of the user's languages for this sense
 			// - there is no 'item for this sense' to fetch for this sense
 			if ( hasReadableGloss || !itemId ) {
-				return Promise.resolve( sense );
+				return sense;
 			}
 
-			// First try to get the item data from cache, then fetch if needed
-			return this.getItemDataAsync( itemId )
-				.catch( () => this.fetchItems( { ids: [ itemId ] } ).then( () => this.getItemDataAsync( itemId ) ) )
-				.then( ( itemData ) => {
-					// Check if the item has a label in the user's language
-					const label = itemData.labels[ this.getUserLangCode ];
-					const description = itemData.descriptions[ this.getUserLangCode ];
-					// If there is no label, return the original sense
-					if ( !label ) {
-						return sense;
-					}
-					// Otherwise, create a new sense object with the fallback label and return it
-					const processedSense = Object.assign( {}, sense );
-					processedSense.glosses = Object.assign( {}, sense.glosses );
-					processedSense.glosses[ this.getUserLangCode ] = {
-						value: description ? `${ label.value } - ${ description.value }` : label.value,
-						language: label.language
-					};
-					return processedSense;
-				} )
-				.catch( () => sense );
+			try {
+				// First try to get the item data from cache, then fetch if needed
+				const itemData = await this.getItemDataAsync( itemId )
+					.catch( () => this.fetchItems( { ids: [ itemId ] } )
+						.then( () => this.getItemDataAsync( itemId ) ) );
+				// Check if the item has a label in the user's language
+				const label = itemData.labels[ this.getUserLangCode ];
+				const description = itemData.descriptions[ this.getUserLangCode ];
+				// If there is no label, return the original sense
+				if ( !label ) {
+					return sense;
+				}
+				// Otherwise, create a new sense object with the fallback label and return it
+				const processedSense = Object.assign( {}, sense );
+				processedSense.glosses = Object.assign( {}, sense.glosses );
+				processedSense.glosses[ this.getUserLangCode ] = {
+					value: description ? `${ label.value } - ${ description.value }` : label.value,
+					language: label.language
+				};
+				return processedSense;
+			} catch ( e ) {
+				return sense;
+			}
 		},
 
 		/**
@@ -495,31 +497,27 @@ module.exports = {
 			// Wait for the lexeme to be fetched
 			// We need to wait for the lexeme to be fetched before fetching the items for each sense
 			// because the items are not part of the lexeme data
-			// eslint-disable-next-line arrow-body-style
-			const sensePromises = lexemeIds.map( ( id ) => {
-				// First try to get the lexeme data from cache, then fetch if needed
-				return this.getLexemeDataAsync( id )
-					.catch( () => this.fetchLexemes( { ids: [ id ] } ).then( () => this.getLexemeDataAsync( id ) ) )
-					.then( () => {
-						const lexemeData = this.getLexemeData( id );
-						if ( !lexemeData || !lexemeData.senses ) {
-							// Store empty array for lexemes with no senses
-							this.setLexemeSensesData( { lexemeId: id, data: [] } );
-							return;
-						}
+			const sensePromises = lexemeIds.map( async ( id ) => {
+				try {
+					// First try to get the lexeme data from cache, then fetch if needed
+					await this.getLexemeDataAsync( id )
+						.catch( () => this.fetchLexemes( { ids: [ id ] } )
+							.then( () => this.getLexemeDataAsync( id ) ) );
+					const lexemeData = this.getLexemeData( id );
+					if ( !lexemeData || !lexemeData.senses ) {
+						// Store empty array for lexemes with no senses
+						this.setLexemeSensesData( { lexemeId: id, data: [] } );
+						return;
+					}
 
-						// Fetch the fallback labels for each sense
-						const processedSensePromises = lexemeData.senses.map(
-							( sense ) => this.fetchLexemeSenseFallbackLabels( sense ) );
-
-						return Promise.all( processedSensePromises ).then( ( processedSenses ) => {
-							this.setLexemeSensesData( { lexemeId: id, data: processedSenses } );
-						} );
-					} )
-					.catch( () => {
-						// If getting the lexeme data fails, remove the Lexeme Id from the senses
-						this.resetLexemeSensesData( { lexemeIds: [ id ] } );
-					} );
+					// Fetch the fallback labels for each sense
+					const processedSenses = await Promise.all( lexemeData.senses.map(
+						( sense ) => this.fetchLexemeSenseFallbackLabels( sense ) ) );
+					this.setLexemeSensesData( { lexemeId: id, data: processedSenses } );
+				} catch ( e ) {
+					// If getting the lexeme data fails, remove the Lexeme Id from the senses
+					this.resetLexemeSensesData( { lexemeIds: [ id ] } );
+				}
 			} );
 
 			return Promise.all( sensePromises );

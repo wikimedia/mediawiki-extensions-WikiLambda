@@ -182,40 +182,36 @@ module.exports = {
 		 * @param {string} payload.langCode The language code to ensure is available
 		 * @return {Promise}
 		 */
-		fetchItemLabelInLanguage: function ( { id, langCode } ) {
+		fetchItemLabelInLanguage: async function ( { id, langCode } ) {
 			// An item which Wikidata does not have has no label to fetch
 			if ( !id || !langCode || this.getItemData( id ) === null ) {
-				return Promise.resolve();
+				return;
 			}
-			// First check the item data from cache; if it's missing this
-			// language's label, fetch it directly for just this language.
-			return this.getItemDataAsync( id )
-				.catch( () => undefined )
-				.then( ( itemData ) => {
-					if ( itemData && itemData.labels && itemData.labels[ langCode ] ) {
-						// Already have this language's label; nothing to do.
-						return undefined;
-					}
-					return fetchWikidataEntities( { language: langCode, ids: id, props: 'labels' } );
-				} )
-				.then( ( data ) => {
-					const entity = data && data.entities && data.entities[ id ];
-					if ( !entity || !entity.labels || !entity.labels[ langCode ] ) {
-						return;
-					}
-					// Merge the newly fetched label into whatever is cached now,
-					// rather than replacing it, so labels already fetched for
-					// other languages are preserved.
-					const current = this.getItemData( id ) ||
-						{ title: id, labels: {}, descriptions: {} };
-					this.items[ id ] = Object.assign( {}, current, {
-						labels: Object.assign( {}, current.labels, entity.labels )
-					} );
-				} )
-				.catch( () => {
-					// Ignore failures: nothing awaits this fetch, so an unhandled rejection
-					// here would just be console noise for an optional enhancement.
+			try {
+				// First check the item data from cache; if it's missing this
+				// language's label, fetch it directly for just this language.
+				const itemData = await this.getItemDataAsync( id ).catch( () => undefined );
+				if ( itemData && itemData.labels && itemData.labels[ langCode ] ) {
+					// Already have this language's label; nothing to do.
+					return;
+				}
+				const data = await fetchWikidataEntities( { language: langCode, ids: id, props: 'labels' } );
+				const entity = data && data.entities && data.entities[ id ];
+				if ( !entity || !entity.labels || !entity.labels[ langCode ] ) {
+					return;
+				}
+				// Merge the newly fetched label into whatever is cached now,
+				// rather than replacing it, so labels already fetched for
+				// other languages are preserved.
+				const current = this.getItemData( id ) ||
+					{ title: id, labels: {}, descriptions: {} };
+				this.items[ id ] = Object.assign( {}, current, {
+					labels: Object.assign( {}, current.labels, entity.labels )
 				} );
+			} catch ( e ) {
+				// Ignore failures: nothing awaits this fetch, so an unhandled rejection
+				// here would just be console noise for an optional enhancement.
+			}
 		},
 
 		/**

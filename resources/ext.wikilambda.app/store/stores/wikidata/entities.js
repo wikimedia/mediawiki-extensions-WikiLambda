@@ -133,7 +133,7 @@ module.exports = {
 			 * @param {string} id
 			 * @return {Promise<Object>}
 			 */
-			const findWikidataEntityDataAsync = ( type, id ) => {
+			const findWikidataEntityDataAsync = async ( type, id ) => {
 				switch ( type ) {
 					case Constants.Z_WIKIDATA_LEXEME:
 					case Constants.Z_WIKIDATA_REFERENCE_LEXEME: {
@@ -143,33 +143,31 @@ module.exports = {
 					case Constants.Z_WIKIDATA_LEXEME_FORM:
 					case Constants.Z_WIKIDATA_REFERENCE_LEXEME_FORM: {
 						const [ lexemeId ] = id.split( '-' );
-						return this.getLexemeDataAsync( lexemeId ).then( () => {
-							const lexemeData = this.getLexemeData( lexemeId );
+						await this.getLexemeDataAsync( lexemeId );
+						const lexemeData = this.getLexemeData( lexemeId );
 
-							if ( lexemeData && lexemeData.forms ) {
-								const formData = lexemeData.forms.find( ( item ) => item.id === id );
-								if ( formData ) {
-									return formData;
-								}
+						if ( lexemeData && lexemeData.forms ) {
+							const formData = lexemeData.forms.find( ( item ) => item.id === id );
+							if ( formData ) {
+								return formData;
 							}
-							throw new Error( `Lexeme form ${ id } not found` );
-						} );
+						}
+						throw new Error( `Lexeme form ${ id } not found` );
 					}
 
 					case Constants.Z_WIKIDATA_LEXEME_SENSE:
 					case Constants.Z_WIKIDATA_REFERENCE_LEXEME_SENSE: {
 						const [ lexemeId ] = id.split( '-' );
-						return this.getLexemeSensesDataAsync( lexemeId ).then( () => {
-							const sensesData = this.getLexemeSensesData( lexemeId );
+						await this.getLexemeSensesDataAsync( lexemeId );
+						const sensesData = this.getLexemeSensesData( lexemeId );
 
-							if ( sensesData && Array.isArray( sensesData ) ) {
-								const senseData = sensesData.find( ( item ) => item.id === id );
-								if ( senseData ) {
-									return senseData;
-								}
+						if ( sensesData && Array.isArray( sensesData ) ) {
+							const senseData = sensesData.find( ( item ) => item.id === id );
+							if ( senseData ) {
+								return senseData;
 							}
-							throw new Error( `Lexeme sense ${ id } not found` );
-						} );
+						}
+						throw new Error( `Lexeme sense ${ id } not found` );
 					}
 
 					case Constants.Z_WIKIDATA_ITEM:
@@ -182,7 +180,7 @@ module.exports = {
 						return this.getPropertyDataAsync( id );
 					}
 					default:
-						return Promise.reject( new Error( `Unknown entity type: ${ type }` ) );
+						throw new Error( `Unknown entity type: ${ type }` );
 				}
 			};
 			return findWikidataEntityDataAsync;
