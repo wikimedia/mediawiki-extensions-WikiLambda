@@ -167,7 +167,7 @@ module.exports = exports = defineComponent( {
 		 * @param {string} value - The value to validate.
 		 * @return {Promise<void>} - A promise that resolves if the value is valid or rejects with an error message.
 		 */
-		const isValid = ( value ) => new Promise( ( resolve, reject ) => {
+		const isValid = async ( value ) => {
 			// Cancel the parser request of the previous value, if any. Also when
 			// this value does not need the parser: the previous value is out of date.
 			if ( parserAbortController ) {
@@ -176,65 +176,60 @@ module.exports = exports = defineComponent( {
 
 			// If default value checkbox is checked, field is valid
 			if ( props.shouldUseDefaultValue ) {
-				resolve();
 				return;
 			}
 
 			// With empty value: if allowed AND no default value available, resolve; else reject
 			if ( !value ) {
 				if ( allowsEmptyField.value && !props.hasDefaultValue ) {
-					resolve();
-				} else {
-					const errorMessageKey = 'wikilambda-visualeditor-wikifunctionscall-error-parser-empty';
-					const error = ErrorData.buildErrorData( { errorMessageKey } );
-					reject( error );
+					return;
 				}
-				return;
+				const errorMessageKey = 'wikilambda-visualeditor-wikifunctionscall-error-parser-empty';
+				throw ErrorData.buildErrorData( { errorMessageKey } );
 			}
 
 			parserAbortController = new AbortController();
 
 			// With non-empty value: run parser function
-			store.runParser( {
-				parserZid: parserZid.value,
-				zobject: value,
-				zlang: store.getUserLangZid,
-				wait: true,
-				signal: parserAbortController.signal
-			} ).then( ( data ) => {
+			try {
+				const data = await store.runParser( {
+					parserZid: parserZid.value,
+					zobject: value,
+					zlang: store.getUserLangZid,
+					wait: true,
+					signal: parserAbortController.signal
+				} );
 				const response = data.response[ Constants.Z_RESPONSEENVELOPE_VALUE ];
 				// Resolve the parser promise because we do not have other API calls
 				// that need to wait for the parser to finish
 				data.resolver.resolve();
+
 				if ( response === Constants.Z_VOID ) {
-					// Parser returned void:
-					// * get error from metadata object
-					// * reject with error message
-					const metadata = data.response[ Constants.Z_RESPONSEENVELOPE_METADATA ];
-					const errorHandler = ( errorPayload ) => {
-						const errorData = ErrorData.buildErrorData( errorPayload );
-						reject( errorData );
-					};
-					store.handleMetadataError( {
-						metadata,
-						fallbackErrorData: fallbackErrorData.value,
-						errorHandler
+					// Parser returned void: reject with the error from the metadata object,
+					// which handleMetadataError passes to a callback
+					const errorPayload = await new Promise( ( resolve ) => {
+						store.handleMetadataError( {
+							metadata: data.response[ Constants.Z_RESPONSEENVELOPE_METADATA ],
+							fallbackErrorData: fallbackErrorData.value,
+							errorHandler: resolve
+						} );
 					} );
-				} else if ( typeToString( getZObjectType( response ) ) !== props.inputType ) {
+					throw ErrorData.buildErrorData( errorPayload );
+				}
+
+				if ( typeToString( getZObjectType( response ) ) !== props.inputType ) {
 					// Parser return unexpected type: reject with error message
-					reject( ErrorData.buildErrorData( fallbackErrorData.value ) );
-				} else {
-					// Success: Resolve the promise
-					resolve();
+					throw ErrorData.buildErrorData( fallbackErrorData.value );
 				}
-			} ).catch( ( error ) => {
-				// If the parser request was aborted, set the error code to 'abort'
-				if ( error.code === 'abort' ) {
-					reject( error.code );
+			} catch ( error ) {
+				// Keep the validation errors from above; an aborted request rejects
+				// with 'abort', and any other failure with the generic parser error
+				if ( error instanceof ErrorData ) {
+					throw error;
 				}
-				reject( ErrorData.buildErrorData( fallbackErrorData.value ) );
-			} );
-		} );
+				throw error.code === 'abort' ? error.code : ErrorData.buildErrorData( fallbackErrorData.value );
+			}
+		};
 
 		/**
 		 * Handles the start of the validation process by emitting the appropriate events.
@@ -277,23 +272,22 @@ module.exports = exports = defineComponent( {
 		 * @return {Promise<boolean>} Resolves with true if the validation was aborted,
 		 *  because the value changed, else with false.
 		 */
-		function validate( value ) {
+		async function validate( value ) {
 			onValidateStart();
-			return isValid( value )
-				.then( () => {
-					onValidateSuccess();
-					onValidateEnd();
-					return false;
-				} )
-				.catch( ( error ) => {
-					// An aborted validation is for an older value: ignore its result
-					if ( error === 'abort' ) {
-						return true;
-					}
-					onValidateError( error );
-					onValidateEnd();
-					return false;
-				} );
+			try {
+				await isValid( value );
+			} catch ( error ) {
+				// An aborted validation is for an older value: ignore its result
+				if ( error === 'abort' ) {
+					return true;
+				}
+				onValidateError( error );
+				onValidateEnd();
+				return false;
+			}
+			onValidateSuccess();
+			onValidateEnd();
+			return false;
 		}
 
 		// Event handlers
@@ -303,13 +297,12 @@ module.exports = exports = defineComponent( {
 		 *
 		 * @param {string} value
 		 */
-		function handleChange( value ) {
-			validate( value ).then( ( isAborted ) => {
-				// Do not save an older value
-				if ( !isAborted ) {
-					emit( 'update', value );
-				}
-			} );
+		async function handleChange( value ) {
+			const isAborted = await validate( value );
+			// Do not save an older value
+			if ( !isAborted ) {
+				emit( 'update', value );
+			}
 		}
 
 		/**

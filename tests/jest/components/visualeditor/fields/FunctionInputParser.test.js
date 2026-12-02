@@ -189,6 +189,50 @@ describe( 'FunctionInputParser', () => {
 		expect( wrapper.find( '.ext-wikilambda-app-function-input-parser__progress-indicator' ).exists() ).toBe( false );
 	} );
 
+	it( 'emits the error from the metadata when the parser returns void', async () => {
+		store.runParser.mockResolvedValue( {
+			response: { Z1K1: 'Z22', Z22K1: 'Z24', Z22K2: { Z1K1: 'Z883' } },
+			resolver: { resolve: jest.fn() }
+		} );
+		store.handleMetadataError.mockImplementation( ( { errorHandler } ) => {
+			errorHandler( { errorMessage: 'Not a date' } );
+		} );
+
+		const wrapper = renderFunctionInputParser();
+
+		await waitFor( () => expect( wrapper.emitted().validate.length ).toBe( 2 ) );
+		expect( store.handleMetadataError ).toHaveBeenCalledWith( expect.objectContaining( {
+			metadata: { Z1K1: 'Z883' }
+		} ) );
+		expect( wrapper.emitted().validate[ 1 ][ 0 ].error.errorMessage ).toBe( 'Not a date' );
+		expect( wrapper.vm.isParserRunning ).toBe( false );
+	} );
+
+	it( 'emits the parser error when the parser returns another type', async () => {
+		store.runParser.mockResolvedValue( {
+			response: { Z1K1: 'Z22', Z22K1: { Z1K1: 'Z6', Z6K1: 'a string' } },
+			resolver: { resolve: jest.fn() }
+		} );
+
+		const wrapper = renderFunctionInputParser();
+
+		await waitFor( () => expect( wrapper.emitted().validate.length ).toBe( 2 ) );
+		expect( wrapper.emitted().validate[ 1 ][ 0 ].error.messageKey )
+			.toBe( 'wikilambda-visualeditor-wikifunctionscall-error-parser' );
+		expect( wrapper.emitted().update ).toBeUndefined();
+	} );
+
+	it( 'emits the parser error when the parser response cannot be read', async () => {
+		store.runParser.mockResolvedValue( {} );
+
+		const wrapper = renderFunctionInputParser();
+
+		await waitFor( () => expect( wrapper.emitted().validate.length ).toBe( 2 ) );
+		expect( wrapper.emitted().validate[ 1 ][ 0 ].error.messageKey )
+			.toBe( 'wikilambda-visualeditor-wikifunctionscall-error-parser' );
+		expect( wrapper.emitted().update ).toBeUndefined();
+	} );
+
 	it( 'shows progress indicator while parser is running', async () => {
 		// Keep the parser calls pending until the test checks the progress indicator
 		const parse = store.runParser.getMockImplementation();
