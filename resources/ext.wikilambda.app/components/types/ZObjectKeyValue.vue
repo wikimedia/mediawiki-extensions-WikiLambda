@@ -734,7 +734,10 @@ module.exports = exports = defineComponent( {
 				setPageCreateTitle( payload.value );
 				// if we set it to Function/Z8, redirect to function editor
 				if ( payload.value === Constants.Z_FUNCTION ) {
-					store.navigate( { to: Constants.VIEWS.FUNCTION_EDITOR } );
+					store.navigate( {
+						to: Constants.VIEWS.FUNCTION_EDITOR,
+						params: { zid: Constants.Z_FUNCTION }
+					} );
 					return;
 				}
 			}

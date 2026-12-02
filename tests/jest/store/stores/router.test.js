@@ -134,8 +134,7 @@ describe( 'Router Pinia store', () => {
 					const expectedObject = {
 						path: '/dummyPath',
 						query: {
-							dummyParams: 'dummyValue',
-							view: Constants.VIEWS.DEFAULT
+							dummyParams: 'dummyValue'
 						}
 					};
 
@@ -151,7 +150,7 @@ describe( 'Router Pinia store', () => {
 					const payload = {
 						to: Constants.VIEWS.DEFAULT
 					};
-					const expectedQueryString = 'http://localhost/dummyPath?dummyParams=dummyValue&view=default-view';
+					const expectedQueryString = 'http://localhost/dummyPath?dummyParams=dummyValue';
 
 					store.navigate( payload );
 
@@ -174,6 +173,19 @@ describe( 'Router Pinia store', () => {
 						store.navigate( payload );
 
 						expect( store.queryParams ).toEqual( expectedParams );
+					} );
+
+					it( 'adds them to the url', () => {
+						store.currentPath = '/wiki/Special:CreateObject';
+						store.queryParams = {};
+
+						store.navigate( {
+							to: Constants.VIEWS.FUNCTION_EDITOR,
+							params: { zid: Constants.Z_FUNCTION }
+						} );
+
+						expect( window.history.pushState.mock.calls[ 0 ][ 2 ] )
+							.toBe( 'http://localhost/wiki/Special:CreateObject?zid=Z8' );
 					} );
 				} );
 			} );
@@ -709,38 +721,12 @@ describe( 'Router Pinia store', () => {
 				expect( store.currentView ).toBe( dummyView );
 			} );
 
-			it( 'does not replace history state if view is not set in query param', () => {
-				mockWindowLocation( buildUrl( Constants.PATHS.ROUTE_FORMAT_ONE ) );
+			it( 'does not change the url', () => {
+				mockWindowLocation( buildUrl( Constants.PATHS.ROUTE_FORMAT_ONE, { view: 'initialDummyView' } ) );
 
 				store.changeCurrentView( dummyView );
 
 				expect( window.history.replaceState ).not.toHaveBeenCalled();
-			} );
-
-			it( 'does not replace history state if view set in query param is the view passed', () => {
-				mockWindowLocation( buildUrl( Constants.PATHS.ROUTE_FORMAT_ONE, { view: dummyView } ) );
-
-				store.changeCurrentView( dummyView );
-
-				expect( window.history.replaceState ).not.toHaveBeenCalled();
-			} );
-
-			it( 'replace history state with current view', () => {
-				const fakePath = '/fakePath';
-				const fakeExistingValue = 'fakeValue';
-				mockWindowLocation( buildUrl( fakePath, { view: 'initialDummyView', existingDummyParams: fakeExistingValue } ) );
-
-				store.changeCurrentView( dummyView );
-				const stateObj = window.history.replaceState.mock.calls[ 0 ][ 0 ];
-				expect( stateObj ).toMatchObject(
-					{
-						path: fakePath,
-						query: {
-							existingDummyParams: fakeExistingValue,
-							view: dummyView
-						}
-					}
-				);
 			} );
 		} );
 	} );

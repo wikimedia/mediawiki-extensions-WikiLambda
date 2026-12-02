@@ -1407,7 +1407,10 @@ describe( 'ZObjectKeyValue', () => {
 
 				const keyValueSet = wrapper.findComponent( { name: 'wl-z-object-key-value-set' } );
 				keyValueSet.vm.$emit( 'set-type', { value: Constants.Z_FUNCTION } );
-				expect( mockNavigate ).toHaveBeenCalledWith( { to: Constants.VIEWS.FUNCTION_EDITOR } );
+				expect( mockNavigate ).toHaveBeenCalledWith( {
+					to: Constants.VIEWS.FUNCTION_EDITOR,
+					params: { zid: Constants.Z_FUNCTION }
+				} );
 				expect( store.changeTypeByKeyPath ).toHaveBeenCalledTimes( 1 );
 				expect( store.changeTypeByKeyPath ).toHaveBeenCalledWith( {
 					keyPath: [ 'main', 'Z2K2' ],

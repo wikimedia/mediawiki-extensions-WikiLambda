@@ -71,11 +71,10 @@ module.exports = {
 			if ( params ) {
 				this.queryParams = Object.assign( {}, this.queryParams, params );
 			}
-			const newQuery = Object.assign( {}, this.queryParams, { view: this.currentView } );
 
 			url.pathname = this.currentPath;
-			for ( const key in newQuery ) {
-				url.searchParams.set( key, newQuery[ key ] );
+			for ( const key in this.queryParams ) {
+				url.searchParams.set( key, this.queryParams[ key ] );
 			}
 			const query = urlUtils.searchParamsToObject( url.searchParams );
 			window.history.pushState( { path: url.pathname, query }, null, url.toString() );
@@ -130,24 +129,12 @@ module.exports = {
 		},
 
 		/**
-		 * Handle the changes of a view and replace the history state.
+		 * Set the view to display.
 		 *
 		 * @param {string} newView - The new view to set.
 		 */
 		changeCurrentView: function ( newView ) {
 			this.currentView = newView;
-
-			const url = new URL( window.location.href );
-			const path = url.pathname;
-			const params = url.searchParams;
-			const currentView = params.get( 'view' );
-
-			// should only replace history state if path query view is set and is different from new view
-			if ( currentView && currentView !== newView ) {
-				params.set( 'view', newView );
-				const query = urlUtils.searchParamsToObject( params );
-				window.history.replaceState( { path, query }, null, url.toString() );
-			}
 		},
 
 		/**
