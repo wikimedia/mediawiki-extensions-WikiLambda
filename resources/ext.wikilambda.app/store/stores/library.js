@@ -1122,164 +1122,159 @@ module.exports = {
 		 * @param {Object} payload
 		 * @return {Promise}
 		 */
-		performFetchZids: function ( payload ) {
-			return new Promise( ( resolve, reject ) => {
-				fetchZObjects( {
-					zids: payload.zids.join( '|' ),
-					language: this.getUserLangCode,
-					dependencies: true
-				} ).then( ( response ) => {
-					const requestedZids = payload.zids;
-					const returnedZids = Object.keys( response );
-					const dependentZids = [];
+		performFetchZids: async function ( payload ) {
+			const response = await fetchZObjects( {
+				zids: payload.zids.join( '|' ),
+				language: this.getUserLangCode,
+				dependencies: true
+			} );
+			const requestedZids = payload.zids;
+			const returnedZids = Object.keys( response );
+			const dependentZids = [];
 
-					returnedZids.forEach( ( zid ) => {
-						// success is true or false, we normalize it to boolean in case it is undefined somehow
-						const { data, success } = response[ zid ];
-						// 1. State mutation:
-						// Add zObject or error data to the state objects array
-						this.setStoredObject( {
-							zid,
-							data,
-							success: !!success
+			returnedZids.forEach( ( zid ) => {
+				// success is true or false, we normalize it to boolean in case it is undefined somehow
+				const { data, success } = response[ zid ];
+				// 1. State mutation:
+				// Add zObject or error data to the state objects array
+				this.setStoredObject( {
+					zid,
+					data,
+					success: !!success
+				} );
+
+				// If the requested zid returned error, exit
+				if ( !success ) {
+					return;
+				}
+
+				// 2. State mutation:
+				// Add zObject label in user's selected language
+				const multiStr = data[
+					Constants.Z_PERSISTENTOBJECT_LABEL
+				][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
+
+				// The returned multilingual strings will only contain one monolingual string
+				// (or none) as they have already been filtered by the back-end to the given
+				// language or any of its available fallbacks.
+				if ( multiStr.length === 1 ) {
+					const labelData = new LabelData(
+						zid,
+						getZMonolingualTextValue( multiStr[ 0 ] ),
+						multiStr[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
+					);
+					dependentZids.push( multiStr[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
+					this.setLabel( labelData );
+				}
+
+				// 3. State mutation:
+				// Add the key or argument labels from the selected language to the store
+				let objects;
+				const objectValue = data[ Constants.Z_PERSISTENTOBJECT_VALUE ];
+				const zType = ( typeof objectValue === 'object' ) ?
+					objectValue[ Constants.Z_OBJECT_TYPE ] :
+					undefined;
+
+				switch ( zType ) {
+					case Constants.Z_ERRORTYPE:
+						// If the zObject is an error type, get all key labels
+						// and commit to the store
+						objects = objectValue[ Constants.Z_ERRORTYPE_KEYS ].slice( 1 );
+
+						objects.forEach( ( key ) => {
+							const keyLabels = key[
+								Constants.Z_KEY_LABEL
+							][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
+
+							if ( keyLabels.length === 1 ) {
+								const labelData = new LabelData(
+									key[ Constants.Z_KEY_ID ],
+									getZMonolingualTextValue( keyLabels[ 0 ] ),
+									keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
+								);
+								dependentZids.push( keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
+								this.setLabel( labelData );
+							}
+						} );
+						break;
+
+					case Constants.Z_TYPE:
+						// If the zObject is a type, get all key labels
+						// and commit to the store
+						objects = objectValue[ Constants.Z_TYPE_KEYS ].slice( 1 );
+
+						objects.forEach( ( key ) => {
+							const keyLabels = key[
+								Constants.Z_KEY_LABEL
+							][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
+
+							if ( keyLabels.length === 1 ) {
+								const labelData = new LabelData(
+									key[ Constants.Z_KEY_ID ],
+									getZMonolingualTextValue( keyLabels[ 0 ] ),
+									keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
+								);
+								dependentZids.push( keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
+								this.setLabel( labelData );
+							}
 						} );
 
-						// If the requested zid returned error, exit
-						if ( !success ) {
-							return;
+						// If the zObject is a type, get all parser and renderer functions
+						// and commit to the store
+						if ( Constants.Z_TYPE_RENDERER in objectValue ) {
+							const renderer = objectValue[ Constants.Z_TYPE_RENDERER ];
+							dependentZids.push( renderer );
+							this.setRenderer( { type: zid, renderer } );
 						}
-
-						// 2. State mutation:
-						// Add zObject label in user's selected language
-						const multiStr = data[
-							Constants.Z_PERSISTENTOBJECT_LABEL
-						][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
-
-						// The returned multilingual strings will only contain one monolingual string
-						// (or none) as they have already been filtered by the back-end to the given
-						// language or any of its available fallbacks.
-						if ( multiStr.length === 1 ) {
-							const labelData = new LabelData(
-								zid,
-								getZMonolingualTextValue( multiStr[ 0 ] ),
-								multiStr[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
-							);
-							dependentZids.push( multiStr[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
-							this.setLabel( labelData );
+						if ( Constants.Z_TYPE_PARSER in objectValue ) {
+							const parser = objectValue[ Constants.Z_TYPE_PARSER ];
+							dependentZids.push( parser );
+							this.setParser( { type: zid, parser } );
 						}
+						break;
 
-						// 3. State mutation:
-						// Add the key or argument labels from the selected language to the store
-						let objects;
-						const objectValue = data[ Constants.Z_PERSISTENTOBJECT_VALUE ];
-						const zType = ( typeof objectValue === 'object' ) ?
-							objectValue[ Constants.Z_OBJECT_TYPE ] :
-							undefined;
+					case Constants.Z_FUNCTION:
+						// If the zObject is a function, get all argument
+						// declaration labels and commit to the store
+						objects = objectValue[ Constants.Z_FUNCTION_ARGUMENTS ].slice( 1 );
 
-						switch ( zType ) {
-							case Constants.Z_ERRORTYPE:
-								// If the zObject is an error type, get all key labels
-								// and commit to the store
-								objects = objectValue[ Constants.Z_ERRORTYPE_KEYS ].slice( 1 );
+						objects.forEach( ( arg ) => {
+							const argLabels = arg[
+								Constants.Z_ARGUMENT_LABEL
+							][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
 
-								objects.forEach( ( key ) => {
-									const keyLabels = key[
-										Constants.Z_KEY_LABEL
-									][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
+							if ( argLabels.length === 1 ) {
 
-									if ( keyLabels.length === 1 ) {
-										const labelData = new LabelData(
-											key[ Constants.Z_KEY_ID ],
-											getZMonolingualTextValue( keyLabels[ 0 ] ),
-											keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
-										);
-										dependentZids.push( keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
-										this.setLabel( labelData );
-									}
-								} );
-								break;
+								const labelData = new LabelData(
+									arg[ Constants.Z_ARGUMENT_KEY ],
+									getZMonolingualTextValue( argLabels[ 0 ] ),
+									argLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
+								);
+								dependentZids.push( argLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
+								this.setLabel( labelData );
+							}
+						} );
+						break;
 
-							case Constants.Z_TYPE:
-								// If the zObject is a type, get all key labels
-								// and commit to the store
-								objects = objectValue[ Constants.Z_TYPE_KEYS ].slice( 1 );
+					case Constants.Z_NATURAL_LANGUAGE:
+						// If the zObject is a natural language, save the
+						// code and the zid in the store for easy access
+						this.setLanguageCode( {
+							code: objectValue[ Constants.Z_NATURAL_LANGUAGE_ISO_CODE ],
+							zid
+						} );
+						break;
 
-								objects.forEach( ( key ) => {
-									const keyLabels = key[
-										Constants.Z_KEY_LABEL
-									][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
+					default:
+					// Do nothing
+				}
 
-									if ( keyLabels.length === 1 ) {
-										const labelData = new LabelData(
-											key[ Constants.Z_KEY_ID ],
-											getZMonolingualTextValue( keyLabels[ 0 ] ),
-											keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
-										);
-										dependentZids.push( keyLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
-										this.setLabel( labelData );
-									}
-								} );
-
-								// If the zObject is a type, get all parser and renderer functions
-								// and commit to the store
-								if ( Constants.Z_TYPE_RENDERER in objectValue ) {
-									const renderer = objectValue[ Constants.Z_TYPE_RENDERER ];
-									dependentZids.push( renderer );
-									this.setRenderer( { type: zid, renderer } );
-								}
-								if ( Constants.Z_TYPE_PARSER in objectValue ) {
-									const parser = objectValue[ Constants.Z_TYPE_PARSER ];
-									dependentZids.push( parser );
-									this.setParser( { type: zid, parser } );
-								}
-								break;
-
-							case Constants.Z_FUNCTION:
-								// If the zObject is a function, get all argument
-								// declaration labels and commit to the store
-								objects = objectValue[ Constants.Z_FUNCTION_ARGUMENTS ].slice( 1 );
-
-								objects.forEach( ( arg ) => {
-									const argLabels = arg[
-										Constants.Z_ARGUMENT_LABEL
-									][ Constants.Z_MULTILINGUALSTRING_VALUE ].slice( 1 );
-
-									if ( argLabels.length === 1 ) {
-
-										const labelData = new LabelData(
-											arg[ Constants.Z_ARGUMENT_KEY ],
-											getZMonolingualTextValue( argLabels[ 0 ] ),
-											argLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ]
-										);
-										dependentZids.push( argLabels[ 0 ][ Constants.Z_MONOLINGUALSTRING_LANGUAGE ] );
-										this.setLabel( labelData );
-									}
-								} );
-								break;
-
-							case Constants.Z_NATURAL_LANGUAGE:
-								// If the zObject is a natural language, save the
-								// code and the zid in the store for easy access
-								this.setLanguageCode( {
-									code: objectValue[ Constants.Z_NATURAL_LANGUAGE_ISO_CODE ],
-									zid
-								} );
-								break;
-
-							default:
-							// Do nothing
-						}
-
-						// Make sure that we fetch all languages stored in the labels library
-						this.fetchZids( { zids: [ ...new Set( dependentZids ) ] } );
-					} );
-
-					// performFetch must resolve to the list of requested zids
-					resolve( requestedZids );
-				} ).catch( ( error ) => {
-					reject( error );
-				} );
+				// Make sure that we fetch all languages stored in the labels library
+				this.fetchZids( { zids: [ ...new Set( dependentZids ) ] } );
 			} );
+
+			// performFetch must resolve to the list of requested zids
+			return requestedZids;
 		},
 		/**
 		 * Pre-fetch information of the Zids most commonly used within the UI

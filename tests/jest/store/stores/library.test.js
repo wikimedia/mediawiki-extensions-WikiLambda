@@ -1196,6 +1196,13 @@ describe( 'library Pinia store', () => {
 				expect( store.performFetchZids ).toHaveBeenCalledTimes( 2 );
 			} );
 
+			it( 'rejects and stores nothing when the request for the objects fails', async () => {
+				getMock = jest.fn().mockRejectedValue( 'API error' );
+
+				await expect( store.fetchZids( { zids: [ 'Z6' ] } ) ).rejects.toHaveProperty( 'code', 'API error' );
+				expect( store.getStoredObject( 'Z6' ) ).toBeUndefined();
+			} );
+
 			it( 'updates the languages state property when language is retrieved', () => {
 				const zids = [ 'Z1003' ];
 				getMock = jest.fn().mockResolvedValue( mockApiResponseFor( zids ) );
