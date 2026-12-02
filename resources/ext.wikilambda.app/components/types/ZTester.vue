@@ -103,7 +103,7 @@ module.exports = exports = defineComponent( {
 		/**
 		 * Initializes Test call/Z20K2 with a function call to the given functionZid
 		 */
-		function initializeTestCall() {
+		async function initializeTestCall() {
 			if ( store.isCreateNewPage && !!functionZid.value ) {
 				// Set test call function call Zid
 				emit( 'set-value', {
@@ -125,9 +125,8 @@ module.exports = exports = defineComponent( {
 				if ( !outputType || ( typeof outputType !== 'string' ) || !isValidZidFormat( outputType ) ) {
 					return;
 				}
-				store.fetchZids( { zids: [ outputType ] } ).then( () => {
-					initializeTestValidation( outputType );
-				} );
+				await store.fetchZids( { zids: [ outputType ] } );
+				initializeTestValidation( outputType );
 			}
 		}
 
@@ -140,7 +139,7 @@ module.exports = exports = defineComponent( {
 		 *
 		 * @param {string} outputType
 		 */
-		function initializeTestValidation( outputType ) {
+		async function initializeTestValidation( outputType ) {
 			function setupValidation( equalityFunctionZid ) {
 				// Set test validation function call Zid
 				emit( 'set-value', {
@@ -166,9 +165,8 @@ module.exports = exports = defineComponent( {
 				return;
 			}
 			// We fetch the equality function zid and set the validator function call
-			store.fetchZids( { zids: [ equalityZid ] } ).then( () => {
-				setupValidation( equalityZid );
-			} );
+			await store.fetchZids( { zids: [ equalityZid ] } );
+			setupValidation( equalityZid );
 		}
 
 		// UI display
