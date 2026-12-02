@@ -1067,7 +1067,9 @@ describe( 'zobject Pinia store', () => {
 						Z10001: { data: {} }
 					} } };
 					const getMock = jest.fn().mockResolvedValueOnce( response );
-					mw.Api = jest.fn( () => ( { get: getMock } ) );
+					mw.Api = jest.fn( function () {
+						return { get: getMock };
+					} );
 
 					// ?oldid=10002 on a page whose current revision is 10003
 					mockRevisionConfig( 10002, 10003 );
@@ -1096,7 +1098,9 @@ describe( 'zobject Pinia store', () => {
 						Z10001: { data: {} }
 					} } };
 					const getMock = jest.fn().mockResolvedValueOnce( response );
-					mw.Api = jest.fn( () => ( { get: getMock } ) );
+					mw.Api = jest.fn( function () {
+						return { get: getMock };
+					} );
 
 					// Plain view of the current revision: displayed == current.
 					mockRevisionConfig( 10003, 10003 );
@@ -1129,7 +1133,9 @@ describe( 'zobject Pinia store', () => {
 						Z10001: { data: {} }
 					} } };
 					const getMock = jest.fn().mockResolvedValueOnce( response );
-					mw.Api = jest.fn( () => ( { get: getMock } ) );
+					mw.Api = jest.fn( function () {
+						return { get: getMock };
+					} );
 
 					// URL includes oldid=270551 but the diff resolves to the current revision.
 					// MediaWiki therefore sets wgRevisionId to wgCurRevisionId; we must pass
@@ -1176,7 +1182,9 @@ describe( 'zobject Pinia store', () => {
 						store.setInitialized = jest.fn();
 						store.fetchZids = jest.fn().mockResolvedValue();
 						const getMock = jest.fn();
-						mw.Api = jest.fn( () => ( { get: getMock } ) );
+						mw.Api = jest.fn( function () {
+							return { get: getMock };
+						} );
 
 						await store.initializeRootZObject( 'Z10001' );
 
@@ -1222,7 +1230,9 @@ describe( 'zobject Pinia store', () => {
 						}
 					};
 					const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-					mw.Api = jest.fn( () => ( { get: getMock } ) );
+					mw.Api = jest.fn( function () {
+						return { get: getMock };
+					} );
 
 					const expectedZObjectJson = {
 						Z1K1: 'Z2',
@@ -1311,7 +1321,9 @@ describe( 'zobject Pinia store', () => {
 							}
 						};
 						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( () => ( { get: getMock } ) );
+						mw.Api = jest.fn( function () {
+							return { get: getMock };
+						} );
 
 						const expectedZObjectJson = {
 							Z1K1: 'Z2',
@@ -1404,7 +1416,9 @@ describe( 'zobject Pinia store', () => {
 							}
 						};
 						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( () => ( { get: getMock } ) );
+						mw.Api = jest.fn( function () {
+							return { get: getMock };
+						} );
 
 						const expectedZObjectJson = {
 							Z1K1: 'Z2',
@@ -1495,7 +1509,9 @@ describe( 'zobject Pinia store', () => {
 							}
 						};
 						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( () => ( { get: getMock } ) );
+						mw.Api = jest.fn( function () {
+							return { get: getMock };
+						} );
 
 						const expectedZObjectJson = {
 							Z1K1: 'Z2',
@@ -1590,7 +1606,9 @@ describe( 'zobject Pinia store', () => {
 							}
 						};
 						const getMock = jest.fn().mockResolvedValueOnce( mockApiResponse );
-						mw.Api = jest.fn( () => ( { get: getMock } ) );
+						mw.Api = jest.fn( function () {
+							return { get: getMock };
+						} );
 
 						const expectedSetJsonObject = {
 							namespace: Constants.STORED_OBJECTS.MAIN,

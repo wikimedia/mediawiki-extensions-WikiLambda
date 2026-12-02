@@ -37,14 +37,16 @@ describe( 'library Pinia store', () => {
 				]
 			}
 		} );
-		mw.Api = jest.fn( () => ( {
-			get: jest.fn( ( params ) => {
-				if ( params.list === 'wikilambdasearch_functions' ) {
-					return searchFunctionsGetMock( params );
-				}
-				return getMock( params );
-			} )
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				get: jest.fn( ( params ) => {
+					if ( params.list === 'wikilambdasearch_functions' ) {
+						return searchFunctionsGetMock( params );
+					}
+					return getMock( params );
+				} )
+			};
+		} );
 	} );
 
 	describe( 'Getters', () => {

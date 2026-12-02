@@ -766,9 +766,11 @@ describe( 'zobject submission Pinia store', () => {
 				postWithEditTokenMock = jest.fn( () => new Promise( ( resolve ) => {
 					resolve( { wikilambda_edit: { page: 'sample' } } );
 				} ) );
-				mw.Api = jest.fn( () => ( {
-					postWithEditToken: postWithEditTokenMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						postWithEditToken: postWithEditTokenMock
+					};
+				} );
 
 				Object.defineProperty( store, 'isCreateNewPage', {
 					value: true

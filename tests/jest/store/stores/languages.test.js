@@ -183,7 +183,9 @@ describe( 'Languages Pinia store', () => {
 					}
 					return Promise.resolve( {} );
 				} );
-				mw.Api = jest.fn( () => ( { get: getMock } ) );
+				mw.Api = jest.fn( function () {
+					return { get: getMock };
+				} );
 			} );
 
 			it( 'calls language_zids API and fetchZids with resolved zids', async () => {

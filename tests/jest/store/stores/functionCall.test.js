@@ -29,9 +29,11 @@ describe( 'functionCall Pinia store', () => {
 		store = useMainStore();
 		store.metadata = undefined;
 
-		mw.Api = jest.fn( () => ( {
-			post: postMock
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				post: postMock
+			};
+		} );
 	} );
 
 	describe( 'Actions', () => {

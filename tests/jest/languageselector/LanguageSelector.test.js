@@ -90,9 +90,11 @@ describe( 'LanguageSelector', () => {
 		// Mock mw.Api().get().then( )
 		getMock = jest.fn();
 		mockApiGet();
-		mw.Api = jest.fn( () => ( {
-			get: getMock
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				get: getMock
+			};
+		} );
 	} );
 
 	afterEach( () => {
@@ -246,8 +248,7 @@ describe( 'LanguageSelector', () => {
 		// Click outside the dialog
 		const clickEvent = new MouseEvent( 'click', {
 			bubbles: true,
-			cancelable: true,
-			view: window
+			cancelable: true
 		} );
 		document.dispatchEvent( clickEvent );
 

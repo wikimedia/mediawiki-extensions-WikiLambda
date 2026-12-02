@@ -67,13 +67,15 @@ const runSetup = function () {
 			data: JSON.stringify( functionCallResultFromApi )
 		}
 	} ) );
-	mw.Api = jest.fn( () => ( {
-		post: apiPostWithFunctionCallMock,
-		get: apiGetMock.createMockApi( [
-			lookupZObjectTypeLabels,
-			initializeRootZObject
-		] )
-	} ) );
+	mw.Api = jest.fn( function () {
+		return {
+			post: apiPostWithFunctionCallMock,
+			get: apiGetMock.createMockApi( [
+				lookupZObjectTypeLabels,
+				initializeRootZObject
+			] )
+		};
+	} );
 
 	return {
 		apiPostWithFunctionCallMock: apiPostWithFunctionCallMock

@@ -127,22 +127,22 @@ describe( 'Wikidata Entities Pinia store', () => {
 				expect( result ).toEqual( lexemeData.forms[ 0 ] );
 			} );
 			it( 'rejects for missing lexeme', async () => {
-				expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_LEXEME, 'L_NOT_PRESENT' ) ).rejects.toThrow( 'Lexeme L_NOT_PRESENT not found' );
+				await expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_LEXEME, 'L_NOT_PRESENT' ) ).rejects.toThrow( 'Lexeme L_NOT_PRESENT not found' );
 			} );
 			it( 'rejects for missing item', async () => {
-				expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_ITEM, 'Q_NOT_PRESENT' ) ).rejects.toThrow( 'Item Q_NOT_PRESENT not found' );
+				await expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_ITEM, 'Q_NOT_PRESENT' ) ).rejects.toThrow( 'Item Q_NOT_PRESENT not found' );
 			} );
 			it( 'rejects for missing property', async () => {
-				expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_PROPERTY, 'P_NOT_PRESENT' ) ).rejects.toThrow( 'Property P_NOT_PRESENT not found' );
+				await expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_PROPERTY, 'P_NOT_PRESENT' ) ).rejects.toThrow( 'Property P_NOT_PRESENT not found' );
 			} );
 			it( 'rejects for missing lexeme form', async () => {
 				store.lexemes = {
 					[ lexemeId ]: { id: lexemeId, forms: [] }
 				};
-				expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_LEXEME_FORM, formId ) ).rejects.toThrow( `Lexeme form ${ formId } not found` );
+				await expect( store.getWikidataEntityDataAsync( Constants.Z_WIKIDATA_LEXEME_FORM, formId ) ).rejects.toThrow( `Lexeme form ${ formId } not found` );
 			} );
 			it( 'rejects for unknown entity type', async () => {
-				expect( store.getWikidataEntityDataAsync( 'Z_UNKNOWN', 'X1' ) ).rejects.toThrow( 'Unknown entity type: Z_UNKNOWN' );
+				await expect( store.getWikidataEntityDataAsync( 'Z_UNKNOWN', 'X1' ) ).rejects.toThrow( 'Unknown entity type: Z_UNKNOWN' );
 			} );
 			it( 'resolves for lexeme sense', async () => {
 				const senseData = { id: 'L111111-S1', glosses: {} };
@@ -168,7 +168,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			beforeEach( () => {
 				getMock = jest.fn().mockResolvedValue( {} );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 				// Mock the getters
 				Object.defineProperty( store, 'getUserLangCode', {
 					value: 'en'
@@ -188,7 +190,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 					.mockResolvedValueOnce( batch1Response )
 					.mockResolvedValueOnce( batch2Response )
 					.mockResolvedValueOnce( batch3Response );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				const entities = await store.fetchWikidataEntitiesBatched( {
 					ids: [ 'Q333333', 'Q444444', 'Q555555', 'Q666666', 'Q777777' ]
@@ -223,7 +227,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'leaves out a whole batch when the API answers with an error', async () => {
 				getMock = jest.fn().mockResolvedValue( { error: 'Some error' } );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				const entities = await store.fetchWikidataEntitiesBatched( {
 					ids: [ 'Q333333', 'Q444444' ]
@@ -241,7 +247,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 						Q444444: { title: 'Q444444', labels: {} }
 					}
 				} );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				const entities = await store.fetchWikidataEntitiesBatched( {
 					ids: [ 'Q333333', 'Q444444' ]
@@ -257,7 +265,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'leaves out a whole batch when the request fails', async () => {
 				getMock = jest.fn().mockRejectedValue( 'Network error' );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				const entities = await store.fetchWikidataEntitiesBatched( {
 					ids: [ 'Q333333', 'Q444444' ]
@@ -270,14 +280,18 @@ describe( 'Wikidata Entities Pinia store', () => {
 
 			it( 'clears the failed state when the entity is requested again', async () => {
 				getMock = jest.fn().mockRejectedValue( 'Network error' );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 				await store.fetchWikidataEntitiesBatched( { ids: [ 'Q333333' ] } );
 				expect( store.getWikidataEntityFetchFailed( 'Q333333' ) ).toBe( true );
 
 				getMock = jest.fn().mockResolvedValue( {
 					entities: { Q333333: { title: 'Q333333', labels: {} } }
 				} );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 				await store.fetchWikidataEntitiesBatched( { ids: [ 'Q333333' ] } );
 
 				expect( store.getWikidataEntityFetchFailed( 'Q333333' ) ).toBe( false );
@@ -287,7 +301,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 				getMock = jest.fn()
 					.mockRejectedValueOnce( 'Network error' )
 					.mockResolvedValueOnce( { entities: { Q555555: 'data 3' } } );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				const entities = await store.fetchWikidataEntitiesBatched( {
 					ids: [ 'Q333333', 'Q444444', 'Q555555' ]
@@ -309,7 +325,9 @@ describe( 'Wikidata Entities Pinia store', () => {
 		describe( 'lookupWikidataEntities', () => {
 			beforeEach( () => {
 				getMock = jest.fn().mockResolvedValue( { search: 'some-response' } );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 				// Mock the getters
 				Object.defineProperty( store, 'getUserLangCode', {
 					value: 'en'

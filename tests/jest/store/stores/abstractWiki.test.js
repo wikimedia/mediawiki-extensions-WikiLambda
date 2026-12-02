@@ -907,9 +907,11 @@ describe( 'abstractWiki Pinia store', () => {
 				postWithEditTokenMock = jest.fn( () => new Promise( ( resolve ) => {
 					resolve( { edit: { pageid: 1, title: mockQid } } );
 				} ) );
-				mw.Api = jest.fn( () => ( {
-					postWithEditToken: postWithEditTokenMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						postWithEditToken: postWithEditTokenMock
+					};
+				} );
 			} );
 
 			it( 'submits a new Abstract Wiki object to create', async () => {
@@ -1050,11 +1052,13 @@ describe( 'abstractWiki Pinia store', () => {
 				postMock = jest.fn().mockResolvedValue( response );
 				getMock = jest.fn().mockResolvedValue( response );
 				getTokenMock = jest.fn().mockResolvedValue( 'csrf-token' );
-				mw.Api = jest.fn( () => ( {
-					get: getMock,
-					getToken: getTokenMock,
-					post: postMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						get: getMock,
+						getToken: getTokenMock,
+						post: postMock
+					};
+				} );
 			} );
 
 			it( 'does nothing if view mode, language seen and section not pending', async () => {
@@ -1227,7 +1231,9 @@ describe( 'abstractWiki Pinia store', () => {
 				postMock = jest.fn().mockResolvedValue( {
 					[ ledeQid ]: [ { success: true, value: '<p>Fragment 1</p>' } ]
 				} );
-				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
+				mw.Api = jest.fn( function () {
+					return { post: postMock, getToken: getTokenMock };
+				} );
 
 				await store.fetchSectionPreview( {
 					section: ledeQid,
@@ -1241,7 +1247,9 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'sets error on API failure', async () => {
 				postMock = jest.fn().mockRejectedValue( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
-				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
+				mw.Api = jest.fn( function () {
+					return { post: postMock, getToken: getTokenMock };
+				} );
 
 				await store.fetchSectionPreview( {
 					section: ledeQid,
@@ -1254,7 +1262,9 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'sets the fragments of a failed request as pending', async () => {
 				postMock = jest.fn().mockRejectedValue( new ApiError( 'error-code', { error: { message: 'error!' } } ) );
-				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
+				mw.Api = jest.fn( function () {
+					return { post: postMock, getToken: getTokenMock };
+				} );
 
 				await store.fetchSectionPreview( {
 					section: ledeQid,
@@ -1273,7 +1283,9 @@ describe( 'abstractWiki Pinia store', () => {
 				postMock = jest.fn().mockResolvedValue( {
 					[ ledeQid ]: [ { success: true, value: '<p>Fragment 1</p>' } ]
 				} );
-				mw.Api = jest.fn( () => ( { post: postMock, getToken: getTokenMock } ) );
+				mw.Api = jest.fn( function () {
+					return { post: postMock, getToken: getTokenMock };
+				} );
 
 				await store.fetchSectionPreview( {
 					section: ledeQid,
@@ -1707,11 +1719,13 @@ describe( 'abstractWiki Pinia store', () => {
 						[ ledeQid ]: [ { success: true, value: '<p>Fragment</p>' } ]
 					}
 				};
-				mw.Api = jest.fn( () => ( {
-					get: jest.fn().mockResolvedValue( response ),
-					getToken: jest.fn().mockResolvedValue( 'csrf-token' ),
-					post: jest.fn().mockResolvedValue( response )
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						get: jest.fn().mockResolvedValue( response ),
+						getToken: jest.fn().mockResolvedValue( 'csrf-token' ),
+						post: jest.fn().mockResolvedValue( response )
+					};
+				} );
 				Object.defineProperty( store, 'getViewMode', { value: false, configurable: true } );
 
 				await store.fetchSectionPreview( {
@@ -1943,10 +1957,12 @@ describe( 'abstractWiki Pinia store', () => {
 
 				postMock = jest.fn();
 				getTokenMock = jest.fn().mockResolvedValue( 'csrf-token' );
-				mw.Api = jest.fn( () => ( {
-					post: postMock,
-					getToken: getTokenMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						post: postMock,
+						getToken: getTokenMock
+					};
+				} );
 			} );
 
 			it( 'asks for a fresh render, and shows the new render', async () => {
@@ -2072,9 +2088,11 @@ describe( 'abstractWiki Pinia store', () => {
 				getMock = jest.fn().mockResolvedValue( {
 					abstractwiki_run_fragment: { success: true, value: 'rendered fragment' }
 				} );
-				mw.Api = jest.fn( () => ( {
-					get: getMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						get: getMock
+					};
+				} );
 			} );
 
 			it( 'runs run fragment and stores successful response', async () => {
@@ -2118,7 +2136,9 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'runs render fragment and stores failed unknown response (no retry)', async () => {
 				getMock = jest.fn().mockRejectedValue( new ApiError( 'http', { error: { message: 'error!' } }, 400 ) );
-				mw.Api = jest.fn( () => ( { get: getMock } ) );
+				mw.Api = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				await store.requestFragmentPreview( payload, retryJob );
 
@@ -2139,7 +2159,9 @@ describe( 'abstractWiki Pinia store', () => {
 
 			it( 'runs render fragment and stores failed unknown response (show retry)', async () => {
 				getMock = jest.fn().mockRejectedValue( new ApiError( 'http', { error: { message: 'error!' } }, 503 ) );
-				mw.Api = jest.fn( () => ( { get: getMock } ) );
+				mw.Api = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				await store.requestFragmentPreview( payload, retryJob );
 

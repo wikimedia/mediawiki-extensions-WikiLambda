@@ -28,9 +28,11 @@ describe( 'Commons Media Pinia store', () => {
 
 	beforeEach( () => {
 		foreignApiGetMock = jest.fn();
-		mw.ForeignApi = jest.fn( () => ( {
-			get: foreignApiGetMock
-		} ) );
+		mw.ForeignApi = jest.fn( function () {
+			return {
+				get: foreignApiGetMock
+			};
+		} );
 		setActivePinia( createPinia() );
 		store = useMainStore();
 		store.commonsMedia = {};

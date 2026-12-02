@@ -359,11 +359,11 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				const resultPromise = store.getLexemeDataAsync( 'L333333' );
 				expect( resultPromise ).toBe( promise );
 				resolveFn( lexemeData );
-				expect( resultPromise ).resolves.toEqual( lexemeData );
+				await expect( resultPromise ).resolves.toEqual( lexemeData );
 			} );
 
 			it( 'returns rejected promise if lexeme is not present', async () => {
-				expect( store.getLexemeDataAsync( 'L_NOT_PRESENT' ) ).rejects.toThrow( 'Lexeme L_NOT_PRESENT not found' );
+				await expect( store.getLexemeDataAsync( 'L_NOT_PRESENT' ) ).rejects.toThrow( 'Lexeme L_NOT_PRESENT not found' );
 			} );
 
 			it( 'returns rejected promise if Wikidata has no such lexeme', async () => {
@@ -597,9 +597,11 @@ describe( 'Wikidata Lexemes Pinia store', () => {
 				delete store.lexemes.L333333;
 				store.scheduledLexemes = [];
 				store.scheduledLexemesPromise = null;
-				mw.ForeignApi = jest.fn( () => ( {
-					get: jest.fn().mockResolvedValue( { entities: { L333333: lexemeData }, success: 1 } )
-				} ) );
+				mw.ForeignApi = jest.fn( function () {
+					return {
+						get: jest.fn().mockResolvedValue( { entities: { L333333: lexemeData }, success: 1 } )
+					};
+				} );
 
 				store.fetchLexemes( { ids: [ 'L333333' ] } );
 				await store.fetchLexemeSenses( { lexemeIds: [ 'L333333' ] } );

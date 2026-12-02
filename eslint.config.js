@@ -141,6 +141,10 @@ module.exports = defineConfig( [
 				...globals.jest,
 				global: 'writable'
 			}
+		},
+		rules: {
+			// A mock that the code calls with `new` needs a function, not an arrow function.
+			'prefer-arrow-callback': 'off'
 		}
 	},
 	{

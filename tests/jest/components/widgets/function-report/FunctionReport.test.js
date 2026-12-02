@@ -199,10 +199,12 @@ describe( 'FunctionReport', () => {
 
 		it( 'cancels the current request when button is clicked while fetching', async () => {
 			const mockAbort = jest.fn();
-			global.AbortController = jest.fn( () => ( {
-				abort: mockAbort,
-				signal: {}
-			} ) );
+			global.AbortController = jest.fn( function () {
+				return {
+					abort: mockAbort,
+					signal: {}
+				};
+			} );
 
 			store.hasFlyingPromise = createGettersWithFunctionsMock( false );
 			const wrapper = renderFunctionReport( {

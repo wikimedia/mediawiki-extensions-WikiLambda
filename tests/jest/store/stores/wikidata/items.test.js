@@ -97,11 +97,11 @@ describe( 'Wikidata Items Pinia store', () => {
 				expect( resultPromise ).toBe( promise );
 				// Resolve and check
 				resolveFn( itemData );
-				expect( resultPromise ).resolves.toEqual( itemData );
+				await expect( resultPromise ).resolves.toEqual( itemData );
 			} );
 
 			it( 'returns rejected promise if item is not present', async () => {
-				expect( store.getItemDataAsync( 'Q_NOT_PRESENT' ) ).rejects.toThrow( 'Item Q_NOT_PRESENT not found' );
+				await expect( store.getItemDataAsync( 'Q_NOT_PRESENT' ) ).rejects.toThrow( 'Item Q_NOT_PRESENT not found' );
 			} );
 
 			it( 'returns rejected promise if Wikidata has no such item', async () => {
@@ -172,7 +172,9 @@ describe( 'Wikidata Items Pinia store', () => {
 						[ itemId ]: { labels: { fr: { language: 'fr', value: 'tortue' } } }
 					}
 				} );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: 'fr' } );
 
@@ -204,7 +206,9 @@ describe( 'Wikidata Items Pinia store', () => {
 						[ itemId ]: { labels: { fr: { language: 'fr', value: 'tortue' } } }
 					}
 				} );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: 'fr' } );
 
@@ -218,7 +222,9 @@ describe( 'Wikidata Items Pinia store', () => {
 			it( 'leaves the cache untouched when the response has no label for the requested language', async () => {
 				store.items[ itemId ] = itemData;
 				const getMock = jest.fn().mockResolvedValue( { entities: { [ itemId ]: { labels: {} } } } );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				await store.fetchItemLabelInLanguage( { id: itemId, langCode: 'fr' } );
 
@@ -228,7 +234,9 @@ describe( 'Wikidata Items Pinia store', () => {
 			it( 'leaves the cache untouched and does not throw when the fetch fails', async () => {
 				store.items[ itemId ] = itemData;
 				const getMock = jest.fn().mockRejectedValue( new Error( 'network error' ) );
-				mw.ForeignApi = jest.fn( () => ( { get: getMock } ) );
+				mw.ForeignApi = jest.fn( function () {
+					return { get: getMock };
+				} );
 
 				await expect(
 					store.fetchItemLabelInLanguage( { id: itemId, langCode: 'fr' } )

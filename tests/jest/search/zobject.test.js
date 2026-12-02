@@ -14,10 +14,12 @@ describe( 'ext.wikilambda.search.zobject', () => {
 
 	beforeEach( () => {
 		apiGetMock = jest.fn();
-		mw.Api = jest.fn( () => ( {
-			get: apiGetMock,
-			abort: jest.fn()
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				get: apiGetMock,
+				abort: jest.fn()
+			};
+		} );
 	} );
 
 	describe( 'vectorSearchClient', () => {

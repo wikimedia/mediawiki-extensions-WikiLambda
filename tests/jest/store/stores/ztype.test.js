@@ -180,9 +180,11 @@ describe( 'ztype Pinia store', () => {
 					wikilambda_function_call: { data }
 				} );
 			} ) );
-			mw.Api = jest.fn( () => ( {
-				post: postMock
-			} ) );
+			mw.Api = jest.fn( function () {
+				return {
+					post: postMock
+				};
+			} );
 			// Mock getUserLangCode getter
 			Object.defineProperty( store, 'getUserLangCode', {
 				get: () => 'en',
@@ -378,9 +380,11 @@ describe( 'ztype Pinia store', () => {
 				postMock = jest.fn( () => new Promise( ( resolve, reject ) => {
 					reject( error );
 				} ) );
-				mw.Api = jest.fn( () => ( {
-					post: postMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						post: postMock
+					};
+				} );
 
 				const promise = store.runRenderer( payload );
 				// Verify promise is stored (key exists in rendererPromises)
@@ -522,7 +526,9 @@ describe( 'ztype Pinia store', () => {
 						wikilambda_function_call: { data: JSON.stringify( successfulResponse ) }
 					} );
 				} ) );
-				mw.Api = jest.fn( () => ( { post: postMock } ) );
+				mw.Api = jest.fn( function () {
+					return { post: postMock };
+				} );
 
 				const payload = {
 					rendererZid: rendererZid,
@@ -558,7 +564,9 @@ describe( 'ztype Pinia store', () => {
 						wikilambda_function_call: { data: JSON.stringify( failedResponse ) }
 					} );
 				} ) );
-				mw.Api = jest.fn( () => ( { post: postMock } ) );
+				mw.Api = jest.fn( function () {
+					return { post: postMock };
+				} );
 
 				const payload = {
 					rendererZid: rendererZid,

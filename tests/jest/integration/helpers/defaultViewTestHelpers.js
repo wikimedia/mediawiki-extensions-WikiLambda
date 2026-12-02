@@ -58,19 +58,23 @@ const runSetup = function () {
 		}
 	} ) );
 
-	mw.Api = jest.fn( () => ( {
-		postWithEditToken: apiPostWithEditTokenMock,
-		get: apiGetMock.createMockApi( [
-			initializeRootZObject,
-			lookupZObjectTypeLabels,
-			lookupZObjectFunctionLabels
-		] )
-	} ) );
+	mw.Api = jest.fn( function () {
+		return {
+			postWithEditToken: apiPostWithEditTokenMock,
+			get: apiGetMock.createMockApi( [
+				initializeRootZObject,
+				lookupZObjectTypeLabels,
+				lookupZObjectFunctionLabels
+			] )
+		};
+	} );
 
 	// Mock mw.ForeignApi for Wikidata API calls
-	mw.ForeignApi = jest.fn( () => ( {
-		get: jest.fn( ( params ) => wikidataMock( params ) )
-	} ) );
+	mw.ForeignApi = jest.fn( function () {
+		return {
+			get: jest.fn( ( params ) => wikidataMock( params ) )
+		};
+	} );
 
 	// Mock #firstHeading for tests that expect it
 	const heading = document.createElement( 'h1' );

@@ -47,15 +47,17 @@ const runSetup = function () {
 			revisionId: functionRevisionId + 1
 		}
 	} ) );
-	mw.Api = jest.fn( () => ( {
-		postWithEditToken: apiPostWithEditTokenMock,
-		get: apiGetMock.createMockApi( [
-			initializeRootZObject,
-			fetchZImplementations,
-			fetchZTesters,
-			performTest
-		] )
-	} ) );
+	mw.Api = jest.fn( function () {
+		return {
+			postWithEditToken: apiPostWithEditTokenMock,
+			get: apiGetMock.createMockApi( [
+				initializeRootZObject,
+				fetchZImplementations,
+				fetchZTesters,
+				performTest
+			] )
+		};
+	} );
 
 	// Set the URL to the function viewer page with the necessary query parameters
 	const url = buildUrl( new window.mw.Title( functionZid ).getUrl(), { zid: Constants.Z_FUNCTION } );

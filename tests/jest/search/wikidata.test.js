@@ -15,15 +15,19 @@ describe( 'ext.wikilambda.search.wikidata', () => {
 
 	beforeEach( () => {
 		wikidataApiGetMock = jest.fn();
-		mw.ForeignApi = jest.fn( () => ( {
-			get: wikidataApiGetMock
-		} ) );
+		mw.ForeignApi = jest.fn( function () {
+			return {
+				get: wikidataApiGetMock
+			};
+		} );
 
 		apiGetMock = jest.fn();
-		mw.Api = jest.fn( () => ( {
-			get: apiGetMock,
-			abort: jest.fn()
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				get: apiGetMock,
+				abort: jest.fn()
+			};
+		} );
 	} );
 
 	describe( 'vectorSearchClient', () => {

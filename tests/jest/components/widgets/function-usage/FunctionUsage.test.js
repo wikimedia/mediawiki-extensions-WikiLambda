@@ -55,7 +55,9 @@ describe( 'FunctionUsage', () => {
 		store.getUserLangCode = 'en';
 
 		getMock = jest.fn().mockResolvedValue( mockUsageResponse( { pages: 143201, wikis: 87 } ) );
-		mw.Api = jest.fn( () => ( { get: getMock } ) );
+		mw.Api = jest.fn( function () {
+			return { get: getMock };
+		} );
 	} );
 
 	it( 'renders without errors', () => {

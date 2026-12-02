@@ -77,11 +77,11 @@ describe( 'Wikidata Properties Pinia store', () => {
 				const resultPromise = store.getPropertyDataAsync( 'P642' );
 				expect( resultPromise ).toBe( promise );
 				resolveFn( propertyData );
-				expect( resultPromise ).resolves.toEqual( propertyData );
+				await expect( resultPromise ).resolves.toEqual( propertyData );
 			} );
 
 			it( 'returns rejected promise if property is not present', async () => {
-				expect( store.getPropertyDataAsync( 'P_NOT_PRESENT' ) ).rejects.toThrow( 'Property P_NOT_PRESENT not found' );
+				await expect( store.getPropertyDataAsync( 'P_NOT_PRESENT' ) ).rejects.toThrow( 'Property P_NOT_PRESENT not found' );
 			} );
 
 			it( 'returns rejected promise if Wikidata has no such property', async () => {

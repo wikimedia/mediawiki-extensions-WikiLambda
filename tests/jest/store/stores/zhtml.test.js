@@ -25,9 +25,11 @@ describe( 'zhtml store', () => {
 		mockPostWithEditToken = jest.fn().mockResolvedValue( {
 			wikifunctions_html_sanitiser: { value: '' }
 		} );
-		mw.Api = jest.fn( () => ( {
-			postWithEditToken: mockPostWithEditToken
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				postWithEditToken: mockPostWithEditToken
+			};
+		} );
 	} );
 
 	describe( 'sanitiseHtml', () => {

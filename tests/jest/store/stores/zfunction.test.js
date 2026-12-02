@@ -575,9 +575,11 @@ describe( 'zFunction Pinia store', () => {
 				getMock = jest.fn( () => ( {
 					then: getResolveMock
 				} ) );
-				mw.Api = jest.fn( () => ( {
-					get: getMock
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						get: getMock
+					};
+				} );
 			} );
 
 			it( 'calls api.get for tests and returns their zids', async () => {

@@ -78,9 +78,11 @@ describe( 'FunctionInputPreview', () => {
 				wikilambda_function_call: { data }
 			} );
 		} ) );
-		mw.Api = jest.fn( () => ( {
-			post: postMock
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				post: postMock
+			};
+		} );
 
 	} );
 
@@ -553,9 +555,11 @@ describe( 'FunctionInputPreview', () => {
 				}
 			} );
 		} ) );
-		mw.Api = jest.fn( () => ( {
-			post: postMock
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				post: postMock
+			};
+		} );
 
 		const wrapper = renderFunctionInputPreview( {
 			payload: { functionZid, params: [ { value: 'a', type: 'Z6' } ] }

@@ -63,7 +63,9 @@ describe( 'AbstractTitle', () => {
 
 		// fetchPageInfo mock (with existing Q42 page)
 		getMock = jest.fn().mockResolvedValue( mockPageExists );
-		mw.Api = jest.fn( () => ( { get: getMock } ) );
+		mw.Api = jest.fn( function () {
+			return { get: getMock };
+		} );
 	} );
 
 	it( 'renders without errors', () => {

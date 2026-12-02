@@ -459,10 +459,13 @@ describe( 'usePreventScrollIOS', () => {
 			// Ensure selection doesn't allow touchmove (jsdom selection can be non-collapsed)
 			const defaultView = container.ownerDocument.defaultView;
 			const originalGetSelection = defaultView.getSelection;
-			defaultView.getSelection = jest.fn( () => ( {
-				isCollapsed: true,
-				containsNode: () => false
-			} ) );
+			Object.defineProperty( defaultView, 'getSelection', {
+				value: jest.fn( () => ( {
+					isCollapsed: true,
+					containsNode: () => false
+				} ) ),
+				configurable: true
+			} );
 
 			const touchStartEvent = new TouchEvent( 'touchstart', {
 				bubbles: true,
@@ -478,7 +481,7 @@ describe( 'usePreventScrollIOS', () => {
 			} );
 			touchStartHandler( touchStartEvent );
 
-			defaultView.getSelection = originalGetSelection;
+			Object.defineProperty( defaultView, 'getSelection', { value: originalGetSelection, configurable: true } );
 
 			const touchMoveEvent = new TouchEvent( 'touchmove', {
 				bubbles: true,
@@ -828,10 +831,13 @@ describe( 'usePreventScrollIOS', () => {
 			// Ensure selection doesn't allow touchmove
 			const defaultView = scrollableDiv.ownerDocument.defaultView;
 			const originalGetSelection = defaultView.getSelection;
-			defaultView.getSelection = jest.fn( () => ( {
-				isCollapsed: true,
-				containsNode: () => false
-			} ) );
+			Object.defineProperty( defaultView, 'getSelection', {
+				value: jest.fn( () => ( {
+					isCollapsed: true,
+					containsNode: () => false
+				} ) ),
+				configurable: true
+			} );
 
 			const touchStartEvent = new TouchEvent( 'touchstart', {
 				bubbles: true,
@@ -847,7 +853,7 @@ describe( 'usePreventScrollIOS', () => {
 			} );
 			touchStartHandler( touchStartEvent );
 
-			defaultView.getSelection = originalGetSelection;
+			Object.defineProperty( defaultView, 'getSelection', { value: originalGetSelection, configurable: true } );
 
 			const touchMoveEvent = new TouchEvent( 'touchmove', {
 				bubbles: true,

@@ -59,14 +59,16 @@ const runSetup = function () {
 		}
 	} ) );
 
-	mw.Api = jest.fn( () => ( {
-		postWithEditToken: apiPostWithEditTokenMock,
-		get: apiGetMock.createMockApi( [
-			initializeRootZObject,
-			lookupZObjectTypeLabels,
-			performTest
-		] )
-	} ) );
+	mw.Api = jest.fn( function () {
+		return {
+			postWithEditToken: apiPostWithEditTokenMock,
+			get: apiGetMock.createMockApi( [
+				initializeRootZObject,
+				lookupZObjectTypeLabels,
+				performTest
+			] )
+		};
+	} );
 
 	return {
 		apiPostWithEditTokenMock: apiPostWithEditTokenMock

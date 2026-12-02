@@ -243,9 +243,11 @@ describe( 'testResults Pinia store', () => {
 				value: 'Z0'
 			} );
 
-			mw.Api = jest.fn( () => ( {
-				get: getMock
-			} ) );
+			mw.Api = jest.fn( function () {
+				return {
+					get: getMock
+				};
+			} );
 		} );
 
 		describe( 'setZTesterResult', () => {
@@ -693,11 +695,13 @@ describe( 'testResults Pinia store', () => {
 				const answer = getMock.getMockImplementation();
 				postMock = jest.fn( ( params ) => answer( params ) );
 				getSpy = jest.fn();
-				mw.Api = jest.fn( () => ( {
-					get: getSpy,
-					post: postMock,
-					getToken: jest.fn().mockResolvedValue( 'csrf-token' )
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						get: getSpy,
+						post: postMock,
+						getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+					};
+				} );
 			} );
 
 			it( 'runs the pair again with the latest data and stores its new result', async () => {
@@ -728,12 +732,14 @@ describe( 'testResults Pinia store', () => {
 			} );
 
 			it( 'shows the message of a refusal, e.g. the rate limit', async () => {
-				mw.Api = jest.fn( () => ( {
-					post: () => Promise.reject( new ApiError( 'ratelimited', {
-						error: { code: 'ratelimited', info: 'You have exceeded your rate limit.' }
-					} ) ),
-					getToken: jest.fn().mockResolvedValue( 'csrf-token' )
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						post: () => Promise.reject( new ApiError( 'ratelimited', {
+							error: { code: 'ratelimited', info: 'You have exceeded your rate limit.' }
+						} ) ),
+						getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+					};
+				} );
 
 				await store.freshenTestResult( testResultZids );
 
@@ -746,12 +752,14 @@ describe( 'testResults Pinia store', () => {
 			} );
 
 			it( 'shows a generic message for an internal error', async () => {
-				mw.Api = jest.fn( () => ( {
-					post: () => Promise.reject( new ApiError( 'internal_api_error_Exception', {
-						error: { code: 'internal_api_error_Exception', info: '[abc] Exception caught: something' }
-					} ) ),
-					getToken: jest.fn().mockResolvedValue( 'csrf-token' )
-				} ) );
+				mw.Api = jest.fn( function () {
+					return {
+						post: () => Promise.reject( new ApiError( 'internal_api_error_Exception', {
+							error: { code: 'internal_api_error_Exception', info: '[abc] Exception caught: something' }
+						} ) ),
+						getToken: jest.fn().mockResolvedValue( 'csrf-token' )
+					};
+				} );
 
 				await store.freshenTestResult( testResultZids );
 

@@ -4,6 +4,8 @@
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
+const originalAbortController = global.AbortController;
+
 /**
  * Mocks the global AbortController object to provide a spy for the abort method.
  *
@@ -21,7 +23,7 @@ function mockAbortController() {
  * Restores  the original AbortController object.
  */
 function restoreAbortController() {
-	delete global.AbortController;
+	global.AbortController = originalAbortController;
 	delete global.abortSpy;
 }
 

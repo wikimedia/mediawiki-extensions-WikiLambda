@@ -12,20 +12,24 @@ describe( 'apiUtils', () => {
 
 	beforeEach( () => {
 		foreignApiGetMock = jest.fn();
-		mw.ForeignApi = jest.fn( () => ( {
-			get: foreignApiGetMock
-		} ) );
+		mw.ForeignApi = jest.fn( function () {
+			return {
+				get: foreignApiGetMock
+			};
+		} );
 
 		apiGetMock = jest.fn();
 		apiPostMock = jest.fn();
 		apiPostWithEditTokenMock = jest.fn();
 		apiGetTokenMock = jest.fn();
-		mw.Api = jest.fn( () => ( {
-			get: apiGetMock,
-			post: apiPostMock,
-			postWithEditToken: apiPostWithEditTokenMock,
-			getToken: apiGetTokenMock
-		} ) );
+		mw.Api = jest.fn( function () {
+			return {
+				get: apiGetMock,
+				post: apiPostMock,
+				postWithEditToken: apiPostWithEditTokenMock,
+				getToken: apiGetTokenMock
+			};
+		} );
 	} );
 
 	describe( 'searchWikidataEntities', () => {

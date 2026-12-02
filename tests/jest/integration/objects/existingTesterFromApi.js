@@ -7,9 +7,8 @@
 'use strict';
 
 const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
-const existingFunctionFromApi = require( './existingFunctionFromApi.js' );
 
-const functionZid = existingFunctionFromApi.zid;
+const functionZid = 'Z12345';
 const validationFunctionZid = 'Z45454';
 
 const successTesterZid = 'Z87878';

@@ -255,7 +255,7 @@ describe( 'AbstractContentFragmentOutput', () => {
 			let onResize;
 			const observe = jest.fn();
 			const disconnect = jest.fn();
-			global.ResizeObserver = jest.fn( ( callback ) => {
+			global.ResizeObserver = jest.fn( function ( callback ) {
 				onResize = callback;
 				return { observe, disconnect };
 			} );

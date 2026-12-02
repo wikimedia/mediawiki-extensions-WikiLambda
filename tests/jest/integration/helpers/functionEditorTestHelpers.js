@@ -69,17 +69,19 @@ const runSetup = function ( pageConfig ) {
 		}
 	} ) );
 
-	mw.Api = jest.fn( () => ( {
-		postWithEditToken: apiPostWithEditTokenMock,
-		get: apiGetMock.createMockApi( [
-			lookupZObjectLanguageLabels,
-			lookupZObjectTypeLabels,
-			initializeRootZObject,
-			fetchZImplementations,
-			fetchZTesters,
-			performTest
-		] )
-	} ) );
+	mw.Api = jest.fn( function () {
+		return {
+			postWithEditToken: apiPostWithEditTokenMock,
+			get: apiGetMock.createMockApi( [
+				lookupZObjectLanguageLabels,
+				lookupZObjectTypeLabels,
+				initializeRootZObject,
+				fetchZImplementations,
+				fetchZTesters,
+				performTest
+			] )
+		};
+	} );
 
 	global.mw.config.get = mockMWConfigGet( {
 		wgCanonicalSpecialPageName: pageConfig.createNewPage ? Constants.SPECIAL_PAGES.CREATE_OBJECT : null,

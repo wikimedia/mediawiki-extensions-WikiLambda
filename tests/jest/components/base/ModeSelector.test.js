@@ -96,10 +96,11 @@ describe( 'ModeSelector', () => {
 		} );
 
 		it( 'opens the menu when button is clicked', async () => {
+			// isVisible() reads the computed style, which needs the element in the document
 			const wrapper = renderModeSelectorFull( {
 				keyPath,
 				objectValue
-			} );
+			}, { attachTo: document.body } );
 
 			const menu = wrapper.get( '.cdx-menu' );
 			expect( menu.exists() ).toBe( true );
@@ -116,6 +117,8 @@ describe( 'ModeSelector', () => {
 				expect( menu.exists() ).toBe( true );
 				expect( menu.isVisible() ).toBe( true );
 			} );
+
+			wrapper.unmount();
 		} );
 	} );
 
