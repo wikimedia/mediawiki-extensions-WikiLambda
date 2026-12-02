@@ -7,7 +7,7 @@
 'use strict';
 
 const Constants = require( '../../Constants.js' );
-const { getParameterByName } = require( '../../utils/urlUtils.js' );
+const { getZidParameterByName } = require( '../../utils/urlUtils.js' );
 const {
 	getScaffolding,
 	getTypeDeclaration,
@@ -633,7 +633,7 @@ module.exports = {
 				// Get scaffolding
 				const value = getScaffolding( Constants.Z_IMPLEMENTATION );
 				// Initialize function zid from the url parameters
-				const functionZid = getParameterByName( Constants.Z_IMPLEMENTATION_FUNCTION ) || '';
+				const functionZid = getZidParameterByName( Constants.Z_IMPLEMENTATION_FUNCTION ) || '';
 				value[ Constants.Z_IMPLEMENTATION_FUNCTION ][ Constants.Z_REFERENCE_ID ] = functionZid;
 				return value;
 			};
@@ -719,7 +719,7 @@ module.exports = {
 				const value = getScaffolding( Constants.Z_TESTER );
 
 				// Initialize function zid from the url parameters
-				const functionZid = getParameterByName( Constants.Z_TESTER_FUNCTION ) || '';
+				const functionZid = getZidParameterByName( Constants.Z_TESTER_FUNCTION ) || '';
 				value[ Constants.Z_TESTER_FUNCTION ][ Constants.Z_REFERENCE_ID ] = functionZid;
 				return value;
 			};

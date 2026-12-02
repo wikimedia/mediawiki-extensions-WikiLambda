@@ -9,6 +9,7 @@
 
 const {
 	getParameterByName,
+	getZidParameterByName,
 	removeHashFromURL,
 	isLinkCurrentPath,
 	generateViewUrl,
@@ -52,6 +53,22 @@ describe( 'urlUtils', () => {
 
 			expect( nonExistingValue ).toBeNull();
 
+		} );
+	} );
+
+	describe( 'getZidParameterByName', () => {
+		it( 'returns a ZID in upper case', () => {
+			mockWindowLocation( 'http://example.com/?zid=z14&Z14K1=Z10001' );
+
+			expect( getZidParameterByName( 'zid' ) ).toBe( 'Z14' );
+			expect( getZidParameterByName( 'Z14K1' ) ).toBe( 'Z10001' );
+		} );
+
+		it( 'returns null if the parameter is missing or not a ZID', () => {
+			mockWindowLocation( 'http://example.com/?zid=notAzid' );
+
+			expect( getZidParameterByName( 'zid' ) ).toBeNull();
+			expect( getZidParameterByName( 'Z14K1' ) ).toBeNull();
 		} );
 	} );
 

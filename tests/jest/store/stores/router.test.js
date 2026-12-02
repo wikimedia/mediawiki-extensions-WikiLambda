@@ -597,6 +597,15 @@ describe( 'Router Pinia store', () => {
 
 						expect( store.changeCurrentView ).toHaveBeenCalledWith( Constants.VIEWS.FUNCTION_EDITOR );
 					} );
+
+					it( 'When zid is passed as lowercase z8', () => {
+						const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.CREATE_OBJECT_TITLE }`;
+						mockWindowLocation( buildUrl( baseUrl, { zid: 'z8' } ) );
+
+						store.evaluateUri();
+
+						expect( store.changeCurrentView ).toHaveBeenCalledWith( Constants.VIEWS.FUNCTION_EDITOR );
+					} );
 				} );
 			} );
 

@@ -1019,6 +1019,31 @@ describe( 'zobject Pinia store', () => {
 					expect( store.changeTypeByKeyPath ).toHaveBeenCalledWith( expectedChangeTypePayload );
 					expect( store.setInitialized ).toHaveBeenCalledWith( true );
 				} );
+
+				it( 'initializes ZObject, create new page, lowercase initial type for Z2K2', async () => {
+					store.fetchZids = jest.fn().mockResolvedValue();
+					store.setCreateNewPage = jest.fn();
+					store.setCurrentZid = jest.fn();
+					store.setJsonObject = jest.fn();
+					store.changeTypeByKeyPath = jest.fn();
+					store.setInitialized = jest.fn();
+
+					const baseUrl = `${ Constants.PATHS.ROUTE_FORMAT_TWO }${ Constants.PATHS.CREATE_OBJECT_TITLE }`;
+					mockWindowLocation( buildUrl( baseUrl, { zid: 'z40' } ) );
+
+					Object.defineProperty( store, 'getStoredObject', {
+						value: () => ( { Z2K2: { Z1K1: 'Z4', Z4K1: 'Z40' } } )
+					} );
+
+					await store.initializeCreateNewPage();
+
+					expect( store.fetchZids ).toHaveBeenCalledWith( { zids: [ Constants.Z_BOOLEAN ] } );
+					expect( store.changeTypeByKeyPath ).toHaveBeenCalledWith( {
+						keyPath: [ Constants.STORED_OBJECTS.MAIN, Constants.Z_PERSISTENTOBJECT_VALUE ],
+						type: Constants.Z_BOOLEAN,
+						literal: true
+					} );
+				} );
 			} );
 
 			describe( 'initializeRootZObject', () => {

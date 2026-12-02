@@ -43,7 +43,7 @@ class SpecialCreateObject extends SpecialPage {
 	public function getDescription() {
 		// we do not know which object type will be created, so we need to be generic here
 		$request = $this->getRequest();
-		$zid = $request->getText( 'zid' );
+		$zid = strtoupper( $request->getText( 'zid' ) );
 
 		$description = match ( $zid ) {
 			ZTypeRegistry::Z_TYPE => $this->msg( 'wikilambda-special-create-type' ),

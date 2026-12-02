@@ -5,6 +5,8 @@
  * @license MIT
  */
 
+const { isValidZidFormat } = require( './typeUtils.js' );
+
 const urlUtils = {
 	/**
 	 * Normalize a base URL into an absolute URL string.
@@ -158,6 +160,19 @@ const urlUtils = {
 	 */
 	getParameterByName: function ( name ) {
 		return new URL( window.location.href ).searchParams.get( name );
+	},
+
+	/**
+	 * Get a ZID parameter from the URL. Accepts lowercase ZIDs, which
+	 * browsers can produce when they autocomplete from history.
+	 *
+	 * @param {string} name
+	 * @return {string|null} The upper case ZID, or null if the value is not a ZID
+	 */
+	getZidParameterByName: function ( name ) {
+		const value = urlUtils.getParameterByName( name );
+		const zid = value ? value.toUpperCase() : null;
+		return isValidZidFormat( zid ) ? zid : null;
 	},
 
 	/**

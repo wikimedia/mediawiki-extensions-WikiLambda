@@ -8,7 +8,7 @@
 
 const Constants = require( '../../Constants.js' );
 const { fetchZObjects } = require( '../../utils/apiUtils.js' );
-const { getParameterByName } = require( '../../utils/urlUtils.js' );
+const { getZidParameterByName } = require( '../../utils/urlUtils.js' );
 const { extractWikidataLexemeIds } = require( '../../utils/wikidataUtils.js' );
 const { extractZIDs, canonicalToHybrid } = require( '../../utils/schemata.js' );
 const { isTruthyOrEqual, typeToString, isLocalKey } = require( '../../utils/typeUtils.js' );
@@ -1177,9 +1177,9 @@ const zobjectStore = {
 
 			let fetchPromise;
 
-			const initialType = getParameterByName( 'zid' );
+			const initialType = getZidParameterByName( 'zid' );
 
-			if ( !!initialType && initialType.match( /Z[1-9]\d*$/ ) ) {
+			if ( initialType ) {
 				// If there's a URL parameter for zid, fetch the zid and check that it is a type
 				fetchPromise = this.fetchZids( { zids: [ initialType ] } ).then( () => {
 					// If zid belongs to a type

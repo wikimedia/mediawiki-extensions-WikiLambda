@@ -97,8 +97,7 @@ module.exports = {
 
 			// 1. if Special page Create Object
 			if ( this.isCreatePath( title ) ) {
-				const zid = params.get( 'zid' );
-				const specialCreateView = zid && zid.toUpperCase() === Constants.Z_FUNCTION ?
+				const specialCreateView = urlUtils.getZidParameterByName( 'zid' ) === Constants.Z_FUNCTION ?
 					Constants.VIEWS.FUNCTION_EDITOR :
 					Constants.VIEWS.DEFAULT;
 				this.changeCurrentView( specialCreateView );

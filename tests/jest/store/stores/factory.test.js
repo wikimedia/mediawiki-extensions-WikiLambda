@@ -555,6 +555,17 @@ describe( 'factory Pinia store', () => {
 					const result = store.createObjectByType( payload );
 					expect( result ).toEqual( expected );
 				} );
+
+				it( 'upper-cases a lowercase function zid from the url', () => {
+					mockWindowLocation( buildUrl( Constants.PATHS.ROUTE_FORMAT_ONE, {
+						title: Constants.PATHS.CREATE_OBJECT_TITLE,
+						zid: 'z14',
+						[ Constants.Z_IMPLEMENTATION_FUNCTION ]: 'z10001'
+					} ) );
+
+					const result = store.createObjectByType( { type: Constants.Z_IMPLEMENTATION, literal: true } );
+					expect( result[ Constants.Z_IMPLEMENTATION_FUNCTION ] ).toEqual( { Z1K1: 'Z9', Z9K1: 'Z10001' } );
+				} );
 			} );
 
 			describe( 'createZCode', () => {
@@ -667,6 +678,17 @@ describe( 'factory Pinia store', () => {
 
 					const result = store.createObjectByType( payload );
 					expect( result ).toEqual( expected );
+				} );
+
+				it( 'upper-cases a lowercase function zid from the url', () => {
+					mockWindowLocation( buildUrl( Constants.PATHS.ROUTE_FORMAT_ONE, {
+						title: Constants.PATHS.CREATE_OBJECT_TITLE,
+						zid: 'z20',
+						[ Constants.Z_TESTER_FUNCTION ]: 'z10001'
+					} ) );
+
+					const result = store.createObjectByType( { type: Constants.Z_TESTER, literal: true } );
+					expect( result[ Constants.Z_TESTER_FUNCTION ] ).toEqual( { Z1K1: 'Z9', Z9K1: 'Z10001' } );
 				} );
 			} );
 
