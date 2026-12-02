@@ -1155,6 +1155,7 @@
 				"wikilambda-abstract-preview-fragment-replicate",
 				"wikilambda-abstract-preview-fragment-retry",
 				"wikilambda-abstract-preview-fragment-unavailable",
+				"wikilambda-abstract-preview-fragment-retries-failed",
 				"wikilambda-abstract-preview-provenance-fragment-store",
 				"wikilambda-abstract-preview-provenance-render-date",
 				"wikilambda-abstract-preview-provenance-running",

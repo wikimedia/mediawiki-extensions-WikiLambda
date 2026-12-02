@@ -351,7 +351,7 @@ describe( 'AbstractPreviewFragment', () => {
 			expect( wrapper.find( '.ext-wikilambda-app-abstract-fragment-status-error' ).exists() ).toBe( true );
 		} );
 
-		expect( wrapper.text() ).toContain( 'The rendering service is busy right now. Trying again in' );
+		expect( wrapper.text() ).toContain( 'This fragment is not yet available. Checking again in' );
 		expect( wrapper.text() ).toContain( '2 minutes' );
 	} );
 

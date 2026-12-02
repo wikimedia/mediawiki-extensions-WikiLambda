@@ -1624,19 +1624,57 @@ describe( 'abstractWiki Pinia store', () => {
 					expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, unavailableError );
 				} );
 
-				it( 'at the retry limit, a pending result shows pending without the back-off', () => {
-					store.fragments[ fragmentKey ].isUnavailable = true;
-					store.fragments[ fragmentKey ].unavailableRetryCount = 10;
-
-					store.processFragmentResponse( fragmentKey, { success: true, pending: true }, vi.fn() );
-
-					expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, {
+				describe( 'at the retry limit, while the fragment waits', () => {
+					const retriesFailedError = {
 						language: mockLang,
-						isPending: true
+						error: {
+							type: Constants.ERROR_TYPES.ERROR,
+							code: 'wikilambda-abstract-preview-fragment-retries-failed',
+							params: [],
+							retry: true
+						}
+					};
+
+					beforeEach( () => {
+						store.fragments[ fragmentKey ].isUnavailable = true;
+						store.fragments[ fragmentKey ].unavailableRetryCount = 2;
 					} );
-					expect( store.fragments[ fragmentKey ].retryCount ).toBe( 0 );
-					vi.advanceTimersByTime( 10000 );
-					expect( store.enqueueFragmentPreview ).not.toHaveBeenCalled();
+
+					it( 'shows the retries-failed error for a pending result, without the back-off', () => {
+						store.processFragmentResponse( fragmentKey, { success: true, pending: true }, vi.fn() );
+
+						expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, retriesFailedError );
+						expect( store.fragments[ fragmentKey ].retryCount ).toBe( 0 );
+						vi.advanceTimersByTime( 10000 );
+						expect( store.enqueueFragmentPreview ).not.toHaveBeenCalled();
+					} );
+
+					it( 'shows the retries-failed error for a failure from the busy service', () => {
+						store.processFragmentResponse( fragmentKey, unavailable );
+
+						expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, retriesFailedError );
+					} );
+
+					it( 'starts the retries again when the user retries', () => {
+						store.processFragmentResponse( fragmentKey, unavailable );
+						// The error does not wait for the service
+						store.fragments[ fragmentKey ].isUnavailable = false;
+
+						store.processFragmentResponse( fragmentKey, unavailable );
+
+						expect( store.setRenderedFragment ).toHaveBeenLastCalledWith( fragmentKey, unavailableNotice );
+					} );
+
+					it( 'shows a content error as it is', () => {
+						store.processFragmentResponse( fragmentKey, {
+							success: false,
+							value: { msg: 'apierror-abstractwiki_run_fragment-returned-zerror', httpStatusCode: 422, params: [ 'Z570' ] }
+						} );
+
+						expect( store.setRenderedFragment ).toHaveBeenCalledWith( fragmentKey, expect.objectContaining( {
+							error: expect.objectContaining( { code: 'apierror-abstractwiki_run_fragment-returned-zerror', zid: 'Z570' } )
+						} ) );
+					} );
 				} );
 			} );
 

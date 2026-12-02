@@ -27,8 +27,11 @@ const INITIAL_RETRY_DELAY = 2000;
 const RETRY_BACKOFF_FACTOR = 2;
 /* Maximum times to try each fragment */
 const MAX_FRAGMENT_RETRIES = 3;
-/* Maximum retries of a fragment that failed because the rendering service is busy */
-const MAX_UNAVAILABLE_FRAGMENT_RETRIES = 10;
+/*
+ * Maximum retries of a fragment that failed because the rendering service is busy.
+ * Keep it small: a fragment that needs too much work fails in the same way.
+ */
+const MAX_UNAVAILABLE_FRAGMENT_RETRIES = 2;
 
 const abstractWikiStore = {
 	state: {
@@ -885,15 +888,27 @@ const abstractWikiStore = {
 					retry: false
 				};
 
+			} else if ( isWaitingForService && !!fragmentStatus && !!fragmentStatus.isUnavailable ) {
+				// Handle fragment that still fails after its retries:
+				// ===================================================
+				// More waiting does not help, so do not show it as pending.
+				// Reset the count, so that the Retry button starts the retries again.
+				fragmentStatus.unavailableRetryCount = 0;
+				fragmentPayload.error = {
+					type: Constants.ERROR_TYPES.ERROR,
+					code: 'wikilambda-abstract-preview-fragment-retries-failed',
+					params: [],
+					retry: true
+				};
+				eventLogUtils.submitInteraction( 'preview', this.getInteractionData, 'fragment_failure' );
+
 			} else if ( result && result.pending ) {
 				// Handle pending fragment:
 				// ========================
 				// Queue retry if possible
 
 				// If reached max retries or no job to queue, set fragment as pending and stop trying.
-				// A fragment that waits for a busy service is at its retry limit here: no back-off.
-				const noRetry = !job || !fragmentStatus || fragmentStatus.retryCount === undefined ||
-					!!fragmentStatus.isUnavailable;
+				const noRetry = !job || !fragmentStatus || fragmentStatus.retryCount === undefined;
 				if ( noRetry || ++fragmentStatus.retryCount >= MAX_FRAGMENT_RETRIES ) {
 					fragmentPayload.isPending = true;
 					eventLogUtils.submitInteraction( 'preview', this.getInteractionData, 'fragment_pending' );
