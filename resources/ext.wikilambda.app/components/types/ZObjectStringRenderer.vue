@@ -261,7 +261,7 @@ module.exports = exports = defineComponent( {
 		 * passing the current object values, and set the returned string
 		 * in the local renderedValue variable.
 		 */
-		function generateRenderedValue() {
+		async function generateRenderedValue() {
 			// If we are in edit mode, only generate rendered value if the object is not
 			// blank. For this we need to wait till the typeObject has been fetched.
 			if ( props.edit && !typeObject.value ) {
@@ -277,11 +277,12 @@ module.exports = exports = defineComponent( {
 			rendererRunning.value = true;
 			renderedValue.value = i18n( 'wikilambda-string-renderer-running' ).text();
 
-			store.runRenderer( {
-				rendererZid: rendererZid.value,
-				zobject,
-				zlang: store.getUserLangZid
-			} ).then( ( data ) => {
+			try {
+				const data = await store.runRenderer( {
+					rendererZid: rendererZid.value,
+					zobject,
+					zlang: store.getUserLangZid
+				} );
 				clearRendererError();
 				const response = data.response[ Constants.Z_RESPONSEENVELOPE_VALUE ];
 				if ( response === Constants.Z_VOID ) {
@@ -314,12 +315,12 @@ module.exports = exports = defineComponent( {
 					// Success: Update the locally saved renderedValue with the response
 					renderedValue.value = response;
 				}
-			} ).catch( () => {
+			} catch ( e ) {
 				renderedValue.value = noRenderedValue.value;
 				clearFieldErrors();
 				clearRendererError();
 				setFieldError( { errorMessageKey: 'wikilambda-renderer-api-error' } );
-			} );
+			}
 		}
 
 		/**
@@ -345,20 +346,21 @@ module.exports = exports = defineComponent( {
 		 * passing the current rendererValue, and set the returned object
 		 * in the global store.
 		 */
-		function generateParsedValue() {
+		async function generateParsedValue() {
 			// Cancel previous parser request if any
 			if ( parserAbortController ) {
 				parserAbortController.abort();
 			}
 			parserAbortController = new AbortController();
 
-			store.runParser( {
-				parserZid: parserZid.value,
-				zobject: renderedValue.value,
-				zlang: store.getUserLangZid,
-				wait: true,
-				signal: parserAbortController.signal
-			} ).then( ( data ) => {
+			try {
+				const data = await store.runParser( {
+					parserZid: parserZid.value,
+					zobject: renderedValue.value,
+					zlang: store.getUserLangZid,
+					wait: true,
+					signal: parserAbortController.signal
+				} );
 				clearRendererError();
 				const response = data.response[ Constants.Z_RESPONSEENVELOPE_VALUE ];
 				if ( response === Constants.Z_VOID ) {
@@ -404,14 +406,14 @@ module.exports = exports = defineComponent( {
 						callback: () => data.resolver.resolve()
 					} );
 				}
-			} ).catch( ( error ) => {
+			} catch ( error ) {
 				// If the parser request was aborted, do not set an error
 				if ( error.code === 'abort' ) {
 					return;
 				}
 				clearRendererError();
 				setFieldError( { errorMessageKey: 'wikilambda-renderer-api-error' } );
-			} );
+			}
 		}
 
 		/**
@@ -484,23 +486,22 @@ module.exports = exports = defineComponent( {
 		 * call must be treated asynchronously, so all the results
 		 * will be gathered as reactive computed properties.
 		 */
-		function generateRendererExamples() {
+		async function generateRendererExamples() {
 			if ( props.edit ) {
-				store.getTestResults( {
+				await store.getTestResults( {
 					zFunctionId: rendererZid.value
-				} ).then( () => {
-					// Expand to the key-value set when the collapsed view cannot help to fill in the object:
-					// * without a parser, while the object is blank
-					// * with a parser, on a new object with no passing tests to show as examples
-					const isNewOrEvaluator = store.isCreateNewPage ||
-					store.getCurrentView === Constants.VIEWS.FUNCTION_EVALUATOR;
-					const hasNoPassingTests = store.getPassingTestZids( rendererZid.value ).length === 0;
-					const setExpanded = hasParser.value ?
-						isNewOrEvaluator && hasNoPassingTests :
-						isBlankObject();
-					emit( 'expand', setExpanded );
-					renderTestsInitialized.value = true;
 				} );
+				// Expand to the key-value set when the collapsed view cannot help to fill in the object:
+				// * without a parser, while the object is blank
+				// * with a parser, on a new object with no passing tests to show as examples
+				const isNewOrEvaluator = store.isCreateNewPage ||
+				store.getCurrentView === Constants.VIEWS.FUNCTION_EVALUATOR;
+				const hasNoPassingTests = store.getPassingTestZids( rendererZid.value ).length === 0;
+				const setExpanded = hasParser.value ?
+					isNewOrEvaluator && hasNoPassingTests :
+					isBlankObject();
+				emit( 'expand', setExpanded );
+				renderTestsInitialized.value = true;
 			} else {
 				// For view mode we don't need to initialize the renderer examples
 				emit( 'expand', false );

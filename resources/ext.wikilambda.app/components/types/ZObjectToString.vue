@@ -450,7 +450,7 @@ module.exports = exports = defineComponent( {
 		 * passing the current object values, and set the returned string
 		 * in the local renderedValue variable.
 		 */
-		const generateRenderedValue = () => {
+		const generateRenderedValue = async () => {
 			if ( !rendererZid.value ) {
 				return;
 			}
@@ -459,11 +459,12 @@ module.exports = exports = defineComponent( {
 			rendererError.value = false;
 			renderedValue.value = i18n( 'wikilambda-string-renderer-running' ).text();
 
-			store.runRenderer( {
-				rendererZid: rendererZid.value,
-				zobject: hybridToCanonical( props.objectValue ),
-				zlang: store.getUserLangZid
-			} ).then( ( data ) => {
+			try {
+				const data = await store.runRenderer( {
+					rendererZid: rendererZid.value,
+					zobject: hybridToCanonical( props.objectValue ),
+					zlang: store.getUserLangZid
+				} );
 				const response = data.response[ Constants.Z_RESPONSEENVELOPE_VALUE ];
 				if ( response === Constants.Z_VOID || getZObjectType( response ) !== Constants.Z_STRING ) {
 					rendererError.value = true;
@@ -471,11 +472,11 @@ module.exports = exports = defineComponent( {
 					renderedValue.value = response;
 					rendererError.value = false;
 				}
-			} ).catch( () => {
+			} catch ( e ) {
 				rendererError.value = true;
-			} ).finally( () => {
+			} finally {
 				rendererRunning.value = false;
-			} );
+			}
 		};
 
 		// Children data

@@ -7,7 +7,7 @@
 'use strict';
 
 const { waitFor } = require( '@testing-library/vue' );
-const { shallowMount } = require( '@vue/test-utils' );
+const { flushPromises, shallowMount } = require( '@vue/test-utils' );
 const { dialogGlobalStubs } = require( '../../helpers/dialogTestHelpers.js' );
 const Constants = require( '../../../../resources/ext.wikilambda.app/Constants.js' );
 const convertSetToMap = require( '../../fixtures/metadata.js' ).convertSetToMap;
@@ -561,6 +561,17 @@ describe( 'ZObjectStringRenderer', () => {
 
 				await waitFor( () => expect( store.setError ).toHaveBeenCalledWith( errorPayload ) );
 			} );
+
+			it( 'renderer request fails', async () => {
+				store.runRenderer = jest.fn().mockRejectedValue( new Error( 'network' ) );
+
+				renderZObjectStringRenderer( { edit: true } );
+
+				await waitFor( () => expect( store.setError ).toHaveBeenCalledWith( expect.objectContaining( {
+					errorId: keyPath,
+					errorMessageKey: 'wikilambda-renderer-api-error'
+				} ) ) );
+			} );
 		} );
 
 		describe( 'parser error handling', () => {
@@ -630,6 +641,37 @@ describe( 'ZObjectStringRenderer', () => {
 				};
 
 				await waitFor( () => expect( store.setError ).toHaveBeenCalledWith( errorPayload ) );
+			} );
+
+			it( 'parser request fails', async () => {
+				store.runParser = jest.fn().mockRejectedValue( new Error( 'network' ) );
+
+				const wrapper = renderZObjectStringRenderer( { edit: true } );
+
+				const text = wrapper.findComponent( { name: 'cdx-text-input' } );
+				text.vm.$emit( 'change', { target: { value: 'some new value' } } );
+
+				await waitFor( () => expect( store.setError ).toHaveBeenCalledWith( expect.objectContaining( {
+					errorId: keyPath,
+					errorMessageKey: 'wikilambda-renderer-api-error'
+				} ) ) );
+			} );
+
+			it( 'parser request is aborted: does not set an error', async () => {
+				store.runParser = jest.fn().mockRejectedValue( { code: 'abort' } );
+
+				const wrapper = renderZObjectStringRenderer( { edit: true } );
+				// Let the renderer call on mount finish first
+				await waitFor( () => expect( store.runRenderer ).toHaveBeenCalled() );
+				await flushPromises();
+				store.setError.mockClear();
+
+				const text = wrapper.findComponent( { name: 'cdx-text-input' } );
+				text.vm.$emit( 'change', { target: { value: 'some new value' } } );
+
+				await waitFor( () => expect( store.runParser ).toHaveBeenCalled() );
+				await flushPromises();
+				expect( store.setError ).not.toHaveBeenCalled();
 			} );
 		} );
 
