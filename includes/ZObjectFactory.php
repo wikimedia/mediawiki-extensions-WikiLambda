@@ -12,6 +12,7 @@ namespace MediaWiki\Extension\WikiLambda;
 
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZFunction;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZFunctionCall;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZObject;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZPersistentObject;
@@ -158,6 +159,9 @@ class ZObjectFactory {
 
 		// 4.2. Create and validate inner ZObject: can throw Z502/Not wellformed
 		$zObject = self::create( $object );
+		if ( $zObject instanceof ZFunction ) {
+			self::validateArgumentDeclarations( $zObject );
+		}
 
 		// 4.3. Construct ZPersistentObject()
 		$persistentObject = new ZPersistentObject( $persistentId, $zObject, $persistentLabel,
@@ -386,6 +390,40 @@ class ZObjectFactory {
 
 		$objectArgs = self::createKeyValues( $objectVars, ZObject::class );
 		return new ZObject( ...$objectArgs );
+	}
+
+	/**
+	 * Check that every item of the function's Z8K1 is a Z17/Argument declaration.
+	 * Typed lists do not check the type of their items when we create them (T446366).
+	 *
+	 * @param ZFunction $function
+	 * @throws ZErrorException
+	 */
+	private static function validateArgumentDeclarations( ZFunction $function ): void {
+		foreach ( $function->getArgumentDeclarations() as $index => $argument ) {
+			$argumentType = $argument->getZType();
+			if ( $argumentType === ZTypeRegistry::Z_ARGUMENTDECLARATION ) {
+				continue;
+			}
+			self::getLogger()->info(
+				__METHOD__ . ': Argument {index} has type {type}',
+				[ 'index' => $index + 1, 'type' => $argumentType ]
+			);
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				ZTypeRegistry::Z_FUNCTION_ARGUMENTS,
+				ZErrorFactory::createArrayElementZError(
+					// Offset by one for the list type at the start of the array
+					(string)( $index + 1 ),
+					ZErrorFactory::createZErrorInstance(
+						ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH,
+						[
+							'expected' => ZTypeRegistry::Z_ARGUMENTDECLARATION,
+							'actual' => $argumentType
+						]
+					)
+				)
+			) );
+		}
 	}
 
 	/**

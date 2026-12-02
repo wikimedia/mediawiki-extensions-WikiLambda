@@ -208,6 +208,15 @@ class ZObjectFactoryTest extends WikiLambdaRepoModeIntegrationTestCase {
 				),
 				ZErrorTypeRegistry::Z_ERROR_MISSING_KEY
 			],
+			'function with nested argument list' => [
+				json_decode(
+					' { "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z0" },'
+					. ' "Z2K2": { "Z1K1": "Z8", "Z8K1": [ "Z17", [ "Z17" ] ], "Z8K2": "Z6",'
+					. ' "Z8K3": [ "Z20" ], "Z8K4": [ "Z14" ], "Z8K5": "Z0" },'
+					. ' "Z2K3": { "Z1K1": "Z12",  "Z12K1": [ "Z11" ] } }'
+				),
+				ZErrorTypeRegistry::Z_ERROR_KEY_VALUE_NOT_WELLFORMED
+			],
 			'invalid persistent keys' => [
 				json_decode(
 					' { "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z0" },'
