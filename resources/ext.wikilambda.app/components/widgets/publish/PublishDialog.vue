@@ -406,7 +406,7 @@ module.exports = exports = defineComponent( {
 		border: @border-width-base @border-style-base @border-color-subtle;
 		border-radius: @border-radius-base;
 		padding: (@spacing-12 / 2) @spacing-25;
-		box-shadow: @box-shadow-drop-small;
+		box-shadow: @box-shadow-small;
 		font-family: inherit;
 		display: inline-block;
 	}

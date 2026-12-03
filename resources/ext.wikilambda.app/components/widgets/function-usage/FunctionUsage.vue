@@ -188,7 +188,7 @@ module.exports = exports = defineComponent( {
 		color: @color-base;
 		font-size: @font-size-xx-large;
 		font-weight: @font-weight-bold;
-		line-height: @line-height-xx-small;
+		line-height: @line-height-medium;
 	}
 
 	.ext-wikilambda-app-function-usage-widget__count-label {
