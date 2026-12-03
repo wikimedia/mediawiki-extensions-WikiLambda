@@ -23,4 +23,5 @@ $specialPageAliases['en'] = [
 	'ListFunctionsByTests' => [ 'ListFunctionsByTests' ],
 	'FunctionUsage' => [ 'FunctionUsage' ],
 	'PreviewAbstract' => [ 'PreviewAbstract' ],
+	'IntegratedArticles' => [ 'IntegratedArticles' ],
 ];

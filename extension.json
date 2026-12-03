@@ -1436,6 +1436,15 @@
 				"WikiLambdaZObjectStore"
 			]
 		},
+		"IntegratedArticles": {
+			"class": "MediaWiki\\Extension\\WikiLambda\\Special\\SpecialIntegratedArticles",
+			"services": [
+				"ConnectionProvider",
+				"LinkBatchFactory",
+				"WikiLambdaMode",
+				"AbstractWikiIntegrationStore"
+			]
+		},
 		"PreviewAbstract": {
 			"class": "MediaWiki\\Extension\\WikiLambda\\Special\\SpecialPreviewAbstract",
 			"services": [
