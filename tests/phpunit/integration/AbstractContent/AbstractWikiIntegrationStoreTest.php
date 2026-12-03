@@ -14,6 +14,7 @@ namespace MediaWiki\Extension\WikiLambda\Tests\Integration;
 
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiIntegrationStore;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
+use MediaWiki\Page\PageReferenceValue;
 
 /**
  * @covers \MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiIntegrationStore
@@ -102,5 +103,43 @@ class AbstractWikiIntegrationStoreTest extends WikiLambdaAbstractClientIntegrati
 			],
 			[ 'enwiki', 'Rome', 'Q220', '20260101000000', null, null ],
 		] );
+	}
+
+	public function testGetIntegrationCountsQueryInfo_countsLiveRowsPerItem() {
+		$this->store->syncWiki( 'enwiki', [ 'Paris' => 'Q90', 'Rome' => 'Q220' ], '20260101000000' );
+		$this->store->syncWiki( 'frwiki', [ 'Paris' => 'Q90', 'Rome' => 'Q220' ], '20260101000000' );
+		$this->store->syncWiki( 'dewiki', [ 'Paris' => 'Q90' ], '20260101000000' );
+		$this->store->closeTitle(
+			'frwiki', 'Rome', AbstractWikiIntegrationStore::REASON_LOCAL_ARTICLE, '20260201000000'
+		);
+
+		$this->newSelectQueryBuilder()
+			->queryInfo( $this->store->getIntegrationCountsQueryInfo() )
+			->assertResultSet( [
+				[ 'Q220', '1' ],
+				[ 'Q90', '3' ],
+			] );
+	}
+
+	public function testGetLiveIntegrations_groupsLivePagesByItem() {
+		$this->store->syncWiki( 'frwiki', [ 'Paris' => 'Q90' ], '20260101000000' );
+		$this->store->syncWiki( 'enwiki', [ 'Paris' => 'Q90', 'Rome' => 'Q220', '1984' => 'Q2001' ], '20260101000000' );
+		$this->store->closeTitle(
+			'enwiki', 'Rome', AbstractWikiIntegrationStore::REASON_LOCAL_ARTICLE, '20260201000000'
+		);
+
+		$this->assertEquals(
+			[
+				'Q90' => [
+					new PageReferenceValue( NS_MAIN, 'Paris', 'enwiki' ),
+					new PageReferenceValue( NS_MAIN, 'Paris', 'frwiki' ),
+				],
+			],
+			$this->store->getLiveIntegrations( [ 'Q90', 'Q220', 'Q1' ] )
+		);
+	}
+
+	public function testGetLiveIntegrations_noItems() {
+		$this->assertSame( [], $this->store->getLiveIntegrations( [] ) );
 	}
 }

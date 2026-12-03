@@ -14,8 +14,10 @@
 
 namespace MediaWiki\Extension\WikiLambda\AbstractContent;
 
+use MediaWiki\Page\PageReferenceValue;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IDatabase;
+use Wikimedia\Rdbms\IReadableDatabase;
 
 class AbstractWikiIntegrationStore {
 
@@ -31,8 +33,53 @@ class AbstractWikiIntegrationStore {
 	) {
 	}
 
+	public function getReplicaDB(): IReadableDatabase {
+		return $this->dbProvider->getReplicaDatabase( self::VIRTUAL_DOMAIN );
+	}
+
 	private function getPrimaryDB(): IDatabase {
 		return $this->dbProvider->getPrimaryDatabase( self::VIRTUAL_DOMAIN );
+	}
+
+	/**
+	 * Get the query that counts the live integrations of each abstract article. The fields
+	 * use the 'title' and 'value' names that QueryPage needs. The query has no order or limit.
+	 *
+	 * @return array Query info, as SelectQueryBuilder::queryInfo() takes
+	 */
+	public function getIntegrationCountsQueryInfo(): array {
+		return [
+			'tables' => 'abstractwiki_integrations',
+			'fields' => [ 'title' => 'awi_qid', 'value' => 'COUNT(*)' ],
+			'conds' => [ 'awi_removed' => null ],
+			'options' => [ 'GROUP BY' => 'awi_qid' ],
+		];
+	}
+
+	/**
+	 * Get the client pages that show the given abstract articles now.
+	 *
+	 * @param string[] $qids Item IDs, e.g. 'Q90'
+	 * @return array<string,PageReferenceValue[]> Item ID => main-namespace pages on client wikis,
+	 *   sorted by wiki and title; items with no live integration are absent
+	 */
+	public function getLiveIntegrations( array $qids ): array {
+		if ( !$qids ) {
+			return [];
+		}
+
+		$rows = $this->getReplicaDB()->newSelectQueryBuilder()
+			->select( [ 'awi_qid', 'awi_wiki', 'awi_title' ] )
+			->from( 'abstractwiki_integrations' )
+			->where( [ 'awi_qid' => $qids, 'awi_removed' => null ] )
+			->orderBy( [ 'awi_qid', 'awi_wiki', 'awi_title' ] )
+			->caller( __METHOD__ )->fetchResultSet();
+
+		$pagesByQid = [];
+		foreach ( $rows as $row ) {
+			$pagesByQid[ $row->awi_qid ][] = new PageReferenceValue( NS_MAIN, $row->awi_title, $row->awi_wiki );
+		}
+		return $pagesByQid;
 	}
 
 	/**
