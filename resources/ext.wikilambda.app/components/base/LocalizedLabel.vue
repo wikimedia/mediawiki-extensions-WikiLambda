@@ -56,7 +56,7 @@ module.exports = exports = defineComponent( {
 		font-weight: @font-weight-normal;
 		line-height: 1.4;
 		color: @color-base;
-		border: 1px solid @border-color-base;
+		border: @border-base;
 		border-radius: @border-radius-pill;
 		min-width: 36px;
 		padding: 0 5px;
@@ -71,7 +71,7 @@ module.exports = exports = defineComponent( {
 			width: 36px;
 			height: 22px;
 			min-width: 36px;
-			border: 1px dashed @border-color-base;
+			border: @border-width-base @border-style-dashed @border-color-base;
 		}
 
 		@media screen and ( max-width: @max-width-breakpoint-mobile ) {

@@ -278,7 +278,7 @@ module.exports = exports = defineComponent( {
 
 .ext-wikilambda-app-function-editor {
 	.ext-wikilambda-app-function-editor__action-add-language {
-		border-bottom: 1px solid @border-color-subtle;
+		border-bottom: @border-subtle;
 		padding: @spacing-150 0;
 	}
 

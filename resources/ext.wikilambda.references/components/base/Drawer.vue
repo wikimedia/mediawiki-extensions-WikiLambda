@@ -194,7 +194,7 @@ module.exports = exports = defineComponent( {
 
 	// Add visible outline for keyboard navigation
 	&:focus-visible {
-		outline: 2px solid var( --color-progressive, #36c );
+		outline: @border-width-thick @border-style-base @outline-color-progressive--focus;
 	}
 }
 

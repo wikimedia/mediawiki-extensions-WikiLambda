@@ -269,7 +269,7 @@ module.exports = exports = defineComponent( {
 .ext-wikilambda-app-abstract-preview-provenance {
 	// Wide enough for the provenance rows without wrapping every value
 	width: 20rem;
-	max-width: calc( 100vw - 2rem );
+	max-width: calc( 100vw - @size-200 );
 
 	.ext-wikilambda-app-abstract-preview-provenance__summary {
 		margin: 0 0 @spacing-50;

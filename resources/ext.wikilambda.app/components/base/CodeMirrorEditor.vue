@@ -378,7 +378,7 @@ module.exports = exports = defineComponent( {
 
 .ext-wikilambda-app-code-editor {
 	.ext-wikilambda-app-code-editor__codemirror .cm-editor {
-		border: 1px solid @border-color-subtle;
+		border: @border-subtle;
 		box-sizing: @box-sizing-base;
 		font-size: calc( @font-size-medium * 0.857 );
 	}

@@ -577,7 +577,7 @@ module.exports = exports = defineComponent( {
 		padding-bottom: @spacing-25;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: @spacing-50;
 	}
 
 	.ext-wikilambda-app-about-language-block__aliases-more {

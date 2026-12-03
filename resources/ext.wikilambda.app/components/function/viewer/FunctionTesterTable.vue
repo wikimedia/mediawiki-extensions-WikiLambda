@@ -219,7 +219,7 @@ module.exports = exports = defineComponent( {
 
 	.ext-wikilambda-app-function-tester-table__status-message {
 		display: inline-block;
-		margin: 0 8px;
+		margin: 0 @spacing-50;
 	}
 
 	.ext-wikilambda-app-function-tester-table__info-button {

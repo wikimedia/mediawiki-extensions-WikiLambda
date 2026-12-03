@@ -92,7 +92,7 @@ module.exports = exports = defineComponent( {
 	bottom: 0;
 	left: 0;
 	pointer-events: none;
-	z-index: 1;
+	z-index: @z-index-stacking-1;
 }
 
 .ext-wikilambda-app-abstract-preview__highlight-layer-rect {

@@ -259,7 +259,7 @@ module.exports = exports = defineComponent( {
 
 .ext-wikilambda-app-function-select {
 	.ext-wikilambda-app-function-select__field {
-		padding: 16px 16px 8px;
+		padding: @spacing-100 @spacing-100 @spacing-50;
 	}
 
 	.ext-wikilambda-app-function-select__results {

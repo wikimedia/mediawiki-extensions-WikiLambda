@@ -175,10 +175,10 @@ module.exports = exports = defineComponent( {
 
 .ext-wikilambda-app-function-editor-language-block {
 	padding-top: @spacing-150;
-	border-bottom: 1px solid @border-color-subtle;
+	border-bottom: @border-subtle;
 
 	&:first-child {
-		border-top: 1px solid @border-color-subtle;
+		border-top: @border-subtle;
 	}
 
 	.ext-wikilambda-app-function-editor-language-block__row {

@@ -54,7 +54,7 @@ module.exports = exports = defineComponent( {
 	width: 100%;
 	min-height: 85px;
 	box-sizing: @box-sizing-base;
-	border: 1px solid @border-color-subtle;
+	border: @border-subtle;
 	font-family: monospace, monospace;
 	font-size: calc( @font-size-medium * 0.857 );
 

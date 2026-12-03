@@ -179,8 +179,8 @@ module.exports = exports = defineComponent( {
 
 	.ext-wikilambda-app-key-value-block__pre-button.cdx-button--icon-only {
 		margin: 0 auto;
-		width: calc( @min-size-icon-small + 4px );
-		min-width: calc( @min-size-icon-small + 4px );
+		width: calc( @min-size-icon-small + @spacing-25 );
+		min-width: calc( @min-size-icon-small + @spacing-25 );
 		color: @color-subtle;
 
 		&--disabled {

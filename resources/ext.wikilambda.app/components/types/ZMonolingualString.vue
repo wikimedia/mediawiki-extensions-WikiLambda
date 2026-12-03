@@ -232,11 +232,11 @@ module.exports = exports = defineComponent( {
 
 .ext-wikilambda-app-monolingual-string {
 	.ext-wikilambda-app-monolingual-string__chip {
-		min-width: 32px;
+		min-width: @size-200;
 		flex-shrink: 0;
 
 		&--empty {
-			border: 1px dashed @border-color-base;
+			border: @border-width-base @border-style-dashed @border-color-base;
 		}
 
 		&--empty::before {
@@ -264,11 +264,11 @@ module.exports = exports = defineComponent( {
 		flex-direction: row;
 		align-items: center;
 		position: relative;
-		z-index: 3;
+		z-index: @z-index-stacking-3;
 
 		.ext-wikilambda-app-monolingual-string__chip-positioner {
 			position: absolute;
-			z-index: 3;
+			z-index: @z-index-stacking-3;
 			left: @spacing-50;
 		}
 

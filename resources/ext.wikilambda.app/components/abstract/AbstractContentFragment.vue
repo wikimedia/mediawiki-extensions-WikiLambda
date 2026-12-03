@@ -418,7 +418,7 @@ module.exports = exports = defineComponent( {
 		justify-content: center;
 		align-self: flex-start;
 		min-height: @min-size-interactive-pointer;
-		width: calc( @min-size-icon-small + 4px );
+		width: calc( @min-size-icon-small + @spacing-25 );
 		color: @color-subtle;
 		cursor: @cursor-grab;
 		// The pointer must drag the fragment, not scroll the page
@@ -439,8 +439,8 @@ module.exports = exports = defineComponent( {
 
 	.ext-wikilambda-app-abstract-content-fragment-menu > .cdx-toggle-button {
 		margin: 0 auto;
-		width: calc( @min-size-icon-small + 4px );
-		min-width: calc( @min-size-icon-small + 4px );
+		width: calc( @min-size-icon-small + @spacing-25 );
+		min-width: calc( @min-size-icon-small + @spacing-25 );
 		color: @color-subtle;
 	}
 
