@@ -117,7 +117,7 @@ module.exports = exports = defineComponent( {
 		transition: transform @transition-duration-medium @transition-timing-function-system;
 
 		@media ( prefers-reduced-motion ) {
-			transition: transform 0ms unset;
+			transition: none;
 		}
 
 		&.cdx-icon {
