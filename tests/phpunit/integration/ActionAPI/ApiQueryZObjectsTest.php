@@ -348,7 +348,7 @@ class ApiQueryZObjectsTest extends WikiLambdaApiTestCase {
 		$this->assertSame( $expected, $api->isUnknownTypeReference( $value ) );
 	}
 
-	private static function provideIsUnknownTypeReference() {
+	public static function provideIsUnknownTypeReference() {
 		$generic = '{ "Z1K1": "Z7", "Z7K1": "Z881", "Z881K1": "Z6" }';
 		return [
 			'null is not an unknown type reference' => [ null, false ],
