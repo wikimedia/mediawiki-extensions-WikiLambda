@@ -38,6 +38,13 @@ describe( 'ztype Pinia store', () => {
 				store.renderers = {};
 				expect( store.getRendererZid( typeZid ) ).toBe( undefined );
 			} );
+
+			it( 'returns null when the type has no renderer', () => {
+				store.renderers = {
+					[ typeZid ]: null
+				};
+				expect( store.getRendererZid( typeZid ) ).toBeNull();
+			} );
 		} );
 
 		describe( 'getParserZid', () => {
@@ -51,6 +58,13 @@ describe( 'ztype Pinia store', () => {
 			it( 'returns undefined when not set', () => {
 				store.parsers = {};
 				expect( store.getParserZid( typeZid ) ).toBe( undefined );
+			} );
+
+			it( 'returns null when the type has no parser', () => {
+				store.parsers = {
+					[ typeZid ]: null
+				};
+				expect( store.getParserZid( typeZid ) ).toBeNull();
 			} );
 		} );
 

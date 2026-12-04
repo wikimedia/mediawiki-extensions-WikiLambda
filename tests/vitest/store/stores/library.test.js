@@ -1238,6 +1238,15 @@ describe( 'library Pinia store', () => {
 					expect( store.setRenderer ).toHaveBeenCalledWith( { type: 'Z20002', renderer: 'Z20020' } );
 					expect( store.setParser ).toHaveBeenCalledWith( { type: 'Z20002', parser: 'Z20030' } );
 				} );
+
+				it( 'stores null for a returned type which has no renderer or parser', async () => {
+					getMock = vi.fn().mockResolvedValue( mockApiResponseFor( [ 'Z6' ] ) );
+
+					await store.fetchZids( { zids: [ 'Z6' ] } );
+
+					expect( store.getRendererZid( 'Z6' ) ).toBeNull();
+					expect( store.getParserZid( 'Z6' ) ).toBeNull();
+				} );
 			} );
 
 			describe( 'setLabel', () => {

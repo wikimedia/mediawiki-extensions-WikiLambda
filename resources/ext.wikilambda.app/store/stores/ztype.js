@@ -19,11 +19,13 @@ const storeUtils = require( '../../utils/storeUtils.js' );
 module.exports = {
 	state: {
 		/**
-		 * Collection of renderers indexed by type
+		 * Collection of renderers indexed by type,
+		 * with null for a type which has no renderer
 		 */
 		renderers: {},
 		/**
-		 * Collection of parsers indexed by type
+		 * Collection of parsers indexed by type,
+		 * with null for a type which has no parser
 		 */
 		parsers: {},
 		/**
@@ -66,10 +68,8 @@ module.exports = {
 
 	getters: {
 		/**
-		 * Returns the renderer Zid for a given type
-		 * or undefined if it does not exist.
-		 * TODO (T406159): Differentiate between "it hasn't been fetched" vs.
-		 * "it has been fetched and it doesn't exist"
+		 * Returns the renderer Zid for a given type, null if the type
+		 * has no renderer, or undefined if the type has not been fetched yet.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -77,17 +77,15 @@ module.exports = {
 		getRendererZid: function ( state ) {
 			/**
 			 * @param {string} type
-			 * @return {string|undefined}
+			 * @return {string|null|undefined}
 			 */
 			const findRendererZid = ( type ) => state.renderers[ type ];
 			return findRendererZid;
 		},
 
 		/**
-		 * Returns the renderer Zid for a given type
-		 * or undefined if it does not exist.
-		 * TODO (T406159): Differentiate between "it hasn't been fetched" vs.
-		 * "it has been fetched and it doesn't exist"
+		 * Returns the parser Zid for a given type, null if the type
+		 * has no parser, or undefined if the type has not been fetched yet.
 		 *
 		 * @param {Object} state
 		 * @return {Function}
@@ -95,7 +93,7 @@ module.exports = {
 		getParserZid: function ( state ) {
 			/**
 			 * @param {string} type
-			 * @return {string | undefined}
+			 * @return {string|null|undefined}
 			 */
 			const findParserZid = ( type ) => state.parsers[ type ];
 			return findParserZid;
@@ -215,7 +213,7 @@ module.exports = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.type
-		 * @param {string} payload.renderer
+		 * @param {string|null} payload.renderer null if the type has no renderer
 		 */
 		setRenderer: function ( payload ) {
 			this.renderers[ payload.type ] = payload.renderer;
@@ -226,7 +224,7 @@ module.exports = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.type
-		 * @param {string} payload.parser
+		 * @param {string|null} payload.parser null if the type has no parser
 		 */
 		setParser: function ( payload ) {
 			this.parsers[ payload.type ] = payload.parser;

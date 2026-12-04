@@ -1220,16 +1220,21 @@ module.exports = {
 						} );
 
 						// If the zObject is a type, get all parser and renderer functions
-						// and commit to the store
+						// and commit to the store. Store null if it has none, so that it
+						// is not taken for a type which has not been fetched yet.
 						if ( Constants.Z_TYPE_RENDERER in objectValue ) {
 							const renderer = objectValue[ Constants.Z_TYPE_RENDERER ];
 							dependentZids.push( renderer );
 							this.setRenderer( { type: zid, renderer } );
+						} else {
+							this.setRenderer( { type: zid, renderer: null } );
 						}
 						if ( Constants.Z_TYPE_PARSER in objectValue ) {
 							const parser = objectValue[ Constants.Z_TYPE_PARSER ];
 							dependentZids.push( parser );
 							this.setParser( { type: zid, parser } );
+						} else {
+							this.setParser( { type: zid, parser: null } );
 						}
 						break;
 
