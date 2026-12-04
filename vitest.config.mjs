@@ -189,10 +189,7 @@ export default defineConfig( {
 					statements: 94
 				},
 				'resources/ext.wikilambda.itemLookup/**': {
-					// The branch floor is lower than elsewhere because the control guards every
-					// callback against a row that a removal took away while a search was in
-					// flight, and those guards are hard to reach on purpose.
-					branches: 80,
+					branches: 90,
 					lines: 96,
 					functions: 95,
 					statements: 96

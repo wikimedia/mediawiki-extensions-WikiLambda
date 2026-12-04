@@ -5,11 +5,13 @@
  * @license MIT
  */
 import { mount, flushPromises } from '@vue/test-utils';
-import { CdxButton, CdxChipInput, CdxField, CdxLookup } from '@wikimedia/codex';
+import { CdxButton, CdxChipInput, CdxLookup } from '@wikimedia/codex';
 
 import OptedInArticlesControl from '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControl.vue';
 import OptedInArticlesControlReasonPopover from '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControlReasonPopover.vue';
+import OptedInArticlesControlRow from '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControlRow.vue';
 import itemLookupApi from '../../../resources/ext.wikilambda.itemLookup/itemLookupApi.js';
+import { mockArticleTitles } from '../helpers/articleTitleHelpers.js';
 
 const SCHEMA = {
 	type: 'array',
@@ -40,7 +42,8 @@ function mountControl( { data = { OptedInArticles: [] } } = {} ) {
 	return { wrapper, jsonform };
 }
 
-const rows = ( wrapper ) => wrapper.findAll( '.ext-wikilambda-optedInArticles__row' );
+const rows = ( wrapper ) => wrapper.findAllComponents( OptedInArticlesControlRow );
+const REMOVE_BUTTON = '.ext-wikilambda-opted-in-articles-control-row__remove';
 
 describe( 'OptedInArticlesControl', () => {
 	beforeEach( () => {
@@ -54,19 +57,7 @@ describe( 'OptedInArticlesControl', () => {
 					return null;
 			}
 		} );
-		mw.util = { getUrl: vi.fn( ( title ) => `/wiki/${ title }` ) };
-		// Enough of mw.Title to tell an article title from the rest.
-		mw.Title.newFromText = ( text ) => {
-			const name = text.trim().replace( /_/g, ' ' );
-			if ( !name || /[#<>[\]{}|]/.test( name ) ) {
-				return null;
-			}
-			const normal = name.charAt( 0 ).toUpperCase() + name.slice( 1 );
-			return {
-				getNamespaceId: () => ( normal.startsWith( 'Talk:' ) ? 1 : 0 ),
-				getPrefixedText: () => normal
-			};
-		};
+		mockArticleTitles();
 		vi.spyOn( itemLookupApi, 'fetchItemLabels' ).mockResolvedValue( { Q42: 'Douglas Adams' } );
 	} );
 
@@ -146,195 +137,6 @@ describe( 'OptedInArticlesControl', () => {
 		} );
 	} );
 
-	describe( 'the links', () => {
-		const links = ( wrapper ) => wrapper.findAll( 'a' );
-
-		it( 'open the topic on Abstract Wikipedia and the first title, in a new tab', () => {
-			const { wrapper } = mountControl( { data: { OptedInArticles: [
-				{ title: [ 'Douglas Adams', 'Adams, Douglas' ], qid: 'Q42' }
-			] } } );
-
-			expect( links( wrapper ).map( ( link ) => link.attributes( 'href' ) ) ).toEqual( [
-				'https://abstract.example/wiki/Q42',
-				'/wiki/Douglas Adams'
-			] );
-			links( wrapper ).forEach( ( link ) => {
-				expect( link.attributes( 'target' ) ).toBe( '_blank' );
-				expect( link.attributes( 'rel' ) ).toBe( 'noopener' );
-			} );
-		} );
-
-		it( 'stay in place, disabled, while the row has no topic and no title', () => {
-			const { wrapper } = mountControl( { data: { OptedInArticles: [
-				{ title: [], qid: '' }
-			] } } );
-
-			expect( links( wrapper ) ).toHaveLength( 2 );
-			links( wrapper ).forEach( ( link ) => {
-				expect( link.attributes( 'href' ) ).toBeUndefined();
-				expect( link.attributes( 'aria-disabled' ) ).toBe( 'true' );
-				expect( link.classes() ).toContain( 'cdx-button--fake-button--disabled' );
-			} );
-		} );
-	} );
-
-	describe( 'offering topics', () => {
-		async function menuFor( data, value, index = 0 ) {
-			const { wrapper } = mountControl( { data: { OptedInArticles: data } } );
-			await flushPromises();
-			const lookup = wrapper.findAllComponents( CdxLookup )[ index ];
-			lookup.vm.$emit( 'update:input-value', value );
-			await flushPromises();
-			return lookup.props( 'menuItems' );
-		}
-
-		it( 'offers the allowed topics whose name matches, with their QID', async () => {
-			expect( await menuFor( [ { title: [ 'A' ], qid: '' } ], 'doug' ) ).toEqual( [
-				{ value: 'Q42', label: 'Douglas Adams (Q42)' }
-			] );
-		} );
-
-		it( 'finds a topic by its QID, also when it has no name', async () => {
-			expect( await menuFor( [ { title: [ 'A' ], qid: '' } ], 'q64' ) ).toEqual( [
-				{ value: 'Q64', label: 'Q64' }
-			] );
-		} );
-
-		it( 'offers nothing outside the allowed topics', async () => {
-			expect( await menuFor( [ { title: [ 'A' ], qid: '' } ], 'Q90' ) ).toEqual( [] );
-		} );
-
-		it( 'offers nothing for an empty text', async () => {
-			expect( await menuFor( [ { title: [ 'A' ], qid: '' } ], '' ) ).toEqual( [] );
-		} );
-
-		it( 'leaves out a topic that another row has', async () => {
-			expect( await menuFor( [
-				{ title: [ 'A' ], qid: 'Q42' },
-				{ title: [ 'B' ], qid: '' }
-			], 'q', 1 ) ).toEqual( [
-				{ value: 'Q64', label: 'Q64' }
-			] );
-		} );
-	} );
-
-	describe( 'with no topic', () => {
-		const topicStatus = ( wrapper ) => wrapper.findAllComponents( CdxField )
-			.find( ( field ) => field.classes( 'ext-wikilambda-optedInArticles__item' ) )
-			.props( 'status' );
-
-		it( 'is not wrong before the sysop has been to the field', () => {
-			const { wrapper } = mountControl( { data: { OptedInArticles: [
-				{ title: [ 'A' ], qid: '' }
-			] } } );
-
-			expect( topicStatus( wrapper ) ).toBe( 'default' );
-		} );
-
-		it( 'is wrong once the sysop leaves the field, and right again with a topic', async () => {
-			const { wrapper } = mountControl( { data: { OptedInArticles: [
-				{ title: [ 'A' ], qid: '' }
-			] } } );
-			await flushPromises();
-			const lookup = wrapper.findComponent( CdxLookup );
-
-			lookup.vm.$emit( 'blur' );
-			await flushPromises();
-			expect( topicStatus( wrapper ) ).toBe( 'error' );
-
-			lookup.vm.$emit( 'update:input-value', 'doug' );
-			lookup.vm.$emit( 'update:selected', 'Q42' );
-			await flushPromises();
-			expect( topicStatus( wrapper ) ).toBe( 'default' );
-		} );
-	} );
-
-	describe( 'checking titles', () => {
-		function validatorFor( data, index = 0 ) {
-			const { wrapper } = mountControl( { data: { OptedInArticles: data } } );
-			return wrapper.findAllComponents( CdxChipInput )[ index ].props( 'chipValidator' );
-		}
-
-		it( 'accepts the title of an article', () => {
-			expect( validatorFor( [ { title: [], qid: 'Q42' } ] )( 'Douglas Adams' ) ).toBe( true );
-		} );
-
-		it( 'does not mark an empty input as wrong', () => {
-			expect( validatorFor( [ { title: [], qid: 'Q42' } ] )( '' ) ).toBe( true );
-		} );
-
-		it( 'refuses a title that cannot be a page', () => {
-			expect( validatorFor( [ { title: [], qid: 'Q42' } ] )( 'Adams [writer]' ) ).toBe( false );
-		} );
-
-		it( 'refuses a page outside the main namespace', () => {
-			expect( validatorFor( [ { title: [], qid: 'Q42' } ] )( 'Talk:Douglas Adams' ) ).toBe( false );
-		} );
-
-		it( 'refuses a title that a row already has, in any form', () => {
-			const isValid = validatorFor( [
-				{ title: [ 'Douglas Adams' ], qid: 'Q42' },
-				{ title: [], qid: 'Q64' }
-			], 1 );
-
-			expect( isValid( 'douglas_Adams' ) ).toBe( false );
-		} );
-
-		describe( 'with no title', () => {
-			const titlesStatus = ( wrapper ) => wrapper.findAllComponents( CdxField )
-				.find( ( field ) => field.classes( 'ext-wikilambda-optedInArticles__titles' ) )
-				.props( 'status' );
-
-			it( 'is not wrong before the sysop has been to the field', () => {
-				const { wrapper } = mountControl( { data: { OptedInArticles: [
-					{ title: [], qid: 'Q42' }
-				] } } );
-
-				expect( titlesStatus( wrapper ) ).toBe( 'default' );
-			} );
-
-			it( 'is wrong once the sysop leaves the field', async () => {
-				const { wrapper } = mountControl( { data: { OptedInArticles: [
-					{ title: [], qid: 'Q42' }
-				] } } );
-
-				await wrapper.find( '.ext-wikilambda-optedInArticles__titles input' ).trigger( 'focusout' );
-
-				expect( titlesStatus( wrapper ) ).toBe( 'error' );
-			} );
-
-			it( 'is wrong once the last title goes, and right again with a new one', async () => {
-				const { wrapper } = mountControl( { data: { OptedInArticles: [
-					{ title: [ 'A' ], qid: 'Q42' }
-				] } } );
-				const chipInput = wrapper.findComponent( CdxChipInput );
-
-				chipInput.vm.$emit( 'update:input-chips', [] );
-				await flushPromises();
-				expect( titlesStatus( wrapper ) ).toBe( 'error' );
-
-				chipInput.vm.$emit( 'update:input-chips', [ { value: 'B', label: 'B' } ] );
-				await flushPromises();
-				expect( titlesStatus( wrapper ) ).toBe( 'default' );
-			} );
-		} );
-
-		it( 'writes each title in its normal form', async () => {
-			const { wrapper, jsonform } = mountControl( { data: { OptedInArticles: [
-				{ title: [], qid: 'Q42' }
-			] } } );
-
-			wrapper.findComponent( CdxChipInput ).vm.$emit( 'update:input-chips', [
-				{ value: 'douglas_Adams', label: 'douglas_Adams' }
-			] );
-			await flushPromises();
-
-			expect( jsonform.data.OptedInArticles ).toEqual( [
-				{ title: [ 'Douglas Adams' ], qid: 'Q42' }
-			] );
-		} );
-	} );
-
 	describe( 'writing the value', () => {
 		it( 'keeps the shape of the stored value', async () => {
 			const { wrapper, jsonform } = mountControl( { data: { OptedInArticles: [
@@ -355,21 +157,6 @@ describe( 'OptedInArticlesControl', () => {
 			] );
 		} );
 
-		it( 'shows the QID of a newly chosen item', async () => {
-			const { wrapper } = mountControl( { data: { OptedInArticles: [
-				{ title: [ 'A' ], qid: '' }
-			] } } );
-			await flushPromises();
-
-			const lookup = wrapper.findComponent( CdxLookup );
-			lookup.vm.$emit( 'update:input-value', 'doug' );
-			await flushPromises();
-			lookup.vm.$emit( 'update:selected', 'Q42' );
-			await flushPromises();
-
-			expect( lookup.props( 'inputValue' ) ).toBe( 'Douglas Adams (Q42)' );
-		} );
-
 		it( 'writes the titles of the row that changed', async () => {
 			const { wrapper, jsonform } = mountControl( { data: { OptedInArticles: [
 				{ title: [ 'A' ], qid: 'Q42' },
@@ -386,22 +173,6 @@ describe( 'OptedInArticlesControl', () => {
 			expect( jsonform.data.OptedInArticles ).toEqual( [
 				{ title: [ 'A' ], qid: 'Q42' },
 				{ title: [ 'Berlin', 'Berlin, Germany' ], qid: 'Q64' }
-			] );
-		} );
-
-		it( 'does not empty a row when the lookup clears its selection', async () => {
-			const { wrapper, jsonform } = mountControl( { data: { OptedInArticles: [
-				{ title: [ 'A' ], qid: 'Q42' }
-			] } } );
-			await flushPromises();
-
-			// CdxLookup clears the selection as soon as the text stops matching an item, which
-			// happens on every keystroke. That must not throw away the QID already stored.
-			wrapper.findComponent( CdxLookup ).vm.$emit( 'update:selected', null );
-			await flushPromises();
-
-			expect( jsonform.data.OptedInArticles ).toEqual( [
-				{ title: [ 'A' ], qid: 'Q42' }
 			] );
 		} );
 
@@ -427,7 +198,7 @@ describe( 'OptedInArticlesControl', () => {
 				{ title: [ 'B' ], qid: 'Q64' }
 			] } } );
 			await flushPromises();
-			await mounted.wrapper.find( '.ext-wikilambda-optedInArticles__remove' ).trigger( 'click' );
+			await mounted.wrapper.find( REMOVE_BUTTON ).trigger( 'click' );
 			return mounted;
 		}
 
@@ -453,7 +224,7 @@ describe( 'OptedInArticlesControl', () => {
 			const { wrapper } = await mountAndRemoveFirst();
 			popover( wrapper ).vm.$emit( 'update:open', false );
 
-			await wrapper.findAll( '.ext-wikilambda-optedInArticles__remove' )[ 1 ].trigger( 'click' );
+			await wrapper.findAll( REMOVE_BUTTON )[ 1 ].trigger( 'click' );
 
 			expect( popover( wrapper ).props( 'topicName' ) ).toBe( 'Q64' );
 		} );
@@ -525,7 +296,7 @@ describe( 'OptedInArticlesControl', () => {
 			await wrapper.findAll( 'button' ).find( ( button ) => button.text() === 'Add an article' )
 				.trigger( 'click' );
 
-			await wrapper.findAll( '.ext-wikilambda-optedInArticles__remove' )[ 1 ].trigger( 'click' );
+			await wrapper.findAll( REMOVE_BUTTON )[ 1 ].trigger( 'click' );
 
 			expect( popover( wrapper ).props( 'open' ) ).toBe( false );
 			expect( rows( wrapper ) ).toHaveLength( 1 );

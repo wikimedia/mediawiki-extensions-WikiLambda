@@ -504,7 +504,9 @@ class ClientHooks implements
 				'packageFiles' => [
 					'index.js',
 					'OptedInArticlesControl.vue',
+					'OptedInArticlesControlLink.vue',
 					'OptedInArticlesControlReasonPopover.vue',
+					'OptedInArticlesControlRow.vue',
 					'itemLookupApi.js',
 					[
 						'name' => 'icons.json',
