@@ -256,7 +256,8 @@
 			"class": "MediaWiki\\Extension\\WikiLambda\\HookHandler\\CommunityConfigurationHooks",
 			"services": [
 				"WikiLambdaMode",
-				"RevisionStore"
+				"RevisionStore",
+				"AbstractWikiRemovalReasonStore"
 			]
 		},
 		"AbstractWikiIntegrationHooks": {
@@ -1329,6 +1330,14 @@
 				"AbstractWikiFragmentStore",
 				"ContentHandlerFactory",
 				"RevisionStore",
+				"TitleFactory"
+			]
+		},
+		"abstractwiki_removal_reasons": {
+			"class": "MediaWiki\\Extension\\WikiLambda\\ActionAPI\\ApiAbstractWikiRemovalReasons",
+			"services": [
+				"WikiLambdaMode",
+				"AbstractWikiRemovalReasonStore",
 				"TitleFactory"
 			]
 		}

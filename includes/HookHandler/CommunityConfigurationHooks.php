@@ -18,6 +18,7 @@ namespace MediaWiki\Extension\WikiLambda\HookHandler;
 
 use MediaWiki\Content\JsonContent;
 use MediaWiki\Extension\CommunityConfiguration\Hooks\CommunityConfigurationProvider_initListHook;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRemovalReasonStore;
 use MediaWiki\Extension\WikiLambda\WikiLambdaMode;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Revision\RevisionStore;
@@ -32,7 +33,8 @@ class CommunityConfigurationHooks implements
 
 	public function __construct(
 		private readonly WikiLambdaMode $mode,
-		private readonly RevisionStore $revisionStore
+		private readonly RevisionStore $revisionStore,
+		private readonly AbstractWikiRemovalReasonStore $removalReasonStore
 	) {
 	}
 
@@ -116,18 +118,22 @@ class CommunityConfigurationHooks implements
 				$logEntry->publish( $logId );
 		}
 
-		// Log abstractwiki/optout actions
+		// Log abstractwiki/optout actions, with the reasons that the user gave in the form
+		$reasonsByTitle = $this->removalReasonStore->takeReasons( $user );
 		foreach ( $removedTitles as $title => $item ) {
 			$targetTitle = new TitleValue( NS_MAIN, $title );
+			$removal = $reasonsByTitle[ $title ] ?? null;
 
 			$logEntry = new ManualLogEntry( 'abstractwiki', 'optout' );
 
 			$logEntry->setPerformer( $user );
 			$logEntry->setTarget( $targetTitle );
-			$logEntry->setComment( '' );
-			$logEntry->setParameters( [
-				'4::qid' => $item[ 'qid' ],
-			] );
+			$logEntry->setComment( $removal[ 'other' ] ?? '' );
+			$params = [ '4::qid' => $item[ 'qid' ] ];
+			if ( $removal ) {
+				$params[ '6:array:reasons' ] = $removal[ 'reasons' ];
+			}
+			$logEntry->setParameters( $params );
 
 			$logId = $logEntry->insert();
 			$logEntry->publish( $logId );

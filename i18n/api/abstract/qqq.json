@@ -41,5 +41,11 @@
 	"apihelp-abstractwiki_run_fragment-param-fragment": "{{doc-apihelp-param|abstractwiki_run_fragment}}\n\n{{doc-wikilambda}}",
 	"apihelp-abstractwiki_run_fragment-param-fresh": "{{doc-apihelp-param|abstractwiki_run_fragment}}\n\n{{doc-wikilambda}}",
 	"apihelp-abstractwiki_run_fragment-example-literal-html": "{{doc-apihelp-example|abstractwiki_run_fragment}}\n\n{{doc-wikilambda}}",
-	"apihelp-abstractwiki_run_fragment-example-composition": "{{doc-apihelp-example|abstractwiki_run_fragment}}\n\n{{doc-wikilambda}}"
+	"apihelp-abstractwiki_run_fragment-example-composition": "{{doc-apihelp-example|abstractwiki_run_fragment}}\n\n{{doc-wikilambda}}",
+	"apierror-abstractwiki_removal_reasons-not-enabled": "Error message when the wiki is not in Abstract Wikipedia client mode, so it has no list of articles that show Abstract Wikipedia content.\n\n{{doc-wikilambda}}",
+	"apihelp-abstractwiki_removal_reasons-summary": "{{doc-apihelp-summary|abstractwiki_removal_reasons}}\n\n{{doc-wikilambda}}",
+	"apihelp-abstractwiki_removal_reasons-param-titles": "{{doc-apihelp-param|abstractwiki_removal_reasons|titles}}\n\n{{doc-wikilambda}}",
+	"apihelp-abstractwiki_removal_reasons-param-reasons": "{{doc-apihelp-param|abstractwiki_removal_reasons|reasons}}\n\n{{doc-wikilambda}}",
+	"apihelp-abstractwiki_removal_reasons-param-other": "{{doc-apihelp-param|abstractwiki_removal_reasons|other}}\n\n{{doc-wikilambda}}",
+	"apihelp-abstractwiki_removal_reasons-example": "{{doc-apihelp-example|abstractwiki_removal_reasons}}\n\n{{doc-wikilambda}}"
 }

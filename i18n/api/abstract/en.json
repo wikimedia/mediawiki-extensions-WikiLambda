@@ -38,5 +38,11 @@
 	"apihelp-abstractwiki_run_fragment-param-fragment": "A fragment composition JSON. It should be a valid ZObject and should output an object of type Z89/HTML Fragment",
 	"apihelp-abstractwiki_run_fragment-param-fresh": "Whether to render the fragment again with the latest data, bypassing the stored fragment and the caches on Wikifunctions. It needs the right to request fresh results, which is rate-limited, a POST request and a CSRF token, and it is always synchronous.",
 	"apihelp-abstractwiki_run_fragment-example-literal-html": "Run a fragment with a literal HTML object",
-	"apihelp-abstractwiki_run_fragment-example-composition": "Run a fragment with a composition that uses qid and language arguments"
+	"apihelp-abstractwiki_run_fragment-example-composition": "Run a fragment with a composition that uses qid and language arguments",
+	"apierror-abstractwiki_removal_reasons-not-enabled": "Unable to keep the reasons for removing an article: this wiki does not show Abstract Wikipedia articles.",
+	"apihelp-abstractwiki_removal_reasons-summary": "Keep the reasons why the user removes an article from the list of articles that show Abstract Wikipedia content, until the user saves the list. The save then adds them to the log entry of the removal.",
+	"apihelp-abstractwiki_removal_reasons-param-titles": "The titles of the article, as the list holds them.",
+	"apihelp-abstractwiki_removal_reasons-param-reasons": "The reasons for the removal.",
+	"apihelp-abstractwiki_removal_reasons-param-other": "What the user wrote for the \"other\" reason. It becomes the comment of the log entry.",
+	"apihelp-abstractwiki_removal_reasons-example": "Give two reasons for removing the article Douglas Adams."
 }

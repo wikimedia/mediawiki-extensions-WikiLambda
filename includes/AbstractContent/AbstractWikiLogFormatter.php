@@ -23,12 +23,14 @@ class AbstractWikiLogFormatter extends LogFormatter {
 		$subtype = $this->entry->getSubtype();
 		$redirect = $this->entry->getParameters()[ '5::redirect' ] ?? '';
 		$dashRedirect = $subtype === 'optin' && $redirect ? '-redirect' : '';
+		$dashReasons = $subtype === 'optout' && $this->getReasons() ? '-reasons' : '';
 
 		// Messages that can be used here:
 		// * wikilambda-abstract-log-action-optin
 		// * wikilambda-abstract-log-action-optin-redirect
 		// * wikilambda-abstract-log-action-optout
-		return "wikilambda-abstract-log-action-$subtype$dashRedirect";
+		// * wikilambda-abstract-log-action-optout-reasons
+		return "wikilambda-abstract-log-action-$subtype$dashRedirect$dashReasons";
 	}
 
 	/**
@@ -50,6 +52,25 @@ class AbstractWikiLogFormatter extends LogFormatter {
 			$params[4] = Message::rawParam( $this->getLinkRenderer()->makeLink( $primaryTitle, $primary ) );
 		}
 
+		// The reasons for an opt-out, in the language of the reader
+		$reasons = $this->getReasons();
+		if ( $reasons ) {
+			$labels = array_map(
+				// Messages that can be used here: wikilambda-abstract-removal-reason-*
+				fn ( $reason ) => $this->msg( "wikilambda-abstract-removal-reason-$reason" )->text(),
+				$reasons
+			);
+			$params[5] = Message::plaintextParam( $this->context->getLanguage()->commaList( $labels ) );
+			$params[6] = Message::numParam( count( $reasons ) );
+		}
+
 		return $params;
+	}
+
+	/**
+	 * @return string[] The values of AbstractWikiRemovalReasonStore::REASONS that the user gave
+	 */
+	private function getReasons(): array {
+		return $this->entry->getParameters()[ '6:array:reasons' ] ?? [];
 	}
 }

@@ -3,9 +3,12 @@
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration\HookHandler;
 
 use MediaWiki\Content\JsonContent;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRemovalReasonStore;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\WikiLambdaAbstractClientIntegrationTestCase;
+use MediaWiki\Logging\DatabaseLogEntry;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Registration\ExtensionRegistry;
+use Wikimedia\ObjectCache\HashBagOStuff;
 
 /**
  * @covers \MediaWiki\Extension\WikiLambda\HookHandler\CommunityConfigurationHooks
@@ -84,6 +87,46 @@ class CommunityConfigurationHooksTest extends WikiLambdaAbstractClientIntegratio
 
 		$params = unserialize( $row->log_params );
 		$this->assertSame( 'Q42', $params['4::qid'] );
+	}
+
+	public function testLogOptoutAction_withReasons(): void {
+		$user = $this->getTestUser()->getUser();
+		$removalReasonStore = new AbstractWikiRemovalReasonStore( new HashBagOStuff() );
+		$this->setService( 'AbstractWikiRemovalReasonStore', $removalReasonStore );
+
+		$oldData = [ 'OptedInArticles' => [
+			[ 'title' => [ 'Douglas Adams', 'Douglas Noël Adams' ], 'qid' => 'Q42' ],
+			[ 'title' => [ 'Paris' ], 'qid' => 'Q90' ],
+		] ];
+		$this->editPage( self::TITLE, new JsonContent( json_encode( $oldData ) ), '', NS_MAIN, $user );
+		$this->truncateTable( 'logging' );
+
+		$removalReasonStore->setReasons(
+			$user, [ 'Douglas Adams', 'Douglas Noël Adams' ], [ 'inaccurate', 'other' ], 'Wrong birth date'
+		);
+		$newData = [ 'OptedInArticles' => [] ];
+		$this->editPage( self::TITLE, new JsonContent( json_encode( $newData ) ), '', NS_MAIN, $user );
+
+		$rows = DatabaseLogEntry::newSelectQueryBuilder( $this->getDb() )
+			->where( [ 'log_type' => 'abstractwiki' ] )
+			->orderBy( 'log_title' )
+			->fetchResultSet();
+		$logged = [];
+		foreach ( $rows as $row ) {
+			$logEntry = DatabaseLogEntry::newFromRow( $row );
+			$logged[ $logEntry->getTarget()->getDBkey() ] = [
+				$logEntry->getParameters()['6:array:reasons'] ?? null,
+				$logEntry->getComment(),
+			];
+		}
+
+		// Each title of the article gets the reasons; an article without them gets none.
+		$this->assertSame( [
+			'Douglas_Adams' => [ [ 'inaccurate', 'other' ], 'Wrong birth date' ],
+			'Douglas_Noël_Adams' => [ [ 'inaccurate', 'other' ], 'Wrong birth date' ],
+			'Paris' => [ null, '' ],
+		], $logged );
+		$this->assertSame( [], $removalReasonStore->takeReasons( $user ), 'The save takes the reasons' );
 	}
 
 	public function testLogOptinAction_redirect(): void {

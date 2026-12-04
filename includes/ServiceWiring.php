@@ -13,6 +13,7 @@ namespace MediaWiki\Extension\WikiLambda;
 use GuzzleHttp\Client;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiConfigProvider;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiIntegrationStore;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRemovalReasonStore;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
 use MediaWiki\Extension\WikiLambda\AbstractContent\OAuthClientTokenProvider;
 use MediaWiki\Extension\WikiLambda\Authorization\ZObjectAuthorization;
@@ -137,6 +138,12 @@ return [
 
 	'AbstractWikiIntegrationStore' => static function ( MediaWikiServices $services ): AbstractWikiIntegrationStore {
 		return new AbstractWikiIntegrationStore( $services->getConnectionProvider() );
+	},
+
+	'AbstractWikiRemovalReasonStore' => static function (
+		MediaWikiServices $services
+	): AbstractWikiRemovalReasonStore {
+		return new AbstractWikiRemovalReasonStore( $services->getMainObjectStash() );
 	},
 
 	// For all environments
