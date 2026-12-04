@@ -5,7 +5,22 @@
 	@license MIT
 -->
 <template>
-	<span class="ext-wikilambda-app-object-to-string">
+	<span v-if="isWikidataStatement && !isValueRendered" class="ext-wikilambda-app-object-to-string">
+		<template
+			v-for="( statementKey, index ) in statementKeys"
+			:key="statementKey"
+		><wl-z-object-to-string
+			:key-path="`${ keyPath }.${ statementKey }`"
+			:object-value="objectValue[ statementKey ]"
+			:edit="edit"
+			:plain="plain"
+			@expand="expand"
+		></wl-z-object-to-string><span
+			v-if="index + 1 < statementKeys.length"
+			class="ext-wikilambda-app-object-to-string__statement-separator"
+		>{{ statementSeparator }}</span></template>
+	</span>
+	<span v-else class="ext-wikilambda-app-object-to-string">
 		<span class="ext-wikilambda-app-object-to-string ext-wikilambda-app-object-to-string__parent">
 			<!-- The Wikidata ID title is on the wrapper, so Page Previews ignores the link -->
 			<span
@@ -205,6 +220,10 @@ module.exports = exports = defineComponent( {
 		 * * icon: undefined
 		 * * link: undefined
 		 * * labelData: undefined
+		 *
+		 * Z6003/Wikidata statement with no rendered value has its own template
+		 * branch, which reads "subject - predicate - value" like its expanded
+		 * component.
 		 */
 		/**
 		 * Canonical representation of the object type/Z1K1
@@ -214,11 +233,30 @@ module.exports = exports = defineComponent( {
 		const type = computed( () => typeToString( getZObjectType( props.objectValue ), true ) );
 
 		/**
-		 * Returns whether the object is a Wikidata entity.
+		 * Returns whether the object is a literal Wikidata statement (Z6003).
 		 *
 		 * @return {boolean}
 		 */
-		const isWikidataType = computed( () => isWikidataEntity( props.objectValue ) );
+		const isWikidataStatement = computed( () => type.value === Constants.Z_WIKIDATA_STATEMENT );
+
+		/**
+		 * Returns the keys of the statement parts that make its summary.
+		 *
+		 * @return {Array}
+		 */
+		const statementKeys = computed( () => [
+			Constants.Z_WIKIDATA_STATEMENT_SUBJECT,
+			Constants.Z_WIKIDATA_STATEMENT_PREDICATE,
+			Constants.Z_WIKIDATA_STATEMENT_VALUE
+		].filter( ( statementKey ) => statementKey in props.objectValue ) );
+
+		/**
+		 * Returns whether the object is a Wikidata entity.
+		 * A statement is listed with the Wikidata types, but has no entity ID.
+		 *
+		 * @return {boolean}
+		 */
+		const isWikidataType = computed( () => !isWikidataStatement.value && isWikidataEntity( props.objectValue ) );
 
 		/**
 		 * Returns whether the object is a Commons Image Data Reference (Z310).
@@ -530,6 +568,7 @@ module.exports = exports = defineComponent( {
 		const commaSeparator = ', ';
 		const openParenToken = '\u00A0( ';
 		const closeParenToken = '\u00A0)';
+		const statementSeparator = ' - ';
 
 		/**
 		 * Whether a ZObject child needs a trailing comma given its index
@@ -758,8 +797,10 @@ module.exports = exports = defineComponent( {
 			expand,
 			hasComma,
 			icon,
+			isValueRendered,
 			isValueTerminal,
 			isValueUnset,
+			isWikidataStatement,
 			isWikidataType,
 			labelData,
 			link,
@@ -767,6 +808,8 @@ module.exports = exports = defineComponent( {
 			openParenToken,
 			closeParenToken,
 			showLink,
+			statementKeys,
+			statementSeparator,
 			textValue,
 			valueKey
 		};
@@ -821,7 +864,8 @@ module.exports = exports = defineComponent( {
 		white-space: nowrap;
 	}
 
-	.ext-wikilambda-app-object-to-string__comma-token {
+	.ext-wikilambda-app-object-to-string__comma-token,
+	.ext-wikilambda-app-object-to-string__statement-separator {
 		color: @color-subtle;
 		white-space: normal;
 	}

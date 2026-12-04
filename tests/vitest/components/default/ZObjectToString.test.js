@@ -10,6 +10,7 @@ import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
 import { createGettersWithFunctionsMock } from '../../helpers/getterHelpers.js';
 import { createLabelDataMock } from '../../helpers/getterHelpers.js';
 import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
+import { canonicalToHybrid } from '../../../../resources/ext.wikilambda.app/utils/schemata.js';
 import ZObjectToString from '../../../../resources/ext.wikilambda.app/components/types/ZObjectToString.vue';
 
 describe( 'ZObjectToString', () => {
@@ -587,6 +588,71 @@ describe( 'ZObjectToString', () => {
 					expect( text.exists() ).toBe( true );
 					expect( text.text() ).toBe( 'bad QID' );
 				} );
+			} );
+		} );
+
+		describe( 'for a Wikidata statement', () => {
+			let wrapper;
+
+			beforeEach( () => {
+				keyPath = 'main.Z2K2.Z20K2.Z42100K1';
+				store.getWikidataEntityLabelData = vi.fn().mockImplementation( ( _, id ) => {
+					const testLabels = { Q42: 'Douglas Adams', P31: 'instance of', Q5: 'human' };
+					return { zid: id, label: testLabels[ id ] };
+				} );
+				objectValue = canonicalToHybrid( {
+					Z1K1: 'Z6003',
+					Z6003K1: { Z1K1: 'Z6091', Z6091K1: 'Q42' },
+					Z6003K2: { Z1K1: 'Z6092', Z6092K1: 'P31' },
+					Z6003K3: { Z1K1: 'Z6091', Z6091K1: 'Q5' },
+					Z6003K4: 'Z6042',
+					Z6003K5: [ 'Z6007' ],
+					Z6003K6: [ 'Z6008' ],
+					Z6003K7: 'Z6021'
+				} );
+			} );
+
+			// A statement left mounted re-renders when a later test changes the store mocks
+			afterEach( () => {
+				wrapper.unmount();
+			} );
+
+			it( 'renders subject, predicate and value separated by dashes', () => {
+				wrapper = renderZObjectToString();
+				const links = wrapper.findAll( 'a[data-testid=object-to-string-link]' );
+				expect( links.map( ( link ) => link.text() ) ).toEqual( [ 'Douglas Adams', 'instance of', 'human' ] );
+				expect( links[ 0 ].attributes().href ).toBe( 'https://www.wikidata.org/wiki/Q42' );
+				const separators = wrapper.findAll( '.ext-wikilambda-app-object-to-string__statement-separator' );
+				expect( separators ).toHaveLength( 2 );
+				expect( separators[ 0 ].text() ).toBe( '-' );
+			} );
+
+			it( 'does not render the rank, qualifiers, references or claim subtype', () => {
+				wrapper = renderZObjectToString();
+				expect( wrapper.find( '.ext-wikilambda-app-object-to-string__children' ).exists() ).toBe( false );
+				expect( wrapper.findAll( '.ext-wikilambda-app-object-to-string__base-token' ) ).toHaveLength( 3 );
+			} );
+
+			it( 'does not fetch the statement as a Wikidata entity', () => {
+				wrapper = renderZObjectToString();
+				expect( store.fetchZids ).not.toHaveBeenCalledWith( { zids: [ undefined ] } );
+			} );
+
+			it( 'renders the rendered value if the statement type has a renderer', async () => {
+				store.getRendererZid = vi.fn().mockImplementation( ( type ) => ( type === 'Z6003' ? 'Z123' : undefined ) );
+				store.runRenderer = vi.fn().mockResolvedValue( {
+					response: {
+						[ Constants.Z_RESPONSEENVELOPE_VALUE ]: 'Douglas Adams is a human'
+					}
+				} );
+
+				wrapper = renderZObjectToString();
+
+				await waitFor( () => {
+					const textElement = wrapper.find( 'span[data-testid=object-to-string-text]' );
+					expect( textElement.text() ).toBe( 'Douglas Adams is a human' );
+				} );
+				expect( wrapper.find( '.ext-wikilambda-app-object-to-string__statement-separator' ).exists() ).toBe( false );
 			} );
 		} );
 
