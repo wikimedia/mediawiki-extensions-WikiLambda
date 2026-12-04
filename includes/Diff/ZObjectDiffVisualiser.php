@@ -290,13 +290,13 @@ class ZObjectDiffVisualiser {
 	 *
 	 * @param array $fieldPath
 	 * @param string|null $languageZid
-	 * @param string $text
+	 * @param mixed $text As monolingualText() returns it
 	 * @param string $type 'add' or 'remove'
 	 * @param bool $dropGroupHead
 	 * @return string
 	 */
 	private function renderMonolingual(
-		array $fieldPath, ?string $languageZid, string $text, string $type, bool $dropGroupHead
+		array $fieldPath, ?string $languageZid, $text, string $type, bool $dropGroupHead
 	): string {
 		$header = $this->generateDiffHeaderHtml(
 			$this->labelWithLanguage( $fieldPath, $languageZid, $dropGroupHead )
@@ -416,19 +416,18 @@ class ZObjectDiffVisualiser {
 	}
 
 	/**
-	 * Extract the display string(s) from a monolingual value: the text of a Z11,
-	 * or the comma-joined strings of a Z31 string set (skipping the leading type
-	 * reference in the typed list).
+	 * The text of a monolingual value: the string of a Z11, or the typed list of
+	 * strings of a Z31. Returned as stored, for ZObjectValueRenderer to show,
+	 * because it need not be a literal: a composition, say, can build it from an
+	 * argument reference or a function call.
 	 *
 	 * @param array $value
-	 * @return string
+	 * @return mixed
 	 */
-	private function monolingualText( array $value ): string {
-		if ( ( $value['Z1K1'] ?? null ) === ZTypeRegistry::Z_MONOLINGUALSTRING ) {
-			return (string)( $value[ZTypeRegistry::Z_MONOLINGUALSTRING_VALUE] ?? '' );
-		}
-		$strings = array_slice( $value[ZTypeRegistry::Z_MONOLINGUALSTRINGSET_VALUE] ?? [], 1 );
-		return implode( ', ', array_filter( $strings, 'is_string' ) );
+	private function monolingualText( array $value ) {
+		return ( $value['Z1K1'] ?? null ) === ZTypeRegistry::Z_MONOLINGUALSTRING
+			? ( $value[ZTypeRegistry::Z_MONOLINGUALSTRING_VALUE] ?? '' )
+			: ( $value[ZTypeRegistry::Z_MONOLINGUALSTRINGSET_VALUE] ?? [] );
 	}
 
 	/**

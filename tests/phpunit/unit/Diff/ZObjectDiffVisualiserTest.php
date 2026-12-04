@@ -371,6 +371,31 @@ class ZObjectDiffVisualiserTest extends MediaWikiUnitTestCase {
 		$this->assertStringNotContainsString( 'Z32K1', $html );
 	}
 
+	public function testRemovedMonolingualWithComputedTextShowsThatComputation() {
+		// The reported case (T446118): a composition that builds a monolingual
+		// string from its argument, so its text is a reference, not a string.
+		$composition = static fn ( array $arguments ): array => [
+			'Z1K1' => 'Z2',
+			'Z2K2' => [
+				'Z1K1' => 'Z14',
+				'Z14K2' => [ 'Z1K1' => 'Z7', 'Z7K1' => 'Z802' ] + $arguments,
+			],
+		];
+		$old = $composition( [
+			'Z802K3' => [
+				'Z1K1' => 'Z11',
+				'Z11K1' => 'Z1002',
+				'Z11K2' => [ 'Z1K1' => 'Z18', 'Z18K1' => 'Z10000K1' ],
+			],
+		] );
+		$new = $composition( [] );
+		$html = $this->newVisualiser()->visualiseDiff( $this->diffOf( $old, $new ), $old, $new );
+
+		$this->assertStringContainsString( '(English)', $html );
+		$this->assertStringContainsString( 'Z18K1: Z10000K1', $html );
+		$this->assertStringNotContainsString( 'Array', $html );
+	}
+
 	public function testAboutAndContentsSectionsAreHeaded() {
 		$build = static fn ( string $name, string $return ): array => [
 			'Z1K1' => 'Z2',
