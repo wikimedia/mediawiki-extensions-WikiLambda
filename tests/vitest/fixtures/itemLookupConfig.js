@@ -3,5 +3,7 @@
  */
 export default {
 	abstractUrl: 'https://abstract.example/wiki/$1',
-	topics: [ 'Q42', 'Q64' ]
+	topics: [ 'Q42', 'Q64' ],
+	removalReasons: [ 'inaccurate', 'other' ],
+	commentLimit: 500
 };

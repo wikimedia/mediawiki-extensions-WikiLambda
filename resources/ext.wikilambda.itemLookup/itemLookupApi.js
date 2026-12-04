@@ -1,5 +1,5 @@
 /**
- * WikiLambda item lookup: the Wikidata calls the form control needs.
+ * WikiLambda item lookup: the API calls the form control needs.
  *
  * This is a small copy of a Wikidata helper in ext.wikilambda.app/utils/apiUtils.js, not a
  * move of that file, for the same reason as functionLookupApi.js: a control that a community
@@ -69,6 +69,24 @@ const itemLookupApi = {
 			} );
 			return labels;
 		}, {} ) );
+	},
+
+	/**
+	 * Keep the reasons why the user removes an article, for the save of the list to log.
+	 *
+	 * @param {Object} payload
+	 * @param {string[]} payload.titles The titles of the article, as the list stores them
+	 * @param {string[]} payload.reasons The reasons that the user chose
+	 * @param {string} payload.other What the user wrote for the 'other' reason
+	 * @return {Promise}
+	 */
+	saveRemovalReasons: function ( payload ) {
+		return new mw.Api().postWithToken( 'csrf', {
+			action: 'abstractwiki_removal_reasons',
+			titles: payload.titles,
+			reasons: payload.reasons,
+			other: payload.other
+		} );
 	}
 };
 

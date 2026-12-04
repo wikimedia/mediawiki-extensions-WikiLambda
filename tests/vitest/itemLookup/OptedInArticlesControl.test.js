@@ -8,6 +8,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { CdxButton, CdxChipInput, CdxField, CdxLookup } from '@wikimedia/codex';
 
 import OptedInArticlesControl from '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControl.vue';
+import OptedInArticlesControlReasonPopover from '../../../resources/ext.wikilambda.itemLookup/OptedInArticlesControlReasonPopover.vue';
 import itemLookupApi from '../../../resources/ext.wikilambda.itemLookup/itemLookupApi.js';
 
 const SCHEMA = {
@@ -415,19 +416,120 @@ describe( 'OptedInArticlesControl', () => {
 			expect( jsonform.data.OptedInArticles ).toEqual( [] );
 		} );
 
-		it( 'writes the shorter list when a row goes', async () => {
-			const { wrapper, jsonform } = mountControl( { data: { OptedInArticles: [
-				{ title: [ 'A' ], qid: 'Q42' },
+	} );
+
+	describe( 'removing an article', () => {
+		const popover = ( wrapper ) => wrapper.findComponent( OptedInArticlesControlReasonPopover );
+
+		async function mountAndRemoveFirst() {
+			const mounted = mountControl( { data: { OptedInArticles: [
+				{ title: [ 'A', 'A redirect' ], qid: 'Q42' },
 				{ title: [ 'B' ], qid: 'Q64' }
 			] } } );
 			await flushPromises();
+			await mounted.wrapper.find( '.ext-wikilambda-optedInArticles__remove' ).trigger( 'click' );
+			return mounted;
+		}
 
-			await wrapper.find( '.ext-wikilambda-optedInArticles__remove' ).trigger( 'click' );
+		async function remove( wrapper, removal ) {
+			popover( wrapper ).vm.$emit( 'remove', removal );
+			await wrapper.vm.$nextTick();
+		}
 
+		beforeEach( () => {
+			vi.spyOn( itemLookupApi, 'saveRemovalReasons' ).mockResolvedValue( {} );
+		} );
+
+		it( 'asks why before it removes a stored article', async () => {
+			const { wrapper, jsonform } = await mountAndRemoveFirst();
+
+			expect( popover( wrapper ).props( 'open' ) ).toBe( true );
+			expect( popover( wrapper ).props( 'topicName' ) ).toBe( 'Douglas Adams' );
+			expect( rows( wrapper ) ).toHaveLength( 2 );
+			expect( jsonform.data.OptedInArticles ).toHaveLength( 2 );
+		} );
+
+		it( 'names a topic by its QID when Wikidata has no name for it', async () => {
+			const { wrapper } = await mountAndRemoveFirst();
+			popover( wrapper ).vm.$emit( 'update:open', false );
+
+			await wrapper.findAll( '.ext-wikilambda-optedInArticles__remove' )[ 1 ].trigger( 'click' );
+
+			expect( popover( wrapper ).props( 'topicName' ) ).toBe( 'Q64' );
+		} );
+
+		it( 'writes the shorter list and keeps the reasons for each title of the article', async () => {
+			const { wrapper, jsonform } = await mountAndRemoveFirst();
+
+			await remove( wrapper, { reasons: [ 'inaccurate', 'other' ], other: 'Wrong birth date' } );
+
+			expect( popover( wrapper ).props( 'open' ) ).toBe( false );
 			expect( rows( wrapper ) ).toHaveLength( 1 );
 			expect( jsonform.data.OptedInArticles ).toEqual( [
 				{ title: [ 'B' ], qid: 'Q64' }
 			] );
+			expect( itemLookupApi.saveRemovalReasons ).toHaveBeenCalledWith( {
+				titles: [ 'A', 'A redirect' ],
+				reasons: [ 'inaccurate', 'other' ],
+				other: 'Wrong birth date'
+			} );
+		} );
+
+		it( 'removes one article only, when the popover is clicked again as it closes', async () => {
+			const { wrapper, jsonform } = await mountAndRemoveFirst();
+
+			await remove( wrapper, { reasons: [ 'inaccurate' ], other: '' } );
+			await remove( wrapper, { reasons: [ 'inaccurate' ], other: '' } );
+
+			expect( jsonform.data.OptedInArticles ).toEqual( [
+				{ title: [ 'B' ], qid: 'Q64' }
+			] );
+			expect( itemLookupApi.saveRemovalReasons ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'removes the article with no reasons too, and sends nothing', async () => {
+			const { wrapper } = await mountAndRemoveFirst();
+
+			await remove( wrapper, { reasons: [], other: '' } );
+
+			expect( rows( wrapper ) ).toHaveLength( 1 );
+			expect( itemLookupApi.saveRemovalReasons ).not.toHaveBeenCalled();
+		} );
+
+		it( 'removes the article even when the reasons cannot be kept', async () => {
+			itemLookupApi.saveRemovalReasons.mockRejectedValue( 'http' );
+			const { wrapper } = await mountAndRemoveFirst();
+
+			await remove( wrapper, { reasons: [ 'inaccurate' ], other: '' } );
+			await flushPromises();
+
+			expect( rows( wrapper ) ).toHaveLength( 1 );
+		} );
+
+		it( 'keeps the article when the user cancels', async () => {
+			const { wrapper, jsonform } = await mountAndRemoveFirst();
+
+			popover( wrapper ).vm.$emit( 'update:open', false );
+			await wrapper.vm.$nextTick();
+
+			expect( popover( wrapper ).props( 'open' ) ).toBe( false );
+			expect( rows( wrapper ) ).toHaveLength( 2 );
+			expect( jsonform.data.OptedInArticles ).toHaveLength( 2 );
+		} );
+
+		it( 'removes a row added since the form opened at once, without asking', async () => {
+			const { wrapper, jsonform } = mountControl( { data: { OptedInArticles: [
+				{ title: [ 'A' ], qid: 'Q42' }
+			] } } );
+			await flushPromises();
+			await wrapper.findAll( 'button' ).find( ( button ) => button.text() === 'Add an article' )
+				.trigger( 'click' );
+
+			await wrapper.findAll( '.ext-wikilambda-optedInArticles__remove' )[ 1 ].trigger( 'click' );
+
+			expect( popover( wrapper ).props( 'open' ) ).toBe( false );
+			expect( rows( wrapper ) ).toHaveLength( 1 );
+			expect( jsonform.data.OptedInArticles ).toEqual( [ { title: [ 'A' ], qid: 'Q42' } ] );
 		} );
 	} );
 

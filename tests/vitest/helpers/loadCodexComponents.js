@@ -21,11 +21,14 @@ function loadCodexComponents() {
 		// soft dependency. Their components therefore have to be named here.
 		[
 			'CdxButton',
+			'CdxCheckbox',
 			'CdxChipInput',
 			'CdxField',
 			'CdxIcon',
 			'CdxLookup',
-			'CdxMultiselectLookup'
+			'CdxMultiselectLookup',
+			'CdxPopover',
+			'CdxTextInput'
 		]
 	);
 	modules.forEach( ( moduleName ) => {

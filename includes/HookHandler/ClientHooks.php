@@ -11,8 +11,10 @@
 
 namespace MediaWiki\Extension\WikiLambda\HookHandler;
 
+use MediaWiki\CommentStore\CommentStore;
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\CommunityConfiguration\Provider\ConfigurationProviderFactory;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRemovalReasonStore;
 use MediaWiki\Extension\WikiLambda\Jobs\WikifunctionsClientUsageUpdateJob;
 use MediaWiki\Extension\WikiLambda\WikiLambdaMode;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
@@ -491,14 +493,18 @@ class ClientHooks implements
 			'ext.wikilambda.itemLookup' => [
 				'codexComponents' => [
 					'CdxButton',
+					'CdxCheckbox',
 					'CdxChipInput',
 					'CdxField',
 					'CdxIcon',
 					'CdxLookup',
+					'CdxPopover',
+					'CdxTextInput',
 				],
 				'packageFiles' => [
 					'index.js',
 					'OptedInArticlesControl.vue',
+					'OptedInArticlesControlReasonPopover.vue',
 					'itemLookupApi.js',
 					[
 						'name' => 'icons.json',
@@ -520,11 +526,14 @@ class ClientHooks implements
 								'topics' => array_values(
 									$config->get( 'WikiLambdaAbstractWikiArticleStoreTopics' )
 								),
+								'removalReasons' => AbstractWikiRemovalReasonStore::REASONS,
+								// The text of the 'other' reason becomes the comment of a log entry.
+								'commentLimit' => CommentStore::COMMENT_CHARACTER_LIMIT,
 							];
 						},
 					],
 				],
-				'messages' => [
+				'messages' => array_merge( [
 					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-qid-label',
 					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-qid-help-text',
 					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-qid-placeholder',
@@ -537,8 +546,17 @@ class ClientHooks implements
 					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-title-link-label',
 					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-title-error-empty',
 					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-add-element-button-label',
+					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-title',
+					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-reasons-label',
+					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-reasons-description',
+					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-other',
+					'communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-button-label',
 					'communityconfiguration-editor-array-remove-element-label-screen-reader',
-				],
+					'cancel',
+				], array_map(
+					static fn ( string $reason ): string => "wikilambda-abstract-removal-reason-$reason",
+					AbstractWikiRemovalReasonStore::REASONS
+				) ),
 			],
 		];
 

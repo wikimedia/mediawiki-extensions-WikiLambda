@@ -41,6 +41,7 @@ global.toQueryParam = function ( param ) {
 
 function Api() {}
 Api.prototype.get = vi.fn().mockReturnValue( $.Deferred().resolve().promise() );
+Api.prototype.postWithToken = vi.fn().mockReturnValue( $.Deferred().resolve().promise() );
 
 function ForeignApi() {}
 ForeignApi.prototype.get = vi.fn().mockReturnValue( $.Deferred().resolve().promise() );
@@ -66,6 +67,7 @@ class Title {
 }
 
 const upstreami18n = {
+	cancel: 'Cancel',
 	'colon-separator': ': ',
 	'comma-separator': ', ',
 	'communityconfiguration-editor-array-remove-element-label-screen-reader': 'Remove Element',

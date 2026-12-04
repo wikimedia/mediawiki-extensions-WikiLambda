@@ -1,5 +1,5 @@
 /*!
- * WikiLambda unit tests for the Wikidata calls of the item lookup control.
+ * WikiLambda unit tests for the API calls of the item lookup control.
  *
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
@@ -68,6 +68,23 @@ describe( 'itemLookupApi', () => {
 
 			expect( await itemLookupApi.fetchItemLabels( { ids: [ 'Q42' ], language: 'en' } ) )
 				.toEqual( {} );
+		} );
+	} );
+
+	describe( 'saveRemovalReasons', () => {
+		it( 'posts the reasons for the article to this wiki, with a token', async () => {
+			await itemLookupApi.saveRemovalReasons( {
+				titles: [ 'Douglas Adams' ],
+				reasons: [ 'inaccurate', 'other' ],
+				other: 'Wrong birth date'
+			} );
+
+			expect( mw.Api.prototype.postWithToken ).toHaveBeenCalledWith( 'csrf', {
+				action: 'abstractwiki_removal_reasons',
+				titles: [ 'Douglas Adams' ],
+				reasons: [ 'inaccurate', 'other' ],
+				other: 'Wrong birth date'
+			} );
 		} );
 	} );
 } );

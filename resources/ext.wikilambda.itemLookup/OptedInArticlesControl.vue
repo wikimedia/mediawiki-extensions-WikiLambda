@@ -109,6 +109,7 @@
 						<cdx-icon :icon="iconLinkExternal"></cdx-icon>
 					</a>
 					<cdx-button
+						:ref="( button ) => setRemoveButton( row.key, button )"
 						class="ext-wikilambda-optedInArticles__remove"
 						type="button"
 						action="destructive"
@@ -146,6 +147,14 @@
 				'communityconfiguration-abstractwikioptedinarticles-optedinarticles-add-element-button-label'
 			).text() }}
 		</cdx-button>
+
+		<wl-opted-in-articles-control-reason-popover
+			:open="removalOpen"
+			:anchor="removalAnchor"
+			:topic-name="removalTopicName"
+			@update:open="( open ) => ( removalOpen = open )"
+			@remove="onConfirmRemoval"
+		></wl-opted-in-articles-control-reason-popover>
 	</cdx-field>
 </template>
 
@@ -169,17 +178,15 @@
  * pattern on the Qid and the one-title minimum stay in the data schema and still decide what is
  * valid, so this control only makes invalid input harder to produce.
  *
+ * Removing a stored article asks why, in a popover. The form saves the list with an edit summary
+ * only, so the reasons go ahead of the save to the abstractwiki_removal_reasons API, and the save
+ * adds them to the log entry of the removal.
+ *
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
 const { ref, unref, computed, onMounted } = require( 'vue' );
-const {
-	CdxButton,
-	CdxChipInput,
-	CdxField,
-	CdxIcon,
-	CdxLookup
-} = require( './codex.js' );
+const { CdxButton, CdxChipInput, CdxField, CdxIcon, CdxLookup } = require( './codex.js' );
 const { cdxIconAdd, cdxIconLinkExternal, cdxIconTrash } = require( './icons.json' );
 const { abstractUrl, topics } = require( './itemLookupConfig.json' );
 const {
@@ -189,6 +196,7 @@ const {
 } = require( 'ext.communityConfiguration.Editor.controls' );
 // Required as a whole, not destructured, so that a test can replace the calls.
 const itemLookupApi = require( './itemLookupApi.js' );
+const OptedInArticlesControlReasonPopover = require( './OptedInArticlesControlReasonPopover.vue' );
 
 /**
  * @param {Object|null} message An mw.Message, or null when the key has no message
@@ -235,6 +243,8 @@ function toRow( entry, index ) {
 	const titles = Array.isArray( entry.title ) ? entry.title : [];
 	return {
 		key: `row-${ index }-${ entry.qid || 'new' }`,
+		// The titles as the page stores them, which a save logs when it removes the article.
+		savedTitles: titles.slice(),
 		qid: entry.qid || '',
 		inputValue: entry.qid || '',
 		menuItems: [],
@@ -254,7 +264,8 @@ module.exports = exports = {
 		CdxChipInput,
 		CdxField,
 		CdxIcon,
-		CdxLookup
+		CdxLookup,
+		'wl-opted-in-articles-control-reason-popover': OptedInArticlesControlReasonPopover
 	},
 	props: Object.assign( {}, rendererProps() ),
 	setup( props ) {
@@ -283,6 +294,21 @@ module.exports = exports = {
 				title: row.titleChips.map( ( chip ) => String( chip.value ) ),
 				qid: row.qid
 			} ) ) );
+		}
+
+		// The removal of a stored article asks why, in a popover.
+		const removalOpen = ref( false );
+		const removalRow = ref( null );
+		const removalAnchor = ref( null );
+		// The remove button of each row, by row key, for the popover to point at.
+		const removeButtons = {};
+
+		/**
+		 * @param {Object} row
+		 */
+		function removeRow( row ) {
+			rows.value.splice( rows.value.indexOf( row ), 1 );
+			save();
 		}
 
 		/**
@@ -342,6 +368,12 @@ module.exports = exports = {
 			offline,
 			rows,
 			abstractUrl,
+			removalOpen,
+			removalAnchor,
+			// The topic is named as Wikidata names it, or by its QID if it has no name there.
+			removalTopicName: computed( () => (
+				removalRow.value ? labels.value[ removalRow.value.qid ] || removalRow.value.qid : ''
+			) ),
 			/**
 			 * Codex has no link component, so the links use the CSS-only button classes. A link
 			 * with nowhere to go stays in place, disabled, so that every row has the same layout.
@@ -418,9 +450,38 @@ module.exports = exports = {
 				// Nothing is saved yet: a row with no item and no title would not validate, and
 				// the sysop is in the middle of filling it in.
 			},
+			setRemoveButton( key, button ) {
+				removeButtons[ key ] = button;
+			},
 			onRemoveRow( index ) {
-				rows.value.splice( index, 1 );
-				save();
+				const row = rows.value[ index ];
+				// Only the removal of a stored article reaches the log, so only that one asks why.
+				if ( !row.savedTitles.length ) {
+					removeRow( row );
+					return;
+				}
+				removalRow.value = row;
+				removalAnchor.value = removeButtons[ row.key ];
+				removalOpen.value = true;
+			},
+			/**
+			 * @param {Object} removal
+			 * @param {string[]} removal.reasons The reasons that the sysop chose, if any
+			 * @param {string} removal.other The text of the other reason
+			 */
+			onConfirmRemoval( { reasons, other } ) {
+				// The popover still takes clicks while it fades out, after its row is gone.
+				if ( !removalOpen.value ) {
+					return;
+				}
+				const row = removalRow.value;
+				removalOpen.value = false;
+				if ( reasons.length ) {
+					itemLookupApi.saveRemovalReasons( { titles: row.savedTitles, reasons, other } )
+						// The reasons are optional, so losing them does not stop the removal.
+						.catch( () => {} );
+				}
+				removeRow( row );
 			}
 		};
 	}
