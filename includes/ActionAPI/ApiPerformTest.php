@@ -586,9 +586,6 @@ class ApiPerformTest extends WikiLambdaApiBase {
 		$nonObjectMessge = $isImplementation ?
 			'apierror-wikilambda_perform_test-nonimplementation' :
 			'apierror-wikilambda_perform_test-nontester';
-		$invalidObjectMessge = $isImplementation ?
-			'apierror-wikilambda_perform_test-invalidimplementation' :
-			'apierror-wikilambda_perform_test-invalidtester';
 
 		// If object is a string, it was passed as a parameter in the request;
 		// decode it to see if it's a zid (persisted) or an inline object (not persisted)
@@ -615,12 +612,10 @@ class ApiPerformTest extends WikiLambdaApiBase {
 				try {
 					// For an inline object, create the ZObject instance with the factory
 					$object = ZObjectFactory::create( $decodedJson );
-				} catch ( ZErrorException ) {
+				} catch ( ZErrorException $e ) {
 					// ZObjectFactory::create threw a ZErrorException because the object
-					// wasn't valid: set response zError and return immediately
-					$response['zError'] = ZErrorFactory::createZErrorInstance( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, [
-						'message' => wfMessage( $invalidObjectMessge )->text()
-					] );
+					// wasn't valid: return its error, which says what is wrong (T446709)
+					$response['zError'] = $e->getZError();
 					return $response;
 				}
 

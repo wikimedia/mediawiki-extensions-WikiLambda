@@ -205,6 +205,45 @@ class ApiPerformTestTest extends WikiLambdaApiTestCase {
 	}
 
 	/**
+	 * Tests that an inline implementation or test that isn't a valid ZObject
+	 * returns the error that says what is wrong with it (T446709).
+	 *
+	 * @dataProvider provideInvalidInlineObjects
+	 */
+	public function testError_invalidInlineObject(
+		string $param, array $inlineObject, string $invalidKey
+	): void {
+		$this->mockOrchestrator();
+		$this->mockJobQueueGroup();
+
+		[ $response ] = $this->doApiRequestWithToken( [
+			'action' => 'wikilambda_perform_test',
+			'format' => 'json',
+			'wikilambda_perform_test_zfunction' => 'Z813',
+			$param => json_encode( $inlineObject ),
+		] );
+
+		[ $result ] = $response['query']['wikilambda_perform_test'];
+		$this->assertFalse( $this->isZTrue( $result[ 'validateStatus' ] ) );
+		$error = $this->getMetadataKey( 'validateErrors', $result[ 'testMetadata' ] );
+		$this->assertSame( 'Z526', $error[ 'Z5K1' ] );
+		$this->assertSame( $invalidKey, $error[ 'Z5K2' ][ 'K1' ][ 'Z39K1' ] );
+	}
+
+	public static function provideInvalidInlineObjects(): iterable {
+		yield 'inline implementation' => [
+			'wikilambda_perform_test_zimplementations',
+			[ 'Z1K1' => 'Z14', 'Z14K1' => 123 ],
+			'Z14K1'
+		];
+		yield 'inline test case' => [
+			'wikilambda_perform_test_ztesters',
+			[ 'Z1K1' => 'Z20', 'Z20K1' => 123 ],
+			'Z20K1'
+		];
+	}
+
+	/**
 	 * Tests the API contract to make sure that the requested tests
 	 * and implementations are tested and returned as expected:
 	 * * when something is not specified, it will by default test only conected items,

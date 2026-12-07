@@ -95,8 +95,6 @@
 	"apierror-wikilambda_perform_test-concurrency-limit": "You have too many function calls running right now. Running a test with latest data counts as one.",
 	"apierror-wikilambda_perform_test-fresh-one-pair": "A fresh test result can be requested for only one saved implementation and one saved test at a time.",
 	"apierror-wikilambda_perform_test-function-unused": "Perform test error: the test case doesn't use the function '$1'.",
-	"apierror-wikilambda_perform_test-invalidimplementation": "Perform test error: '$1' isn't a valid implementation.",
-	"apierror-wikilambda_perform_test-invalidtester": "Perform test error: '$1' isn't a valid test case.",
 	"apierror-wikilambda_perform_test-nonfunction": "Perform test error: '$1' isn't a function.",
 	"apierror-wikilambda_perform_test-nonimplementation": "Perform test error: '$1' isn't an implementation.",
 	"apierror-wikilambda_perform_test-nontester": "Perform test error: '$1' isn't a test case.",
