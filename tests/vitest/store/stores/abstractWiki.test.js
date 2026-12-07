@@ -1102,7 +1102,7 @@ describe( 'abstractWiki Pinia store', () => {
 
 				// Mock mw.Api.postWithEditToken
 				postWithEditTokenMock = vi.fn( () => new Promise( ( resolve ) => {
-					resolve( { edit: { pageid: 1, title: mockQid } } );
+					resolve( { edit: { result: 'Success', pageid: 1, title: mockQid } } );
 				} ) );
 				mw.Api = vi.fn( function () {
 					return {
@@ -1179,6 +1179,29 @@ describe( 'abstractWiki Pinia store', () => {
 				expect( params.text ).toBe( JSON.stringify( mockAbstractContent, null, 4 ) );
 				expect( params.undo ).toBeUndefined();
 				expect( params.undoafter ).toBeUndefined();
+			} );
+
+			it( 'sends the CAPTCHA fields with the edit', async () => {
+				await store.submitAbstractWikiContent( {
+					summary: 'some summary',
+					captcha: { captchaid: '', captchaword: 'token' }
+				} );
+
+				expect( postWithEditTokenMock ).toHaveBeenCalledWith(
+					expect.objectContaining( { captchaid: '', captchaword: 'token' } ),
+					{ signal: undefined }
+				);
+			} );
+
+			it( 'rejects with the response when the server asks for a CAPTCHA', async () => {
+				const response = { edit: { result: 'Failure', captcha: { type: 'hcaptcha' } } };
+				postWithEditTokenMock.mockResolvedValue( response );
+
+				const error = await store.submitAbstractWikiContent( { summary: 'some summary' } )
+					.catch( ( e ) => e );
+
+				expect( error ).toBeInstanceOf( ApiError );
+				expect( error.response ).toEqual( response );
 			} );
 		} );
 

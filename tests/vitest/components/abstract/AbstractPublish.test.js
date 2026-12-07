@@ -8,6 +8,7 @@ import { shallowMount } from '@vue/test-utils';
 import { waitFor } from '@testing-library/vue';
 import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 import AbstractPublish from '../../../../resources/ext.wikilambda.app/components/abstract/AbstractPublish.vue';
+import ApiError from '../../../../resources/ext.wikilambda.app/store/classes/ApiError.js';
 
 describe( 'AbstractPublish', () => {
 	let store;
@@ -18,6 +19,8 @@ describe( 'AbstractPublish', () => {
 		store.getReorderingSection = undefined;
 		store.validateAbstractWikiContent = vi.fn().mockReturnValue( true );
 		store.submitAbstractWikiContent = vi.fn();
+		store.clearErrors = vi.fn();
+		store.setError = vi.fn();
 		store.waitForRunningParsers = Promise.resolve();
 		store.getInteractionData = {
 			zobjectid: 'Q42',
@@ -37,6 +40,7 @@ describe( 'AbstractPublish', () => {
 	function renderAbstractPublish() {
 		return shallowMount( AbstractPublish, {
 			global: {
+				renderStubDefaultSlot: true,
 				stubs: {
 					'wl-publish-dialog': true,
 					'wl-leave-editor-dialog': true
@@ -192,5 +196,149 @@ describe( 'AbstractPublish', () => {
 		await Promise.resolve();
 
 		expect( publishDialog.props( 'showDialog' ) ).toBe( false );
+	} );
+
+	describe( 'CAPTCHA', () => {
+		const captchaData = { type: 'hcaptcha', key: 'sitekey' };
+		const captchaFields = { captchaid: '', captchaword: 'token' };
+		let captchaWidget;
+
+		beforeEach( () => {
+			captchaWidget = {
+				captchaRendered: false,
+				updateForFailure: vi.fn().mockResolvedValue( false ),
+				renderCaptcha: vi.fn( () => {
+					captchaWidget.captchaRendered = true;
+					return Promise.resolve();
+				} ),
+				getCaptchaDataForSubmission: vi.fn().mockResolvedValue( captchaFields )
+			};
+			const CaptchaWidget = vi.fn( function () {
+				return captchaWidget;
+			} );
+			mw.libs = { confirmEdit: { CaptchaWidget } };
+		} );
+
+		afterEach( () => {
+			delete mw.libs;
+		} );
+
+		function getDialog( wrapper ) {
+			return wrapper.findComponent( { name: 'wl-publish-dialog' } );
+		}
+
+		function failWithCaptcha( wrapper ) {
+			const error = new ApiError( 'edit-failure', { edit: { result: 'Failure', captcha: captchaData } } );
+			return getDialog( wrapper ).props( 'errorCallback' )( error );
+		}
+
+		it( 'renders the CAPTCHA that the server asks for', async () => {
+			const wrapper = renderAbstractPublish();
+
+			await failWithCaptcha( wrapper );
+
+			expect( mw.loader.using ).toHaveBeenCalledWith( 'ext.confirmEdit.CaptchaWidget' );
+			expect( mw.libs.confirmEdit.CaptchaWidget ).toHaveBeenCalledWith( {
+				container: wrapper.vm.captchaContainer,
+				interfaceName: 'abstractwikipedia'
+			} );
+			expect( wrapper.vm.captchaContainer ).toBeInstanceOf( HTMLDivElement );
+			expect( captchaWidget.updateForFailure ).toHaveBeenCalledWith( captchaData );
+			expect( captchaWidget.renderCaptcha ).toHaveBeenCalled();
+			expect( store.setError ).toHaveBeenCalledWith( expect.objectContaining( {
+				errorId: 'main',
+				errorType: 'warning'
+			} ) );
+		} );
+
+		it( 'sends the edit without CAPTCHA fields before the server asks for them', async () => {
+			const wrapper = renderAbstractPublish();
+
+			await getDialog( wrapper ).props( 'submitAction' )( { summary: 'summary' } );
+
+			expect( store.submitAbstractWikiContent ).toHaveBeenCalledWith( {
+				summary: 'summary',
+				captcha: undefined
+			} );
+		} );
+
+		it( 'sends the CAPTCHA fields with the next edit', async () => {
+			const wrapper = renderAbstractPublish();
+			await failWithCaptcha( wrapper );
+
+			await getDialog( wrapper ).props( 'submitAction' )( { summary: 'summary' } );
+
+			expect( captchaWidget.getCaptchaDataForSubmission ).toHaveBeenCalled();
+			expect( store.submitAbstractWikiContent ).toHaveBeenCalledWith( {
+				summary: 'summary',
+				captcha: captchaFields
+			} );
+		} );
+
+		it( 'resets the CAPTCHA after a failure for a different reason', async () => {
+			const wrapper = renderAbstractPublish();
+			await failWithCaptcha( wrapper );
+			captchaWidget.updateForFailure.mockClear();
+
+			await getDialog( wrapper ).props( 'errorCallback' )(
+				new ApiError( 'some-error', { error: { info: 'Some error' } } )
+			);
+
+			expect( captchaWidget.updateForFailure ).toHaveBeenCalledWith( undefined );
+			expect( store.setError ).toHaveBeenLastCalledWith( {
+				errorId: 'main',
+				errorType: 'error',
+				errorMessage: 'Some error'
+			} );
+		} );
+
+		it( 'does not load the CAPTCHA widget for other failures', async () => {
+			const wrapper = renderAbstractPublish();
+
+			await getDialog( wrapper ).props( 'errorCallback' )(
+				new ApiError( 'some-error', { error: { info: 'Some error' } } )
+			);
+
+			expect( mw.libs.confirmEdit.CaptchaWidget ).not.toHaveBeenCalled();
+		} );
+
+		it( 'shows the save error when the CAPTCHA does not load', async () => {
+			mw.loader.using.mockRejectedValueOnce( new Error( 'load failed' ) );
+			const wrapper = renderAbstractPublish();
+
+			await failWithCaptcha( wrapper );
+
+			expect( store.setError ).toHaveBeenLastCalledWith( expect.objectContaining( {
+				errorId: 'main',
+				errorType: 'error'
+			} ) );
+		} );
+
+		it( 'drops the CAPTCHA when it does not render', async () => {
+			captchaWidget.renderCaptcha.mockRejectedValueOnce( new Error( 'render failed' ) );
+			const wrapper = renderAbstractPublish();
+			await failWithCaptcha( wrapper );
+
+			await getDialog( wrapper ).props( 'submitAction' )( { summary: 'summary' } );
+
+			expect( captchaWidget.getCaptchaDataForSubmission ).not.toHaveBeenCalled();
+			expect( store.submitAbstractWikiContent ).toHaveBeenCalledWith( {
+				summary: 'summary',
+				captcha: undefined
+			} );
+		} );
+
+		it( 'drops the CAPTCHA when the dialog closes', async () => {
+			const wrapper = renderAbstractPublish();
+			await failWithCaptcha( wrapper );
+
+			getDialog( wrapper ).vm.$emit( 'close-dialog' );
+			await getDialog( wrapper ).props( 'submitAction' )( { summary: 'summary' } );
+
+			expect( store.submitAbstractWikiContent ).toHaveBeenCalledWith( {
+				summary: 'summary',
+				captcha: undefined
+			} );
+		} );
 	} );
 } );

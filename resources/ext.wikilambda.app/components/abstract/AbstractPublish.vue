@@ -23,9 +23,11 @@
 			:submit-action="submitAction"
 			:success-callback="successCallback"
 			:error-callback="errorCallback"
-			@close-dialog="closePublishDialog"
+			@close-dialog="onClosePublishDialog"
 			@before-exit="removeListeners"
-		></wl-publish-dialog>
+		>
+			<div ref="captchaContainer"></div>
+		</wl-publish-dialog>
 		<wl-leave-editor-dialog
 			:show-dialog="showLeaveEditorDialog"
 			:continue-callback="leaveEditorCallback"
@@ -36,7 +38,7 @@
 </template>
 
 <script>
-const { computed, defineComponent, inject } = require( 'vue' );
+const { computed, defineComponent, inject, ref } = require( 'vue' );
 const { storeToRefs } = require( 'pinia' );
 
 const Constants = require( '../../Constants.js' );
@@ -44,6 +46,7 @@ const useEventLog = require( '../../composables/useEventLog.js' );
 const useLeaveEditorDialog = require( '../../composables/useLeaveEditorDialog.js' );
 const usePublish = require( '../../composables/usePublish.js' );
 const useMainStore = require( '../../store/index.js' );
+const { getNestedProperty } = require( '../../utils/miscUtils.js' );
 const ApiError = require( '../../store/classes/ApiError.js' );
 
 // Dialog components
@@ -103,26 +106,87 @@ module.exports = exports = defineComponent( {
 			}
 		} );
 
-		function submitAction( { summary } ) {
-			return store.submitAbstractWikiContent( { summary } );
+		// ConfirmEdit CAPTCHA, made only when the server asks for one
+		const captchaContainer = ref( null );
+		let captchaWidget = null;
+
+		function onClosePublishDialog() {
+			// The dialog removes the CAPTCHA container when it closes.
+			captchaWidget = null;
+			closePublishDialog();
+		}
+
+		async function submitAction( { summary } ) {
+			const captcha = captchaWidget ?
+				await captchaWidget.getCaptchaDataForSubmission() :
+				undefined;
+			return store.submitAbstractWikiContent( { summary, captcha } );
 		}
 
 		/**
-		 * @param {ApiError} error
+		 * Shows the CAPTCHA that the server asks for, or gets a new token
+		 * for the CAPTCHA that is already shown.
+		 *
+		 * @param {Object|undefined} captchaData The captcha data of the failed edit
+		 * @return {Promise}
+		 */
+		async function updateCaptcha( captchaData ) {
+			if ( !captchaWidget ) {
+				if ( !captchaData ) {
+					return;
+				}
+				await mw.loader.using( 'ext.confirmEdit.CaptchaWidget' );
+				captchaWidget = new mw.libs.confirmEdit.CaptchaWidget( {
+					container: captchaContainer.value,
+					interfaceName: 'abstractwikipedia'
+				} );
+			}
+			await captchaWidget.updateForFailure( captchaData );
+			if ( !captchaWidget.captchaRendered ) {
+				await captchaWidget.renderCaptcha();
+			}
+		}
+
+		/**
+		 * @param {string} errorType
+		 * @param {string} errorMessage
+		 */
+		function setPublishError( errorType, errorMessage ) {
+			store.setError( {
+				errorId: Constants.STORED_OBJECTS.MAIN,
+				errorType,
+				errorMessage
+			} );
+		}
+
+		/**
+		 * @param {ApiError|Error} error
+		 * @return {Promise}
 		 */
 		function errorCallback( error ) {
 			store.clearErrors( Constants.STORED_OBJECTS.MAIN );
+			const unknownErrorMessage = i18n( 'wikilambda-unknown-save-error-message' ).text();
 
-			// Set default save error message if internal error or no message,
-			// else, show message returned by the action=edit api
-			const errorMessage = error.isInternalApiError || !error.message ?
-				i18n( 'wikilambda-unknown-save-error-message' ).text() :
-				error.message;
+			const captchaData = getNestedProperty( error.response, 'edit.captcha' );
+			if ( !captchaData ) {
+				// Show the message of the action=edit API, if it is not internal
+				setPublishError(
+					Constants.ERROR_TYPES.ERROR,
+					error.isInternalApiError || !error.message ? unknownErrorMessage : error.message
+				);
+			}
 
-			store.setError( {
-				errorId: Constants.STORED_OBJECTS.MAIN,
-				errorType: Constants.ERROR_TYPES.ERROR,
-				errorMessage
+			return updateCaptcha( captchaData ).then( () => {
+				if ( captchaData ) {
+					setPublishError(
+						Constants.ERROR_TYPES.WARNING,
+						i18n( 'hcaptcha-visual-editor-error-handler-warning' ).text()
+					);
+				}
+			} ).catch( () => {
+				captchaWidget = null;
+				store.clearErrors( Constants.STORED_OBJECTS.MAIN );
+				setPublishError( Constants.ERROR_TYPES.ERROR, unknownErrorMessage );
 			} );
 		}
 
@@ -133,9 +197,10 @@ module.exports = exports = defineComponent( {
 		}
 
 		return {
+			captchaContainer,
 			errorCallback,
 			closeLeaveDialog,
-			closePublishDialog,
+			onClosePublishDialog,
 			initialSummary,
 			isDirty,
 			isReordering,
