@@ -242,6 +242,8 @@
 	"wikilambda-functioncall-error-unknown-zid-category": "Strani s klici vikifunkcij na neznane objekte",
 	"wikilambda-functioncall-error-unknown-zid-category-desc": "Strani s poskusi klicev vikifunkcij na neznane objekte",
 	"wikilambda-functioncall-metadata-actual-result": "Dejanski rezultat",
+	"wikilambda-functioncall-metadata-cache-test-call-fresh": "Testni klic, izveden z najnovejšimi podatki",
+	"wikilambda-functioncall-metadata-cache-test-validation-fresh": "Klic validacije, izvedene z najnovejšimi podatki",
 	"wikilambda-functioncall-metadata-errors": "{{PLURAL:$1|1=Napaka|Napake}}",
 	"wikilambda-functioncall-metadata-errors-none": "Nobenih",
 	"wikilambda-functioncall-metadata-errors-summary": "Povzetek napak",

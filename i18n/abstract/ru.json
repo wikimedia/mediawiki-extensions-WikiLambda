@@ -33,7 +33,7 @@
 	"wikilambda-abstract-menu-option-try-function-call": "Попробовать в Викифункциях",
 	"wikilambda-abstract-preview-fragment-pending": "В ожидании",
 	"wikilambda-abstract-preview-fragment-replicate": "Смотреть подробности в Викифункциях",
-	"wikilambda-abstract-preview-fragment-unavailable": "Сервис рендеринга прямо сейчас занят. Попробуйте снова через {{PLURAL:$1|$1 минуту|$1 минуты|$1 минут}}.",
+	"wikilambda-abstract-preview-fragment-unavailable": "Фрагмент пока недоступен. Проверьте снова через {{PLURAL:$1|$1 минуту|$1 минуты|$1 минут}}.",
 	"wikilambda-abstract-preview-provenance-fragment-store": "Этот текст был сгенерирован ранее и сохранён",
 	"wikilambda-abstract-preview-provenance-render-date": "Фрагмент отрендерен",
 	"wikilambda-abstract-preview-provenance-unavailable": "Нет информации о происхождении для этого фрагмента",

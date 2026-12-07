@@ -4,5 +4,8 @@
 			"Eleassar"
 		]
 	},
-	"wikilambda-rc-hide-wikifunctions-hide": "Skrij"
+	"wikilambda-rc-hide-wikifunctions-hide": "Skrij",
+	"wikilambda-recentchanges-edit-legend": "Urejanje iz Wikifunkcij",
+	"wikilambda-recentchanges-edit-letter": "F",
+	"wikilambda-recentchanges-edit-title": "Urejanje Wikifunkcij"
 }

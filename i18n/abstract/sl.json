@@ -4,11 +4,23 @@
 			"Eleassar"
 		]
 	},
+	"wikilambda-abstract-action-clone": "Kopiraj v nov članek",
+	"wikilambda-abstract-clone-notice": "To je kopija članka o [[$1|$2]] s $3 kot temo. <strong>Slike, kraji, povezave in druga dejstva so morda še vedno o $2</strong>. Preverite vsak fragment in ga pred objavo posodobite za $3.",
+	"wikilambda-abstract-clone-summary": "Kopirano iz [[$1]]",
+	"wikilambda-abstract-clone-summary-comment": "$2; kopirano iz [[$1]]",
+	"wikilambda-abstract-preview-fragment-unavailable": "Ta fragment še ni na voljo. Preverjam znova čez {{PLURAL:$1|$1 minuto|$1 minuti|$1 minute|$1 minut}}.",
+	"wikilambda-abstract-preview-fragment-retries-failed": "Tega fragmenta ni bilo mogoče pridobiti kljub več poskusom. To je mogoče zato, ker fragment potrebuje preveč strežniškega dela.",
 	"wikilambda-abstract-reorder": "Prerazvrsti",
 	"wikilambda-abstract-reorder-card-image": "Slika",
 	"wikilambda-abstract-reorder-done": "Opravljeno",
 	"wikilambda-abstract-reorder-move-down": "Pomakni dol",
 	"wikilambda-abstract-reorder-move-up": "Pomakni gor",
 	"wikilambda-abstract-reorder-moved": "Premaknjeno na položaj $1 od $2.",
-	"wikilambda-abstract-reorder-retry": "Poskusi znova"
+	"wikilambda-abstract-reorder-retry": "Poskusi znova",
+	"wikilambda-abstract-special-create-clone-cancel": "Začni namesto tega s praznim člankom",
+	"wikilambda-abstract-special-create-clone-missing": "Članka »$1« ni mogoče kopirati, ker ne obstaja ali ker do njega nimate dostopa. Novi članek se bo začel prazen.",
+	"wikilambda-abstract-special-create-clone-notice": "Kopirate članek o [[$1|$2]]. Izberite temo za novi članek. Vaša tema nadomesti $2, vendar <strong>slike, kraji, povezave in druga dejstva ostanejo enaki</strong>. Morali jih boste posodobiti.",
+	"wikilambda-abstract-special-integratedarticles": "Integrirani abstraktni članki",
+	"wikilambda-abstract-special-integratedarticles-pages": "{{PLURAL:$1|$1 stran|$1 strani}}: $2",
+	"wikilambda-abstract-special-integratedarticles-summary": "Ta stran navaja abstraktne članke, ki jih Wikipedije prikazujejo namesto manjkajočega lokalnega članka. Najbolj uporabljani članki so prikazani prvi."
 }
