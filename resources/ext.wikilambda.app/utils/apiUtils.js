@@ -584,6 +584,7 @@ const apiUtils = {
 	 * @param {string} payload.summary
 	 * @param {Object|undefined} payload.undo The undo revisions ({ rev, after }), if the content
 	 *  is the unchanged content of an undo request
+	 * @param {Object|undefined} payload.captcha The CAPTCHA fields from ConfirmEdit's CaptchaWidget
 	 * @param {AbortSignal} payload.signal The AbortSignal to cancel the request
 	 * @return {Promise}
 	 */
@@ -603,10 +604,17 @@ const apiUtils = {
 				formatversion: '2',
 				summary: payload.summary || '',
 				title: payload.title
-			}, contentParams ), {
+			}, contentParams, payload.captcha ), {
 				signal: payload.signal
 			} )
-				.then( ( data ) => resolve( data.edit ) )
+				.then( ( data ) => {
+					// A CAPTCHA request is a failed edit, not an API error.
+					if ( data.edit.result === 'Success' ) {
+						resolve( data.edit );
+					} else {
+						reject( new ApiError( 'edit-failure', data ) );
+					}
+				} )
 				.catch( ( ...args ) => reject( ApiError.fromMwApiRejection( ...args ) ) );
 		} );
 	},

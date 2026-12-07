@@ -53,6 +53,8 @@
 				</template>
 			</cdx-field>
 
+			<slot></slot>
+
 			<!-- Legal text -->
 			<template #footer-text>
 				<!-- eslint-disable vue/no-v-html -->

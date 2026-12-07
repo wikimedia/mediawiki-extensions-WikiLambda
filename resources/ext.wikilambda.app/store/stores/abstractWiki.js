@@ -607,9 +607,10 @@ const abstractWikiStore = {
 		 *
 		 * @param {Object} payload
 		 * @param {string} payload.summary
+		 * @param {Object|undefined} payload.captcha The CAPTCHA fields to send with the edit
 		 * @return {Promise}
 		 */
-		submitAbstractWikiContent: function ( { summary } ) {
+		submitAbstractWikiContent: function ( { summary, captcha } ) {
 			// Build title with primary namespace and qid
 			const title = buildAbstractWikiTitle( this.getAbstractWikipediaNamespace, this.qid );
 
@@ -635,7 +636,8 @@ const abstractWikiStore = {
 				title,
 				content,
 				summary,
-				undo: isUnchangedUndo ? undo : undefined
+				undo: isUnchangedUndo ? undo : undefined,
+				captcha
 			} );
 		},
 

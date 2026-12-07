@@ -23,6 +23,7 @@
 	"requires": {
 		"MediaWiki": ">= 1.48.0",
 		"extensions": {
+			"ConfirmEdit": "*",
 			"WikimediaMessages": "*",
 			"UniversalLanguageSelector": "*"
 		}
@@ -1195,6 +1196,7 @@
 				"wikilambda-unknown-error-message",
 				"wikilambda-unknown-exec-error-message",
 				"wikilambda-unknown-save-error-message",
+				"hcaptcha-visual-editor-error-handler-warning",
 				"wikilambda-unknown-test-error-message",
 				"wikilambda-updated-implementations-approved-summary",
 				"wikilambda-updated-implementations-deactivated-summary",

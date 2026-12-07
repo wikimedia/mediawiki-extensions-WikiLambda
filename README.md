@@ -27,8 +27,9 @@ you have cloned the `mediawiki/core` repository.
   ```
   git clone --recurse-submodules --remote-submodules https://gerrit.wikimedia.org/r/mediawiki/extensions/WikiLambda
   ```
-* In your `mediawiki/extensions/` sub-directory, also clone the WikimediaMessages and UniversalLanguageSelector extensions:
+* In your `mediawiki/extensions/` sub-directory, also clone the ConfirmEdit, WikimediaMessages and UniversalLanguageSelector extensions:
   ```
+  git clone https://gerrit.wikimedia.org/r/mediawiki/extensions/ConfirmEdit
   git clone https://gerrit.wikimedia.org/r/mediawiki/extensions/WikimediaMessages
   git clone https://gerrit.wikimedia.org/r/mediawiki/extensions/UniversalLanguageSelector
   ```
@@ -75,7 +76,7 @@ you have cloned the `mediawiki/core` repository.
   $wgWikiLambdaEnableAbstractMode = true;
   $wgWikiLambdaEnableAbstractClientMode = true;
   $wgWikiLambdaEnableAbstractClientModeIntegration = true;
-  wfLoadExtensions( ['WikimediaMessages', 'UniversalLanguageSelector'] ); # Required
+  wfLoadExtensions( ['ConfirmEdit', 'WikimediaMessages', 'UniversalLanguageSelector'] ); # Required
   wfLoadExtensions( ['EventLogging', 'EventBus', 'TestKitchen'] ); # Recommended, for metrics
   wfLoadExtensions( ['CommunityConfiguration'] ); # Recommended, for configuration
   wfLoadExtensions( ['CodeMirror'] ); # Recommended, for code editing
