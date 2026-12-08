@@ -330,6 +330,10 @@ class AbstractWikiContentHandlerTest extends WikiLambdaAbstractModeIntegrationTe
 
 		// Should show error message, not the Vue app
 		$this->assertStringContainsString( 'ext-wikilambda-view-invalidcontent', $output->getContentHolderText() );
+		$this->assertStringContainsString(
+			wfMessage( 'wikilambda-abstract-error-invalid-content' )->text(),
+			$output->getContentHolderText()
+		);
 		$this->assertStringNotContainsString( 'ext-wikilambda-app', $output->getContentHolderText() );
 	}
 

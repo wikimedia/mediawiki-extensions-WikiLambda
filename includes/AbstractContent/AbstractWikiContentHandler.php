@@ -306,7 +306,7 @@ class AbstractWikiContentHandler extends ContentHandler {
 					[
 						'class' => [ 'ext-wikilambda-view-invalidcontent', 'warning' ],
 					],
-					wfMessage( 'wikilambda-abstract-invalidcontent' )->inLanguage( $userLang )->text()
+					wfMessage( 'wikilambda-abstract-error-invalid-content' )->inLanguage( $userLang )->text()
 				)
 			);
 			// Exit early, as the rest of the code relies on the stored content being ours.

@@ -47,7 +47,7 @@
 	"wikilambda-abstract-error-bad-section-content": "Error shown when validating an Abstract Article page and the section content is not well-formed.\n\nParameters:\n* $1 - The section key.",
 	"wikilambda-abstract-error-bad-section-index": "Error shown when validating an Abstract Article page and the section index is not a positive integer.\n\nParameters:\n* $1 - The section key.\n* $2 - The section index.",
 	"wikilambda-abstract-error-bad-section-qid": "Error shown when validating an Abstract Article page and the section key is not a valid Wikidata Item Qid.\n\nParameters:\n* $1 - The section key.",
-	"wikilambda-abstract-error-invalid-content": "Error shown when an invalid Abstract Article edit is made.",
+	"wikilambda-abstract-error-invalid-content": "Error shown when an invalid Abstract Article edit is made, or when an Abstract Article with invalid stored content is viewed.",
 	"wikilambda-abstract-error-invalid-json": "Error shown when validating an Abstract Article page and the internal object is not a valid JSON object.",
 	"wikilambda-abstract-error-invalid-title": "Error shown when a user tries to create an Abstract Article with an invalid title.\n\nParameters:\n* $1 - The given, invalid title.",
 	"wikilambda-abstract-error-missing-lede-section": "Error shown when validating an Abstract Article page and the object doesn't have the mandatory lede section.",
