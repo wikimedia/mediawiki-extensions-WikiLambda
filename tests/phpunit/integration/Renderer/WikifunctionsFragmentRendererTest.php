@@ -51,7 +51,8 @@ class WikifunctionsFragmentRendererTest extends MediaWikiIntegrationTestCase {
 			LoggerFactory::getInstance( 'WikiLambda' ),
 			$this->getServiceContainer()->getUserFactory(),
 			$this->getServiceContainer()->getMainConfig(),
-			$imageRenderer
+			$imageRenderer,
+			$this->getServiceContainer()->getLinkRenderer()
 		);
 	}
 

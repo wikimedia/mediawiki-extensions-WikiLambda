@@ -74,7 +74,8 @@ return [
 			LoggerFactory::getInstance( 'WikiLambda' ),
 			$services->getUserFactory(),
 			$services->getMainConfig(),
-			WikiLambdaServices::getFragmentImageRenderer()
+			WikiLambdaServices::getFragmentImageRenderer(),
+			$services->getLinkRenderer()
 		);
 	},
 

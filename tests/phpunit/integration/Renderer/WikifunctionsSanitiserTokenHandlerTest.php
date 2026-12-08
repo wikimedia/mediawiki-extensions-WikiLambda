@@ -118,6 +118,60 @@ class WikifunctionsSanitiserTokenHandlerTest extends MediaWikiIntegrationTestCas
 	}
 
 	// ------------------------------------------------------------------
+	// rel="nofollow", as wikitext gives external links
+	// ------------------------------------------------------------------
+
+	private function sanitiseWithLinkRenderer( string $html ): string {
+		return WikifunctionsSanitiserTokenHandler::sanitiseHtmlFragment(
+			LoggerFactory::getInstance( 'WikiLambda' ),
+			$html,
+			[],
+			null,
+			null,
+			[],
+			$this->getServiceContainer()->getLinkRenderer()
+		);
+	}
+
+	public function testReferenceContextLinkGetsNofollow() {
+		$this->overrideConfigValue( MainConfigNames::NoFollowLinks, true );
+		$html = '<span class="ext-wikilambda-reference">'
+			. '<a href="https://example.org/source">Source</a>'
+			. '</span>';
+		$result = $this->sanitiseWithLinkRenderer( $html );
+		$this->assertStringContainsString(
+			'<a href="https://example.org/source" rel="nofollow">Source</a>', $result );
+	}
+
+	public function testStandardLinkGetsNofollow() {
+		$this->overrideConfigValue( MainConfigNames::NoFollowLinks, true );
+		$url = $this->localWikiUrl( 'Main_Page' );
+		$result = $this->sanitiseWithLinkRenderer( '<a href="' . $url . '">Home</a>' );
+		$this->assertStringContainsString( 'rel="nofollow"', $result );
+	}
+
+	public function testNoNofollowForExceptedDomain() {
+		$this->overrideConfigValues( [
+			MainConfigNames::NoFollowLinks => true,
+			MainConfigNames::NoFollowDomainExceptions => [ 'example.org' ],
+		] );
+		$html = '<span class="ext-wikilambda-reference">'
+			. '<a href="https://example.org/source">Source</a>'
+			. '</span>';
+		$result = $this->sanitiseWithLinkRenderer( $html );
+		$this->assertStringContainsString( '<a href="https://example.org/source">Source</a>', $result );
+	}
+
+	public function testNoNofollowWhenNoFollowLinksIsOff() {
+		$this->overrideConfigValue( MainConfigNames::NoFollowLinks, false );
+		$html = '<span class="ext-wikilambda-reference">'
+			. '<a href="https://example.org/source">Source</a>'
+			. '</span>';
+		$result = $this->sanitiseWithLinkRenderer( $html );
+		$this->assertStringNotContainsString( 'rel=', $result );
+	}
+
+	// ------------------------------------------------------------------
 	// Red-link (class="new") for local AW article links
 	// ------------------------------------------------------------------
 

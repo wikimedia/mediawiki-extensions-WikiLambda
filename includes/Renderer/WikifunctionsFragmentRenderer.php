@@ -13,6 +13,7 @@ namespace MediaWiki\Extension\WikiLambda\Renderer;
 
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
+use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\User\UserFactory;
 use Psr\Log\LoggerInterface;
@@ -23,7 +24,8 @@ class WikifunctionsFragmentRenderer {
 		private readonly LoggerInterface $logger,
 		private readonly UserFactory $userFactory,
 		private readonly Config $config,
-		private readonly WikifunctionsFragmentImageRenderer $imageRenderer
+		private readonly WikifunctionsFragmentImageRenderer $imageRenderer,
+		private readonly LinkRenderer $linkRenderer
 	) {
 	}
 
@@ -65,7 +67,8 @@ class WikifunctionsFragmentRenderer {
 			$blockedDomains,
 			$spamCheckUser,
 			$this->imageRenderer,
-			$logContext
+			$logContext,
+			$this->linkRenderer
 		);
 	}
 

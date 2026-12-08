@@ -16,6 +16,7 @@ use MediaWiki\Extension\SpamBlacklist\BaseBlacklist;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\MockSiteMatrix;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
 use MediaWiki\Html\Html;
+use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Sanitizer;
@@ -68,6 +69,8 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 	 *   elements, or null to drop them (e.g. when image support is unavailable)
 	 * @param array $logContext Log context identifying what produced this fragment, e.g. the
 	 *   calling function and page. Empty when the caller knows nothing.
+	 * @param LinkRenderer|null $linkRenderer Gives allowed links the same rel as wikitext
+	 *   ($wgNoFollowLinks); null adds no rel
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -76,7 +79,8 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 		private readonly array $blockedDomains = [],
 		private readonly ?User $spamCheckUser = null,
 		private readonly ?WikifunctionsFragmentImageRenderer $imageRenderer = null,
-		private readonly array $logContext = []
+		private readonly array $logContext = [],
+		private readonly ?LinkRenderer $linkRenderer = null
 	) {
 		$this->nextHandler = new Dispatcher( new TreeBuilder( $serializer, [
 			'ignoreErrors' => true,
@@ -372,7 +376,7 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 				'allowReason' => 'reference-context',
 			]
 		);
-		return [ true, [ 'href' => $href ] ];
+		return [ true, $this->addRel( [ 'href' => $href ], $href ) ];
 	}
 
 	/**
@@ -405,7 +409,7 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 			if ( $this->isEmptyAbstractArticle( $parsedLink ) ) {
 				$attrs['class'] = 'new';
 			}
-			return [ true, $attrs ];
+			return [ true, $this->addRel( $attrs, $href ) ];
 		}
 
 		$this->logger->info(
@@ -418,6 +422,24 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 			]
 		);
 		return [ false, [] ];
+	}
+
+	/**
+	 * Add the rel attribute that wikitext gives the same external link.
+	 *
+	 * No page title is passed: the sanitiser also runs from the API, where there is none,
+	 * so $wgNoFollowNsExceptions does not apply.
+	 *
+	 * @param array $attrs
+	 * @param string $href
+	 * @return array
+	 */
+	private function addRel( array $attrs, string $href ): array {
+		$rel = $this->linkRenderer?->getExternalLinkRel( $href );
+		if ( $rel !== null ) {
+			$attrs['rel'] = $rel;
+		}
+		return $attrs;
 	}
 
 	/**
@@ -570,6 +592,7 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 	 *   or null to drop <ext-wikilambda-image> elements
 	 * @param array $logContext Log context identifying what produced this fragment, e.g. the
 	 *   calling function and page. Empty when the caller knows nothing.
+	 * @param LinkRenderer|null $linkRenderer Gives allowed links the same rel as wikitext; null adds none
 	 * @return string
 	 */
 	public static function sanitiseHtmlFragment(
@@ -578,14 +601,16 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 		array $blockedDomains = [],
 		?User $spamCheckUser = null,
 		?WikifunctionsFragmentImageRenderer $imageRenderer = null,
-		array $logContext = []
+		array $logContext = [],
+		?LinkRenderer $linkRenderer = null
 	): string {
 		// Use RemexHtml to tokenize $text and remove the barred tags
 
 		$serializer = new RemexSerializer( new RemexCompatFormatter );
 
 		$handler = new WikifunctionsSanitiserTokenHandler(
-			$logger, $serializer, $text, $blockedDomains, $spamCheckUser, $imageRenderer, $logContext
+			$logger, $serializer, $text, $blockedDomains, $spamCheckUser, $imageRenderer, $logContext,
+			$linkRenderer
 		);
 		$tokenizer = new RemexTokenizer(
 			$handler,

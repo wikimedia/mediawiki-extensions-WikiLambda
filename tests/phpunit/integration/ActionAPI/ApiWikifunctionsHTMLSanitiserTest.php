@@ -91,21 +91,21 @@ class ApiWikifunctionsHTMLSanitiserTest extends WikiLambdaApiTestCase {
 		// Test links to wgServer
 		yield 'Links to current server are allowed (relative protocol)' => [
 			'<a href="//this.wikifunctions.mock/foo">Allowed link with relative protocol!</a>',
-			'<a href="//this.wikifunctions.mock/foo">Allowed link with relative protocol!</a>',
+			'<a href="//this.wikifunctions.mock/foo" rel="nofollow">Allowed link with relative protocol!</a>',
 		];
 		yield 'Links to current server are allowed (specific protocol)' => [
 			'<a href="https://this.wikifunctions.mock/foo">Allowed link with https!</a>',
-			'<a href="https://this.wikifunctions.mock/foo">Allowed link with https!</a>',
+			'<a href="https://this.wikifunctions.mock/foo" rel="nofollow">Allowed link with https!</a>',
 		];
 
 		// Test links to wgCanonicalServer
 		yield 'Links to canonical server are allowed (relative protocol)' => [
 			'<a href="//canonical.wikifunctions.mock/foo">Allowed link with relative protocol!</a>',
-			'<a href="//canonical.wikifunctions.mock/foo">Allowed link with relative protocol!</a>',
+			'<a href="//canonical.wikifunctions.mock/foo" rel="nofollow">Allowed link with relative protocol!</a>',
 		];
 		yield 'Links to canonical server are allowed (specific protocol)' => [
 			'<a href="http://canonical.wikifunctions.mock/foo">Allowed link with http!</a>',
-			'<a href="http://canonical.wikifunctions.mock/foo">Allowed link with http!</a>',
+			'<a href="http://canonical.wikifunctions.mock/foo" rel="nofollow">Allowed link with http!</a>',
 		];
 
 		// Links inside ext-wikilambda-reference context elements pass the sanitiser allowlist.
@@ -114,17 +114,20 @@ class ApiWikifunctionsHTMLSanitiserTest extends WikiLambdaApiTestCase {
 		// See WikifunctionsSanitiserTokenHandlerTest for the blocked-domain code path.
 		yield 'Links in reference span context are allowed' => [
 			'<span class="ext-wikilambda-reference"><a href="https://example.org/source">Source</a></span>',
-			'<span class="ext-wikilambda-reference"><a href="https://example.org/source">Source</a></span>',
+			'<span class="ext-wikilambda-reference">'
+				. '<a href="https://example.org/source" rel="nofollow">Source</a></span>',
 		];
 
 		yield 'Links in reference sup context are allowed' => [
 			'<sup class="ext-wikilambda-reference"><a href="https://example.org/ref">Reference</a></sup>',
-			'<sup class="ext-wikilambda-reference"><a href="https://example.org/ref">Reference</a></sup>',
+			'<sup class="ext-wikilambda-reference">'
+				. '<a href="https://example.org/ref" rel="nofollow">Reference</a></sup>',
 		];
 
 		yield 'Links in reference div context are allowed' => [
 			'<div class="ext-wikilambda-reference"><a href="https://example.org/ref">Reference</a></div>',
-			'<div class="ext-wikilambda-reference"><a href="https://example.org/ref">Reference</a></div>',
+			'<div class="ext-wikilambda-reference">'
+				. '<a href="https://example.org/ref" rel="nofollow">Reference</a></div>',
 		];
 
 		yield 'External links outside reference context are still prohibited' => [
@@ -137,21 +140,21 @@ class ApiWikifunctionsHTMLSanitiserTest extends WikiLambdaApiTestCase {
 			// Test links to SiteMatrix language sites
 			yield 'Links to allowed language wiki (relative protocol)' => [
 				'<a href="//es.wiktionary.mock/foo">Allowed es.wiktionary link!</a>',
-				'<a href="//es.wiktionary.mock/foo">Allowed es.wiktionary link!</a>',
+				'<a href="//es.wiktionary.mock/foo" rel="nofollow">Allowed es.wiktionary link!</a>',
 			];
 			yield 'Links to allowed language wiki (specific protocol)' => [
 				'<a href="https://dag.wikipedia.mock/foo">Allowed dag.wikipedia link!</a>',
-				'<a href="https://dag.wikipedia.mock/foo">Allowed dag.wikipedia link!</a>',
+				'<a href="https://dag.wikipedia.mock/foo" rel="nofollow">Allowed dag.wikipedia link!</a>',
 			];
 
 			// Test links to SiteMatrix multilingual sites
 			yield 'Links to allowed special wiki (relative protocol)' => [
 				'<a href="//test.wikimedia.mock/foo">Allowed test.wikimedia link!</a>',
-				'<a href="//test.wikimedia.mock/foo">Allowed test.wikimedia link!</a>',
+				'<a href="//test.wikimedia.mock/foo" rel="nofollow">Allowed test.wikimedia link!</a>',
 			];
 			yield 'Links to allowed special wiki (specific protocol)' => [
 				'<a href="https://meta.wikimedia.mock/foo">Allowed meta.wikimedia link!</a>',
-				'<a href="https://meta.wikimedia.mock/foo">Allowed meta.wikimedia link!</a>',
+				'<a href="https://meta.wikimedia.mock/foo" rel="nofollow">Allowed meta.wikimedia link!</a>',
 			];
 		}
 	}

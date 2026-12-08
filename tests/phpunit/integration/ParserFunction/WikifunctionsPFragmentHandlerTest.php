@@ -468,7 +468,7 @@ class WikifunctionsPFragmentHandlerTest extends WikiLambdaClientIntegrationTestC
 			$html
 		);
 		$this->assertStringContainsString(
-			'<a href="' . $mainConfig->get( MainConfigNames::Server ) . '">A local link</a>',
+			'<a href="' . $mainConfig->get( MainConfigNames::Server ) . '" rel="nofollow">A local link</a>',
 			$html
 		);
 		$this->assertStringContainsString(
@@ -482,19 +482,19 @@ class WikifunctionsPFragmentHandlerTest extends WikiLambdaClientIntegrationTestC
 		$normalisedTagSpacingHtml = preg_replace( '/>\s+</', '><', $html ) ?? $html;
 		$this->assertStringContainsString(
 			'<span class="ext-wikilambda-reference">' .
-				'<a href="https://www.google.com/ref-span">Reference span link</a>' .
+				'<a href="https://www.google.com/ref-span" rel="nofollow">Reference span link</a>' .
 			'</span>',
 			$normalisedTagSpacingHtml
 		);
 		$this->assertStringContainsString(
 			'<sup class="ext-wikilambda-reference">' .
-				'<a href="https://www.google.com/ref-sup">Reference sup link</a>' .
+				'<a href="https://www.google.com/ref-sup" rel="nofollow">Reference sup link</a>' .
 			'</sup>',
 			$normalisedTagSpacingHtml
 		);
 		$this->assertStringContainsString(
 			'<div class="ext-wikilambda-reference">' .
-				'<a href="https://www.google.com/ref-div">Reference div link</a>' .
+				'<a href="https://www.google.com/ref-div" rel="nofollow">Reference div link</a>' .
 			'</div>',
 			$normalisedTagSpacingHtml
 		);
