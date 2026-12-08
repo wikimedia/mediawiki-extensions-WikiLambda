@@ -2,7 +2,8 @@
 	"@metadata": {
 		"authors": [
 			"Ashay vb",
-			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ"
+			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ",
+			"Srf123"
 		]
 	},
 	"wikilambda-about-widget-aliases-caption": "ಪ್ರತಿ ಅಲಿಯಾಸ್ ನಂತರ ರಿಟರ್ನ್ ↵ ಒತ್ತಿರಿ.",
@@ -10,6 +11,8 @@
 	"wikilambda-argument-reference-selector-placeholder": "ವಾದವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
 	"wikilambda-reference": "ಉಲ್ಲೇಖ",
 	"wikilambda-savenew": "ಉಳಿಸಿ",
+	"wikilambda-special-listduplicateobjectlabels-language": "ಭಾಷೆ",
+	"wikilambda-summarylabel": "ಸಾರಾಂಶ:",
 	"wikilambda-ztester-missing-call-function": "ಕರೆ ಖಾಲಿಯಾಗಿದೆ. ದಯವಿಟ್ಟು ಕಾರ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
 	"wikilambda-ztester-missing-validation-function": "ಫಲಿತಾಂಶದ ಮೌಲ್ಯೀಕರಣವು ಖಾಲಿಯಾಗಿದೆ. ದಯವಿಟ್ಟು ಕಾರ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
 }
