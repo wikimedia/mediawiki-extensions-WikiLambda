@@ -1,0 +1,14 @@
+{
+	"@metadata": {
+		"authors": [
+			"Eleassar"
+		]
+	},
+	"apierror-abstractwiki_run_fragment-rate-limited": "Wikifunkcije so zavrnile zahtevek, ker je bilo hkrati poslanih preveč zahtevkov. Poskusite znova pozneje.",
+	"apierror-abstractwiki_removal_reasons-not-enabled": "Razlogov za odstranitev članka ni mogoče ohraniti: ta viki ne prikazuje člankov Abstraktne Wikipedije.",
+	"apihelp-abstractwiki_removal_reasons-summary": "Razloge, zakaj uporabnik odstrani članek s seznama člankov, ki prikazujejo povzetek vsebine Wikipedije, hrani, dokler uporabnik ne shrani seznama. Shranjevanje jih nato doda v dnevnik odstranitve.",
+	"apihelp-abstractwiki_removal_reasons-param-titles": "Naslovi članka, kot jih vsebuje seznam.",
+	"apihelp-abstractwiki_removal_reasons-param-reasons": "Razlogi za odstranitev.",
+	"apihelp-abstractwiki_removal_reasons-param-other": "Kaj je uporabnik napisal kot »drug« razlog. To postane komentar vnosa v dnevniku.",
+	"apihelp-abstractwiki_removal_reasons-example": "Navedba dveh razlogov za odstranitev članka Douglas Adams."
+}

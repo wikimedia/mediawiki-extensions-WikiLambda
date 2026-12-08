@@ -24,6 +24,7 @@
 	"apierror-abstractwiki_run_fragment-fresh-not-enabled": "Lama soo bandhigi karo jajabyada nuxurka Abstract Wikipedia iyadoo la adeegsanayo xogtii ugu dambaysay: astaantan lama hawlgelin.",
 	"apierror-abstractwiki_run_fragment-not-enabled": "Lama soo bandhigi karo qaybaha nuxurka Abstract Wikipedia: sifadan lama hawlgelin.",
 	"apierror-abstractwiki_run_fragment-returned-zerror": "Wikifunctions waxay soo celisay jawaab fashilantay: $1",
+	"apierror-abstractwiki_run_fragment-rate-limited": "Wikifunctions way diiday codsiga sababtoo ah codsiyo aad u badan ayaa isku mar la diray. Fadlan mar kale isku day goor dambe.",
 	"apierror-abstractwiki_run_fragment-service-unavailable": "Adeegga soo bandhigista si ku meel gaar ah looma heli karo. Fadlan isku day mar kale goor dambe.",
 	"apierror-abstractwiki_run_fragment-unknown-error": "Lama soo bandhigi karo qaybtan sababo la xiriira qalad aan la garanayn.",
 	"apihelp-abstractwiki_run_fragment-summary": "Soo bandhig qayb nuxur ah oo Abstract Wikipedia ah oo loogu talagalay Aqoonsiga Shayga Wikidata, Zid-ka luqadda iyo taariikhda la bixiyay",
@@ -34,5 +35,11 @@
 	"apihelp-abstractwiki_run_fragment-param-fragment": "JSON-ka isku-dhafka qaybta. Waa inuu noqdaa ZObject sax ah oo uu soo saaraa walax nooca Z89/qayb HTML ah",
 	"apihelp-abstractwiki_run_fragment-param-fresh": "In jajabka mar kale lagu soo bandhigo xogtii ugu dambaysay, iyadoo laga gudbayo jajabka kaydsan iyo kaydadka Wikifunctions. Waxay u baahan tahay oggolaanshaha codsashada natiijooyin cusub, kaas oo xaddidan tirada codsiyada, codsi POST ah iyo calaamad CSRF ah, mar walbana si toos ah ayuu u dhacaa.",
 	"apihelp-abstractwiki_run_fragment-example-literal-html": "Ku socodsii qayb leh walax HTML ah oo sugan",
-	"apihelp-abstractwiki_run_fragment-example-composition": "Ku socodsii qayb leh isku dhis isticmaala doodaha qid iyo luuqad"
+	"apihelp-abstractwiki_run_fragment-example-composition": "Ku socodsii qayb leh isku dhis isticmaala doodaha qid iyo luuqad",
+	"apierror-abstractwiki_removal_reasons-not-enabled": "Lama kaydin karo sababaha maqaalka looga saarayo: wikigani ma soo bandhigo maqaallada Abstract Wikipedia.",
+	"apihelp-abstractwiki_removal_reasons-summary": "Sababaha uu isticmaaluhu maqaalka uga saarayo liiska maqaallada muujiya nuxurka Abstract Wikipedia ku hay ilaa isticmaaluhu kaydiyo liiska. Markaas kaydintu waxay sababaha ku darsanaysaa diiwaanka gelitaanka tirtirista.",
+	"apihelp-abstractwiki_removal_reasons-param-titles": "Cinwaannada maqaallada sida ay liiska ugu qoran yihiin.",
+	"apihelp-abstractwiki_removal_reasons-param-reasons": "Sababaha saarista.",
+	"apihelp-abstractwiki_removal_reasons-param-other": "Waxa isticmaaluhu ku qoray sababta \"kale\". Waxay noqonaysaa faallada gelitaanka diiwaanka.",
+	"apihelp-abstractwiki_removal_reasons-example": "Sheeg laba sababood oo loo tirtirayo maqaalka Douglas Adams."
 }

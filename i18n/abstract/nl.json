@@ -69,7 +69,7 @@
 	"wikilambda-abstract-preview-fragment-pending": "In behandeling",
 	"wikilambda-abstract-preview-fragment-replicate": "Details in Wikifunctions bekijken",
 	"wikilambda-abstract-preview-fragment-retry": "Opnieuw proberen",
-	"wikilambda-abstract-preview-fragment-unavailable": "De renderingdienst is momenteel bezet. Het wordt over {{PLURAL:$1| $1 minuut|$1 minuten}} opnieuw geprobeerd.",
+	"wikilambda-abstract-preview-fragment-unavailable": "Dit fragment is nog niet beschikbaar. Er wordt over $1 {{PLURAL:$1|minuut|minuten}} opnieuw op gecontroleerd.",
 	"wikilambda-abstract-preview-in-language": "Gegenereerde tekst",
 	"wikilambda-abstract-renderedwith": "Deze pagina is gegenereerd vanuit [[meta:Special:MyLanguage/Abstract Wikipedia|Abstract Wikipedia]].",
 	"wikilambda-abstract-search-no-article": "– Nog geen pagina",
