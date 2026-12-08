@@ -63,7 +63,7 @@
 		<cdx-dialog
 			:open="showExamplesDialog"
 			:title="i18n( 'wikilambda-string-renderer-examples-title' ).text()"
-			:close-button-label="i18n( 'wikilamda-dialog-close' ).text()"
+			:close-button-label="i18n( 'wikilambda-dialog-close' ).text()"
 			:use-close-button="true"
 			@update:open="showExamplesDialog = false"
 		>
