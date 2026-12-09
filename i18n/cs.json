@@ -592,6 +592,7 @@
 	"wikilambda-tester-refresh": "Obnovit",
 	"wikilambda-tester-results-current-implementation": "Aktuální implementace",
 	"wikilambda-tester-results-current-test": "Aktuální test",
+	"wikilambda-tester-results-percentage-label": "Celkem úspěšných testů",
 	"wikilambda-tester-results-title": "Výsledky testů",
 	"wikilambda-tester-run-tester": "Spustit test",
 	"wikilambda-tester-run-testers": "Spustit všechny testy",
