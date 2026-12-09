@@ -3,7 +3,8 @@
 		"authors": [
 			"Amire80",
 			"Genoveva Galarza",
-			"James D. Forrester"
+			"James D. Forrester",
+			"Mormegil"
 		]
 	},
 	"action-wikilambda-abstract-create": "{{doc-action|wikilambda-abstract-create}}",
@@ -74,7 +75,7 @@
 	"wikilambda-abstract-log-action-optin": "Log entry shown when a user opts in a local article to displaying the Abstract Wikipedia view.\n\nParameters:\n* $1 - Reference to the user page\n* $2 - The username (for determining the gender)\n* $3 - Reference to the page\n* $4 - Reference to the Abstract Wikipedia article",
 	"wikilambda-abstract-log-action-optin-redirect": "Log entry shown when a user opts in a local article redirect to displaying the Abstract Wikipedia view.\n\nParameters:\n* $1 - Reference to the user page\n* $2 - The username (for determining the gender)\n* $3 - Reference to the page\n* $4 - Reference to the Abstract Wikipedia article\n* $5 - Reference to the primary article",
 	"wikilambda-abstract-log-action-optout": "Log entry shown when a user opts out a local article from displaying the Abstract Wikipedia view.\n\nParameters:\n* $1 - Reference to the user page\n* $2 - The username (for determining the gender)\n* $3 - Reference to the page\n* $4 - Reference to the Abstract Wikipedia article",
-	"wikilambda-abstract-log-action-optout-reasons": "Log entry shown when a user opts out a local article from displaying the Abstract Wikipedia view, and gives the reasons why. Anything the user wrote for the \"Other\" reason follows as the comment of the log entry.\n\nParameters:\n* $1 - Reference to the user page\n* $2 - The username (for determining the gender)\n* $3 - Reference to the page\n* $4 - Reference to the Abstract Wikipedia article\n* $6 - Comma-separated list of the reasons, each one of the {{msg-mw|wikilambda-abstract-removal-reason-inaccurate}} messages and the ones after it\n* $7 - The number of reasons, for PLURAL",
+	"wikilambda-abstract-log-action-optout-reasons": "Log entry shown when a user opts out a local article from displaying the Abstract Wikipedia view, and gives the reasons why. (Cf. {{msg-mw|wikilambda-abstract-log-action-optout}} for the version without reasons.) Anything the user wrote for the \"Other\" reason follows as the comment of the log entry.\n\nParameters:\n* $1 - Reference to the user page\n* $2 - The username (for determining the gender)\n* $3 - Reference to the page\n* $4 - Reference to the Abstract Wikipedia article\n* $6 - Comma-separated list of the reasons, each one of the {{msg-mw|wikilambda-abstract-removal-reason-inaccurate}} messages and the ones after it\n* $7 - The number of reasons, for PLURAL",
 	"wikilambda-abstract-log-name": "Title of the Abstract Wikipedia activity log page.",
 	"wikilambda-abstract-log-header": "Description of the Abstract Wikipedia activity log page.",
 	"wikilambda-abstract-removal-reason-inaccurate": "A reason that a user can give for removing an article from the list of articles that show Abstract Wikipedia content. Shown as a checkbox when the article is removed, and in the log entry {{msg-mw|wikilambda-abstract-log-action-optout-reasons}}.",

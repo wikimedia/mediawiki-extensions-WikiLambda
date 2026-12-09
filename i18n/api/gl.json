@@ -92,8 +92,6 @@
 	"apierror-wikilambda_perform_test-concurrency-limit": "Tes demasiadas chamadas a funcións executándose nestes intres. Executar unha proba cos últimos datos conta como una execución.",
 	"apierror-wikilambda_perform_test-fresh-one-pair": "Pódese solicitar un resultado da proba fresco para unha única implementación gardada e mais unha proba gardada de cada vez.",
 	"apierror-wikilambda_perform_test-function-unused": "Erro na proba realizada: o caso de proba non usa a función «$1».",
-	"apierror-wikilambda_perform_test-invalidimplementation": "Erro na proba realizada: «$1» non é unha implementación válida.",
-	"apierror-wikilambda_perform_test-invalidtester": "Erro na proba realizada: «$1» non é un caso de proba válido.",
 	"apierror-wikilambda_perform_test-nonfunction": "Erro na proba realizada: «$1» non é unha función.",
 	"apierror-wikilambda_perform_test-nonimplementation": "Erro na proba realizada: «$1» non é unha implementación.",
 	"apierror-wikilambda_perform_test-nontester": "Erro na proba realizada: «$1» non é un caso de proba.",

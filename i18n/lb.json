@@ -63,6 +63,7 @@
 	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-qid-placeholder": "Mam Numm oder der QID no engem Theema sichen",
 	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-qid-no-results": "Keng passend Wikidata-Elementer",
 	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-add-element-button-label": "En Artikel derbäisetzen",
+	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-button-label": "Artikel ewechhuelen",
 	"communityconfiguration-wikifunctionssuggestions-suggestedfunctions-label": "Recommandéiert Wikifunktiounen",
 	"communityconfiguration-wikifunctionssuggestions-suggestedfunctions-item-label": "Recommandéiert Wikifunktiounen $1",
 	"content-model-zobject": "WikiLambda-Objet",

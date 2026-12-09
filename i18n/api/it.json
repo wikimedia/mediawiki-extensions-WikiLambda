@@ -14,8 +14,6 @@
 	"apihelp-query+wikilambdaload_zlanguages-example-single": "Associa un singolo codice lingua (en) al suo ZLanguage ZID.",
 	"apihelp-query+wikilambdaload_zlanguages-example-multiple": "Associa più codici lingua (en, es, fr) ai rispettivi ZID ZLanguage in un'unica richiesta.",
 	"apihelp-wikilambda_edit-summary": "Crea o modifica uno ZObject.",
-	"apierror-wikilambda_perform_test-invalidimplementation": "Errore nell'esecuzione del test: '$1' non è un'implementazione valida.",
-	"apierror-wikilambda_perform_test-invalidtester": "Errore nell'esecuzione del test: '$1' non è un caso di test valido.",
 	"apierror-wikilambda_perform_test-nonfunction": "Errore nell'esecuzione del test: '$1' non è una funzione.",
 	"apierror-wikilambda_perform_test-nonimplementation": "Errore nell'esecuzione del test: '$1' non è un'implementazione.",
 	"apierror-wikilambda_perform_test-nontester": "Errore nell'esecuzione del test: '$1' non è un caso di test.",

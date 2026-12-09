@@ -92,8 +92,6 @@
 	"apierror-wikilambda_perform_test-concurrency-limit": "Te ghe masa ciamade a funsion in corso al momento. Ezeguir na prova coi dati pì resenti el conta cofà una.",
 	"apierror-wikilambda_perform_test-fresh-one-pair": "Se połe domandar un rizultato de prova novo soło par na inplementasion salvà e na prova salvà a ła volta.",
 	"apierror-wikilambda_perform_test-function-unused": "Eror de ezecusion de ła prova: el caxo de prova no’l dopara ła funsion «$1».",
-	"apierror-wikilambda_perform_test-invalidimplementation": "Eror de ezecusion de ła prova: «$1» no ła xe na inplementasion vàłida.",
-	"apierror-wikilambda_perform_test-invalidtester": "Eror de ezecusion de ła prova: «$1» no’l xe un caxo de prova vàłido.",
 	"apierror-wikilambda_perform_test-nonfunction": "Eror de ezecusion de ła prova: «$1» no ła xe na funsion.",
 	"apierror-wikilambda_perform_test-nonimplementation": "Eror de ezecusion de ła prova: «$1» no ła xe na inplementasion.",
 	"apierror-wikilambda_perform_test-nontester": "Eror de ezecusion de ła prova: «$1» no’l xe un caxo de prova.",

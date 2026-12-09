@@ -92,8 +92,6 @@
 	"apierror-wikilambda_perform_test-concurrency-limit": "Hadda waxaad haysaa wicitaanno hawleed aad u badan oo socda. Tijaabinta xogtii ugu dambaysay waxay ku xisaabtamaysaa hal wicitaan.",
 	"apierror-wikilambda_perform_test-fresh-one-pair": "Natiijo tijaabo oo cusub waxaa la codsan karaa oo keliya hal hirgelin oo kaydsan iyo hal tijaabo oo kaydsan markiiba.",
 	"apierror-wikilambda_perform_test-function-unused": "Khalad tijaabinta: kiiska tijaabadu ma adeegsanayo hawsha '$1'.",
-	"apierror-wikilambda_perform_test-invalidimplementation": "Khalad tijaabinta: '$1' ma aha hirgelin sax ah.",
-	"apierror-wikilambda_perform_test-invalidtester": "Khalad tijaabinta: '$1' ma aha kiis tijaabo oo sax ah.",
 	"apierror-wikilambda_perform_test-nonfunction": "Khalad tijaabinta: '$1' ma aha hawl.",
 	"apierror-wikilambda_perform_test-nonimplementation": "Khalad tijaabinta: '$1' ma aha hirgelin.",
 	"apierror-wikilambda_perform_test-nontester": "Khalad tijaabinta: '$1' ma aha kiis tijaabo.",

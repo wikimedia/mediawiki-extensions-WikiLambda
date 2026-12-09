@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"PanWor"
+		]
+	},
+	"apihelp-abstractwiki_removal_reasons-param-reasons": "Powody usunięcia.",
+	"apihelp-abstractwiki_removal_reasons-example": "Podaj dwa powody, dla których chcesz usunąć artykuł „Douglas Adams”."
+}

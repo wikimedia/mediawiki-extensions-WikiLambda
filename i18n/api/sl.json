@@ -67,8 +67,6 @@
 	"apierror-wikilambda_perform_test-concurrency-limit": "Trenutno se izvaja preveč klicev funkcij. Izvajanje testa z najnovejšimi podatki se šteje kot en klic.",
 	"apierror-wikilambda_perform_test-fresh-one-pair": "Svež rezultat testa je mogoče zahtevati samo za eno shranjeno implementacijo in en shranjen test hkrati.",
 	"apierror-wikilambda_perform_test-function-unused": "Napaka pri izvedbi preizkusa: testni primer ne uporablja funkcije »$1«.",
-	"apierror-wikilambda_perform_test-invalidimplementation": "Napaka pri izvedbi preizkusa: »$1« ni veljavna implementacija.",
-	"apierror-wikilambda_perform_test-invalidtester": "Napaka pri izvedbi preikzusa: »$1« ni veljaven testni primer.",
 	"apierror-wikilambda_perform_test-nonfunction": "Napaka pri izvedbi preizkusa: »$1« ni funkcija.",
 	"apierror-wikilambda_perform_test-nonimplementation": "Napaka pri izvedbi preizkusa: »$1« ni implementacija.",
 	"apierror-wikilambda_perform_test-nontester": "Napaka pri izvedbi preizkusa: »$1« ni preizkusni primer.",
