@@ -541,6 +541,7 @@
 	"wikilambda-object-selector-suggested-languages": "Title of the suggested languages section in the Object Selector",
 	"wikilambda-object-selector-suggested-types": "Title of the suggested types section in the Object Selector",
 	"wikilambda-optional": "Word used to inform the user that a given input is optional",
+	"wikilambda-page-title-copy-identifier": "Accessible label for screen readers for the identifier in the page heading, which copies itself to the clipboard when activated. Keep $1 in the label, because it is the visible text of the button.\n\nParams:\n* $1 – The identifier shown in the heading, e.g. a ZID such as Z801 or a Wikidata item ID such as Q42.",
 	"wikilambda-parser-unexpected-result-error": "Error message for the string parser Function returning an unexpected Type as a result\n\nParams:\n* $1 – The Wikifunctions Function that is the string parser for the given Type.\n\n{{Doc-wikilambda}}",
 	"wikilambda-parser-unknown-error": "Error message for the string parser Function returning an unknown error\n\nParams:\n* $1 – The Wikifunctions Function that is the string parser for the given Type.\n\n{{Doc-wikilambda}}",
 	"wikilambda-persistentzobject-contents": "Label for the heading of the contents of a ZObject page\n\n{{Identical|Content}}",

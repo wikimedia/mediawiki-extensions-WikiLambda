@@ -89,15 +89,48 @@ describe( 'useClipboardManager', () => {
 			document.body.removeChild( testElement );
 		} );
 
-		it( 'does not copy when pressing non-Enter key', () => {
+		it( 'copies text when pressing Space, without scrolling the page', async () => {
+			const testElement = document.createElement( 'div' );
+			testElement.className = 'test-copyable';
+			testElement.textContent = 'Press Space';
+			document.body.appendChild( testElement );
+
+			const spaceEvent = new KeyboardEvent( 'keydown', { key: ' ', bubbles: true, cancelable: true } );
+			testElement.dispatchEvent( spaceEvent );
+			expect( spaceEvent.defaultPrevented ).toBe( true );
+			await waitFor( () => {
+				expect( navigator.clipboard.writeText ).toHaveBeenCalledWith( 'Press Space' );
+			} );
+
+			document.body.removeChild( testElement );
+		} );
+
+		it( 'does not scroll the page when pressing Space again while showing "Copied!"', () => {
+			const testElement = document.createElement( 'div' );
+			testElement.className = 'test-copyable';
+			testElement.textContent = 'Already Copied';
+			testElement.setAttribute( 'data-copied', 'true' );
+			document.body.appendChild( testElement );
+
+			const spaceEvent = new KeyboardEvent( 'keydown', { key: ' ', bubbles: true, cancelable: true } );
+			testElement.dispatchEvent( spaceEvent );
+
+			expect( spaceEvent.defaultPrevented ).toBe( true );
+			expect( navigator.clipboard.writeText ).not.toHaveBeenCalled();
+
+			document.body.removeChild( testElement );
+		} );
+
+		it( 'does not copy when pressing a key other than Enter or Space', () => {
 			const testElement = document.createElement( 'div' );
 			testElement.className = 'test-copyable';
 			testElement.textContent = 'Press Escape';
 			document.body.appendChild( testElement );
 
-			const escapeEvent = new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true } );
+			const escapeEvent = new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true, cancelable: true } );
 			testElement.dispatchEvent( escapeEvent );
 
+			expect( escapeEvent.defaultPrevented ).toBe( false );
 			expect( navigator.clipboard.writeText ).not.toHaveBeenCalled();
 
 			document.body.removeChild( testElement );
@@ -146,6 +179,30 @@ describe( 'useClipboardManager', () => {
 			await waitFor( () => {
 				expect( testElement.innerText ).toBe( 'Original Text' );
 				expect( testElement.hasAttribute( 'data-copied' ) ).toBe( false );
+			} );
+
+			document.body.removeChild( testElement );
+		} );
+	} );
+
+	describe( 'copy announcement', () => {
+		it( 'announces the copied value, then clears the announcement after 2 seconds', async () => {
+			const testElement = document.createElement( 'div' );
+			testElement.className = 'test-copyable';
+			testElement.textContent = 'Z801';
+			document.body.appendChild( testElement );
+
+			expect( clipboardManager.copyAnnouncement.value ).toBe( '' );
+
+			testElement.click();
+			await waitFor( () => {
+				expect( clipboardManager.copyAnnouncement.value ).toBe( 'Copied Z801 to clipboard' );
+			} );
+
+			vi.advanceTimersByTime( 2000 );
+
+			await waitFor( () => {
+				expect( clipboardManager.copyAnnouncement.value ).toBe( '' );
 			} );
 
 			document.body.removeChild( testElement );

@@ -55,6 +55,7 @@ function createJQueryAbstractCreateTitleMocks( hasQidSpan = false ) {
 
 	const $qidSpan = {
 		text: vi.fn().mockReturnThis(),
+		attr: vi.fn().mockReturnThis(),
 		length: hasQidSpan ? 1 : 0
 	};
 

@@ -96,9 +96,10 @@ describe( 'usePageTitle', () => {
 
 			expect( $titleSpan.text ).toHaveBeenCalledWith( 'Create a New Abstract Article for Douglas Adams' );
 			expect( $newSpan.addClass ).toHaveBeenCalledWith( 'ext-wikilambda-editpage-header__qid' );
-			expect( $newSpan.attr ).toHaveBeenCalledWith( { role: 'button', tabindex: '0', 'aria-live': 'polite' } );
+			expect( $newSpan.attr ).toHaveBeenCalledWith( { role: 'button', tabindex: '0' } );
 			expect( $wrapper.append ).toHaveBeenCalled();
 			expect( $newSpan.text ).toHaveBeenCalledWith( 'Q42' );
+			expect( $newSpan.attr ).toHaveBeenCalledWith( 'aria-label', 'Copy Q42 to clipboard' );
 		} );
 
 		it( 'reuses existing QID chip span when already present', () => {
@@ -109,6 +110,7 @@ describe( 'usePageTitle', () => {
 			expect( $titleSpan.text ).toHaveBeenCalledWith( 'Create a New Abstract Article for Douglas Adams' );
 			expect( $wrapper.append ).not.toHaveBeenCalled();
 			expect( $qidSpan.text ).toHaveBeenCalledWith( 'Q42' );
+			expect( $qidSpan.attr ).toHaveBeenCalledWith( 'aria-label', 'Copy Q42 to clipboard' );
 		} );
 
 		it( 'uses qid as title parameter when no label is provided', () => {

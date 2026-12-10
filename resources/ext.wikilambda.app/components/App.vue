@@ -7,6 +7,7 @@
 <template>
 	<div id="ext-wikilambda-app" class="ext-wikilambda-app">
 		<cdx-toast-container></cdx-toast-container>
+		<span class="ext-wikilambda-app__copy-status" aria-live="polite">{{ copyAnnouncement }}</span>
 		<template v-if="isInitialized && isAppSetup">
 			<!-- Append wl- prefix to the router current view, to help reference component correctly -->
 			<component :is="`wl-${ getCurrentView }`"></component>
@@ -63,7 +64,7 @@ module.exports = exports = defineComponent( {
 
 		// Initialization
 		// Set up global clipboard manager for copyable elements
-		useClipboardManager( {
+		const { copyAnnouncement } = useClipboardManager( {
 			classNames: [
 				'ext-wikilambda-viewpage-header__zid',
 				'ext-wikilambda-editpage-header__zid',
@@ -133,6 +134,7 @@ module.exports = exports = defineComponent( {
 			getCurrentView,
 			isInitialized,
 			// Other data
+			copyAnnouncement,
 			hasError,
 			i18n,
 			isAppSetup
@@ -142,5 +144,11 @@ module.exports = exports = defineComponent( {
 </script>
 
 <style lang="less">
+@import 'mediawiki.mixins.less';
+
 // No-JS messages are now in <noscript> tags, so no CSS hiding needed
+
+.ext-wikilambda-app__copy-status {
+	.mixin-screen-reader-text();
+}
 </style>

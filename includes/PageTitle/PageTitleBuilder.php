@@ -29,12 +29,14 @@ class PageTitleBuilder {
 	 * @param string $wrapperClass The page-title wrapper BEM block
 	 * @param string $identifierType Identifier type ('qid' or 'zid')
 	 * @param string $value Identifier value to display (e.g. 'Z123' or 'Q42')
+	 * @param string $langCode Language for the accessible label
 	 * @return string
 	 */
 	private static function createCopyableIdentifierSpan(
 		string $wrapperClass,
 		string $identifierType,
-		string $value
+		string $value,
+		string $langCode
 	): string {
 		$class = $wrapperClass . '__' . $identifierType;
 		return Html::element(
@@ -43,7 +45,8 @@ class PageTitleBuilder {
 				'class' => $class,
 				'role' => 'button',
 				'tabindex' => '0',
-				'aria-live' => 'polite'
+				'aria-label' => wfMessage( 'wikilambda-page-title-copy-identifier' )
+					->inLanguage( $langCode )->params( $value )->text()
 			],
 			$value
 		);
@@ -107,6 +110,7 @@ class PageTitleBuilder {
 	 * @param string $wrapperClass
 	 * @param string $titleHtml
 	 * @param string $identifierValue
+	 * @param string $userLangCode
 	 * @param string|null $subtitleHtml
 	 * @param array $wrapperAttrs
 	 * @return string
@@ -115,13 +119,14 @@ class PageTitleBuilder {
 		string $wrapperClass,
 		string $titleHtml,
 		string $identifierValue,
+		string $userLangCode,
 		?string $subtitleHtml,
 		array $wrapperAttrs = []
 	): string {
 		$wrapperAttrs['class'] = $wrapperClass;
 
 		$html = $titleHtml;
-		$html .= ' ' . self::createCopyableIdentifierSpan( $wrapperClass, 'zid', $identifierValue );
+		$html .= ' ' . self::createCopyableIdentifierSpan( $wrapperClass, 'zid', $identifierValue, $userLangCode );
 		if ( $subtitleHtml !== null ) {
 			$html .= $subtitleHtml;
 		}
@@ -209,6 +214,7 @@ class PageTitleBuilder {
 			self::VIEW_HEADER_CLASS,
 			$titleHtml,
 			$title->getBaseText(),
+			$userLang->getCode(),
 			$typeSubtitle,
 			[
 				// Mark the header in the correct language, regardless of the rest of the page
@@ -352,6 +358,7 @@ class PageTitleBuilder {
 			self::EDIT_HEADER_CLASS,
 			$titleHtml,
 			$targetZObject->getZid(),
+			$userLang->getCode(),
 			null
 		);
 	}
@@ -620,7 +627,7 @@ class PageTitleBuilder {
 	 *
 	 * @param string $wrapperClass
 	 * @param string $titleText
-	 * @param string|null $lang
+	 * @param string $lang
 	 * @param string|null $dir
 	 * @param string|null $qid
 	 * @return string
@@ -628,20 +635,17 @@ class PageTitleBuilder {
 	private static function createAbstractPageTitle(
 		string $wrapperClass,
 		string $titleText,
-		?string $lang,
+		string $lang,
 		?string $dir,
 		?string $qid,
 	): string {
-		$titleAttrs = [ 'class' => $wrapperClass . '__title' ];
-		if ( $lang !== null ) {
-			$titleAttrs['lang'] = $lang;
-		}
+		$titleAttrs = [ 'class' => $wrapperClass . '__title', 'lang' => $lang ];
 		if ( $dir !== null ) {
 			$titleAttrs['dir'] = $dir;
 		}
 		$html = Html::element( 'span', $titleAttrs, $titleText );
 		if ( $qid !== null ) {
-			$html .= ' ' . self::createCopyableIdentifierSpan( $wrapperClass, 'qid', $qid );
+			$html .= ' ' . self::createCopyableIdentifierSpan( $wrapperClass, 'qid', $qid, $lang );
 		}
 
 		return Html::rawElement( 'span', [ 'class' => $wrapperClass ], $html );

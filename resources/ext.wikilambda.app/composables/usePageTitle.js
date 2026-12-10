@@ -113,10 +113,12 @@ module.exports = function usePageTitle() {
 		if ( !$qidSpan.length ) {
 			$qidSpan = $( '<span>' )
 				.addClass( 'ext-wikilambda-editpage-header__qid' )
-				.attr( { role: 'button', tabindex: '0', 'aria-live': 'polite' } );
+				.attr( { role: 'button', tabindex: '0' } );
 			$firstHeading.find( '.ext-wikilambda-editpage-header' ).append( ' ', $qidSpan );
 		}
-		$qidSpan.text( qid );
+		$qidSpan
+			.text( qid )
+			.attr( 'aria-label', i18n( 'wikilambda-page-title-copy-identifier' ).params( [ qid ] ).text() );
 	}
 
 	return { updateZObjectPageTitle, updateAbstractPageTitle };

@@ -42,6 +42,14 @@ describe( 'App.vue', () => {
 		await waitFor( () => expect( store.initializeView ).toHaveBeenCalled() );
 	} );
 
+	it( 'Renders a polite live region for copy announcements', () => {
+		const wrapper = renderApp();
+
+		const copyStatus = wrapper.find( '.ext-wikilambda-app__copy-status' );
+		expect( copyStatus.exists() ).toBe( true );
+		expect( copyStatus.attributes( 'aria-live' ) ).toBe( 'polite' );
+	} );
+
 	it( 'Handles popstate event correctly when there is a hash in the URL', async () => {
 		mockWindowLocation( 'http://example.com#some-hash' );
 

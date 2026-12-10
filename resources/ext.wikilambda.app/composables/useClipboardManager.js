@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const { onMounted, onBeforeUnmount } = require( 'vue' );
+const { inject, onMounted, onBeforeUnmount, ref } = require( 'vue' );
 const useClipboard = require( './useClipboard.js' );
 
 /**
@@ -16,19 +16,24 @@ const useClipboard = require( './useClipboard.js' );
  *
  * @param {Object} options - Configuration options
  * @param {Array<string>} options.classNames - Array of CSS class names to watch for copy events
- * @return {Object} Clipboard functionality
+ * @return {Object} Clipboard functionality, plus copyAnnouncement: the text for a live region
  */
 module.exports = function useClipboardManager( { classNames = [] } = {} ) {
+	const i18n = inject( 'i18n' );
 	const clipboard = useClipboard();
+	// The copyable elements are in the page title, where core strips aria-live.
+	const copyAnnouncement = ref( '' );
 
 	/**
 	 * Display "Copied!" message on the element
 	 *
 	 * @param {HTMLElement} element - The element to display the copied message on
+	 * @param {string} value - The copied value
 	 */
-	function displayCopiedMessage( element ) {
+	function displayCopiedMessage( element, value ) {
 		element.setAttribute( 'data-copied', 'true' );
 		element.innerText = clipboard.getCopiedText.value;
+		copyAnnouncement.value = i18n( 'wikilambda-function-explorer-copied-aria-text' ).params( [ value ] ).text();
 	}
 
 	/**
@@ -40,6 +45,7 @@ module.exports = function useClipboardManager( { classNames = [] } = {} ) {
 	function clearCopiedMessage( element, value ) {
 		element.removeAttribute( 'data-copied' );
 		element.innerText = value;
+		copyAnnouncement.value = '';
 	}
 
 	/**
@@ -50,23 +56,28 @@ module.exports = function useClipboardManager( { classNames = [] } = {} ) {
 	function handleEvent( event ) {
 		const element = event.target;
 
-		// If already copied, or doesn't match target classes, do nothing
-		if (
-			element.hasAttribute( 'data-copied' ) ||
-			!classNames.some( ( className ) => element.classList.contains( className ) )
-		) {
+		if ( !classNames.some( ( className ) => element.classList.contains( className ) ) ) {
 			return;
 		}
 
-		// Check if Event is a KeyboardEvent and ignore non-Enter keys
-		if ( event instanceof KeyboardEvent && event.key !== 'Enter' ) {
+		// Like a native button, activate with Enter or Space
+		if ( event instanceof KeyboardEvent ) {
+			if ( event.key !== 'Enter' && event.key !== ' ' ) {
+				return;
+			}
+			// Stop Space from scrolling the page
+			event.preventDefault();
+		}
+
+		// Already copied: wait until the "Copied!" message clears
+		if ( element.hasAttribute( 'data-copied' ) ) {
 			return;
 		}
 
 		const value = element.textContent;
 		clipboard.copyToClipboard(
 			value,
-			() => displayCopiedMessage( element ),
+			() => displayCopiedMessage( element, value ),
 			() => clearCopiedMessage( element, value )
 		);
 	}
@@ -84,5 +95,5 @@ module.exports = function useClipboardManager( { classNames = [] } = {} ) {
 	} );
 
 	// Return clipboard functionality (optional - for components that need it)
-	return clipboard;
+	return Object.assign( {}, clipboard, { copyAnnouncement } );
 };

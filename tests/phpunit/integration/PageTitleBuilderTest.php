@@ -28,8 +28,13 @@ class PageTitleBuilderTest extends WikiLambdaRepoModeIntegrationTestCase {
 			'<span class="ext-wikilambda-viewpage-header__title" lang="en" dir="ltr">Example</span>',
 			$html
 		);
-		$this->assertStringContainsString( '<span class="ext-wikilambda-viewpage-header__qid"', $html );
-		$this->assertStringContainsString( '>Q42<', $html );
+		$this->assertStringContainsString(
+			'<span class="ext-wikilambda-viewpage-header__qid" role="button" tabindex="0" '
+				. 'aria-label="Copy Q42 to clipboard">Q42</span>',
+			$html
+		);
+		// Core's Sanitizer strips aria-live from page titles; the app announces the copy instead
+		$this->assertStringNotContainsString( 'aria-live', $html );
 	}
 
 	public function testCreateAbstractEditPageTitle_withQid() {
@@ -66,8 +71,12 @@ class PageTitleBuilderTest extends WikiLambdaRepoModeIntegrationTestCase {
 		$content = $this->newZObjectContentFixture();
 
 		$html = PageTitleBuilder::createZObjectViewPageTitle( $content, $testTitle, $this->makeLanguage( 'en' ) );
-		$this->assertStringContainsString( 'ext-wikilambda-viewpage-header__zid', $html );
-		$this->assertStringContainsString( '>Z401<', $html );
+		$this->assertStringContainsString(
+			'<span class="ext-wikilambda-viewpage-header__zid" role="button" tabindex="0" '
+				. 'aria-label="Copy Z401 to clipboard">Z401</span>',
+			$html
+		);
+		$this->assertStringNotContainsString( 'aria-live', $html );
 	}
 
 	/**
@@ -145,8 +154,11 @@ class PageTitleBuilderTest extends WikiLambdaRepoModeIntegrationTestCase {
 		// T359781: the whole heading comes from the core "editing" message, not "Edit" + text
 		$this->assertStringContainsString( 'Editing ', $html );
 		$this->assertStringNotContainsString( 'ext-wikilambda-editpage-header__title">', $html );
-		$this->assertStringContainsString( 'ext-wikilambda-editpage-header__zid', $html );
-		$this->assertStringContainsString( '>Z401<', $html );
+		$this->assertStringContainsString(
+			'<span class="ext-wikilambda-editpage-header__zid" role="button" tabindex="0" '
+				. 'aria-label="Copy Z401 to clipboard">Z401</span>',
+			$html
+		);
 		$this->assertStringContainsString( 'ext-wikilambda-editpage-header__bcp47-code-type', $html );
 		$this->assertStringContainsString( 'ext-wikilambda-editpage-header__bcp47-code-name', $html );
 		$this->assertStringContainsString( 'ext-wikilambda-editpage-header__bcp47-code--hidden', $html );
