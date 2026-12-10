@@ -11,7 +11,6 @@
 	>
 		<cdx-button
 			weight="quiet"
-			aria-label="Toggle"
 			class="ext-wikilambda-language-selector__trigger"
 			@click="openLanguageSelector"
 		>

@@ -416,6 +416,7 @@
 				"CdxPopover"
 			],
 			"messages": [
+				"wikilambda-dialog-close",
 				"wikilambda-reference"
 			],
 			"packageFiles": [
@@ -813,6 +814,7 @@
 				"wikilambda-clipboard-dialog-filter-placeholder",
 				"wikilambda-clipboard-dialog-item-see-less",
 				"wikilambda-clipboard-dialog-item-see-more",
+				"wikilambda-clipboard-dialog-item-type",
 				"wikilambda-clipboard-dialog-no-items",
 				"wikilambda-clipboard-dialog-title",
 				"wikilambda-clipboard-menu-group",
@@ -1169,6 +1171,7 @@
 				"wikilambda-abstract-special-create-clone-notice",
 				"wikilambda-abstract-special-create-createbutton-label",
 				"wikilambda-abstract-special-create-existing",
+				"wikilambda-abstract-special-create-item-label",
 				"wikilambda-abstract-special-create-qid",
 				"wikilambda-abstract-action-clone",
 				"wikilambda-abstract-clone-notice",

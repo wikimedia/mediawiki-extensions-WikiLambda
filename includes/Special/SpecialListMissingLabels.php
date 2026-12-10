@@ -212,13 +212,13 @@ class SpecialListMissingLabels extends SpecialPage {
 		$formHeader = $this->getHeaderTitle( $typeZid, $langZid );
 		$formDescriptor = [
 			'type' => [
-				'label' => 'Type',
+				'label' => $this->msg( 'wikilambda-special-missinglabels-form-type' )->text(),
 				'class' => HTMLZTypeSelectField::class,
 				'name' => 'type',
 				'default' => $typeZid
 			],
 			'language' => [
-				'label' => 'Language',
+				'label' => $this->msg( 'wikilambda-special-missinglabels-form-language' )->text(),
 				'class' => HTMLZLanguageSelectField::class,
 				'name' => 'language',
 				'default' => $langZid

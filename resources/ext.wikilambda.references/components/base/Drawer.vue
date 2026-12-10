@@ -22,7 +22,7 @@
 						</div>
 						<cdx-button
 							weight="quiet"
-							aria-label="Close"
+							:aria-label="i18n( 'wikilambda-dialog-close' ).text()"
 							@click="close"
 						>
 							<cdx-icon :icon="closeIcon"></cdx-icon>
@@ -38,7 +38,7 @@
 </template>
 
 <script>
-const { defineComponent, computed, ref, watch, onUnmounted } = require( 'vue' );
+const { defineComponent, computed, inject, ref, watch, onUnmounted } = require( 'vue' );
 const { CdxButton, CdxIcon } = require( '../../../codex.js' );
 const icons = require( '../../../lib/icons.json' );
 const useScrollLock = require( '../../composables/useScrollLock.js' );
@@ -81,6 +81,7 @@ module.exports = exports = defineComponent( {
 	 * - Multiple drawer support
 	 */
 	setup( props, { emit } ) {
+		const i18n = inject( 'i18n' );
 		const closeIcon = icons.cdxIconClose;
 		const drawerEl = ref( null );
 		const isOpen = computed( () => props.open );
@@ -150,7 +151,8 @@ module.exports = exports = defineComponent( {
 			drawerEl,
 			close,
 			onOverlayClick,
-			closeIcon
+			closeIcon,
+			i18n
 		};
 	}
 } );

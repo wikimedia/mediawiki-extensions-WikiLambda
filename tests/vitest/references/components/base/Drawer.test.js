@@ -96,7 +96,7 @@ describe( 'Drawer', () => {
 	describe( 'close functionality', () => {
 		it( 'emits close event when close button is clicked', async () => {
 			const wrapper = renderDrawer( { open: true } );
-			const closeButton = wrapper.find( 'button[aria-label="Close"]' );
+			const closeButton = wrapper.find( 'button[aria-label="Close dialog"]' );
 			await closeButton.trigger( 'click' );
 
 			expect( wrapper.emitted( 'close' ) ).toBeTruthy();

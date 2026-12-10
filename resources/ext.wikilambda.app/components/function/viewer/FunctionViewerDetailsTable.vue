@@ -44,7 +44,7 @@
 				</div>
 				<div v-else>
 					<a :href="addLink" data-testid="add-link">
-						<cdx-button weight="quiet" aria-label="Add">
+						<cdx-button weight="quiet" :aria-label="addLabel">
 							<cdx-icon :icon="iconAdd"></cdx-icon>
 						</cdx-button>
 					</a>
@@ -154,6 +154,10 @@ module.exports = exports = defineComponent( {
 			default: false
 		},
 		addLink: {
+			type: String,
+			required: true
+		},
+		addLabel: {
 			type: String,
 			required: true
 		}

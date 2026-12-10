@@ -14,7 +14,7 @@
 			<wl-abstract-clone-create-notice></wl-abstract-clone-create-notice>
 			<cdx-field>
 				<template #label>
-					Wikidata item
+					{{ i18n( 'wikilambda-abstract-special-create-item-label' ).text() }}
 				</template>
 				<div class="ext-wikilambda-app-abstract-title__field">
 					<wl-wikidata-entity-selector

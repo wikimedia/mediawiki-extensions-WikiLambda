@@ -50,7 +50,7 @@
 				<!-- Item header; item Id and resolving type (or object type if resolving is undefined) -->
 				<div class="ext-wikilambda-app-clipboard__item-head">
 					<em>{{ item.itemId }}</em>
-					<span>type:
+					<span>{{ i18n( 'wikilambda-clipboard-dialog-item-type' ).text() }}
 						<wl-z-object-to-string
 							:key-path="item.originKey"
 							:object-value="item.resolvingType || item.objectType"

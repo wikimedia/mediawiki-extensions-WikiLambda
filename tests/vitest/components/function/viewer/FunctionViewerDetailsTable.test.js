@@ -17,6 +17,7 @@ describe( 'FunctionViewerDetailsTable', () => {
 	function renderFunctionViewerDetailsTable( props = {} ) {
 		const defaultProps = {
 			addLink: '/',
+			addLabel: 'Add test',
 			canConnect: false,
 			canDisconnect: false,
 			type: 'Z6'
@@ -33,6 +34,12 @@ describe( 'FunctionViewerDetailsTable', () => {
 	it( 'renders without errors', () => {
 		const wrapper = renderFunctionViewerDetailsTable();
 		expect( wrapper.find( '.ext-wikilambda-app-function-viewer-details-table' ).exists() ).toBe( true );
+	} );
+
+	it( 'names the add button with the given label', () => {
+		const wrapper = renderFunctionViewerDetailsTable();
+		const addButton = wrapper.find( '[data-testid="add-link"] button' );
+		expect( addButton.attributes( 'aria-label' ) ).toBe( 'Add test' );
 	} );
 
 	it( 'offers 5, 10, 20 and 50 items per page', () => {
