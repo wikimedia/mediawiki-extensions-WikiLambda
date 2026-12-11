@@ -52,10 +52,12 @@ class OrchestratorRequest {
 	 *
 	 * @param TracerInterface $tracer Telemetry tracer used to propagate the trace context
 	 * @param Client $guzzleClient GuzzleHttp Client used for requests
+	 * @param NlgFunctionDispatcher $nlgFunctionDispatcher
 	 */
 	public function __construct(
 		protected readonly TracerInterface $tracer,
-		protected readonly Client $guzzleClient
+		protected readonly Client $guzzleClient,
+		protected readonly NlgFunctionDispatcher $nlgFunctionDispatcher
 	) {
 		// We generate a user agent string for better traceability of requests
 		$this->userAgentString = 'wikifunctions-request/' . MW_VERSION;
@@ -118,6 +120,21 @@ class OrchestratorRequest {
 		$requestHeaders['User-Agent'] = $this->userAgentString;
 
 		$getFreshResult = (bool)( $query[ 'getFreshResult' ] ?? false );
+
+		// Dispatch before the cache key is made, so that a change to an NLG Function has effect at once.
+		if ( isset( $query[ 'zobject' ] ) ) {
+			try {
+				$query[ 'zobject' ] = $this->nlgFunctionDispatcher->dispatch( $query[ 'zobject' ] );
+			} catch ( ZErrorException $e ) {
+				$errorResponse = new ZResponseEnvelope(
+					null, ZResponseEnvelope::wrapErrorInResponseMap( $e->getZError() )
+				);
+				return [
+					'result' => FormatJson::encode( $errorResponse->getSerialized() ),
+					'httpStatusCode' => HttpStatus::BAD_REQUEST
+				];
+			}
+		}
 
 		// Remove getFreshResult from cache key
 		$cacheableQuery = $query;

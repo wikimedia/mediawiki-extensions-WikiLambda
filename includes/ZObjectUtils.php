@@ -1403,6 +1403,7 @@ class ZObjectUtils {
 			return $type === ZTypeRegistry::Z_FUNCTIONCALL;
 		}
 
-		return is_object( $type ) && $type->Z9K1 === ZTypeRegistry::Z_FUNCTIONCALL;
+		// A typed instance has a call as its type in canonical form, with no Z9K1.
+		return is_object( $type ) && ( $type->Z9K1 ?? null ) === ZTypeRegistry::Z_FUNCTIONCALL;
 	}
 }

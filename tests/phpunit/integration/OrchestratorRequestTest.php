@@ -19,10 +19,12 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use MediaWiki\Extension\WikiLambda\Cache\MemcachedWrapper;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
+use MediaWiki\Extension\WikiLambda\NlgFunctionDispatcher;
 use MediaWiki\Extension\WikiLambda\OrchestratorException;
 use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
+use MediaWiki\Extension\WikiLambda\ZErrorException;
 use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZReference;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZResponseEnvelope;
@@ -58,12 +60,23 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 		return '{"Z1K1":"Z22","Z22K1":' . $value . ',"Z22K2":' . $metadata . '}';
 	}
 
+	/**
+	 * Dispatch of NLG Functions has its own tests.
+	 */
+	private function getPassThroughDispatcher(): NlgFunctionDispatcher {
+		$dispatcher = $this->createMock( NlgFunctionDispatcher::class );
+		$dispatcher->method( 'dispatch' )->willReturnArgument( 0 );
+		return $dispatcher;
+	}
+
 	// OrchestratorRequest::getHost
 	// ============================
 
 	public function testGetHost() {
 		$client = new Client( [ 'base_uri' => 'http://some.test.host:1234' ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 		$this->assertEquals( 'http://some.test.host:1234', $orchestrator->getHost() );
 	}
 
@@ -73,7 +86,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 	private function getOrchestratorWithMockResponse( Response $response ): OrchestratorRequest {
 		$mock = new MockHandler( [ $response ] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		return new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		return new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 	}
 
 	private function mockMemcachedWrapper( $cachedResponse = false, ?array $setProps = null ) {
@@ -372,7 +387,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 			new ConnectException( 'Connection refused', new Request( 'POST', '/1/v2/evaluate/' ) )
 		] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$this->mockNoMemcachedWrapper();
 
@@ -385,12 +402,33 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 			new TooManyRedirectsException( 'Too many redirects', new Request( 'POST', '/1/v2/evaluate/' ) )
 		] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$this->mockNoMemcachedWrapper();
 
 		$this->expectException( OrchestratorException::class );
 		$orchestrator->orchestrate( [ 'Z1K1' => 'Z7' ] );
+	}
+
+	public function testOrchestrate_dispatchError(): void {
+		$dispatchException = new ZErrorException(
+			ZErrorFactory::createZErrorInstance( ZErrorTypeRegistry::Z_ERROR_UNKNOWN, [ 'message' => 'no language' ] )
+		);
+		$this->mockNoMemcachedWrapper();
+		$dispatcher = $this->createMock( NlgFunctionDispatcher::class );
+		$dispatcher->method( 'dispatch' )->willThrowException( $dispatchException );
+		// The mock handler has no responses, so a request to the orchestrator fails.
+		$client = new Client( [ 'handler' => HandlerStack::create( new MockHandler( [] ) ) ] );
+		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client, $dispatcher );
+
+		$response = $orchestrator->orchestrate(
+			[ 'zobject' => json_decode( '{"Z1K1":"Z7","Z7K1":"Z10000","Z10000K1":"input"}' ) ]
+		);
+
+		$this->assertSame( HttpStatus::BAD_REQUEST, $response['httpStatusCode'] );
+		$this->assertStringContainsString( 'no language', $response['result'] );
 	}
 
 	public function testOrchestrate_awFragmentOrigin_ttlMinute(): void {
@@ -479,7 +517,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 
 		$mock = new MockHandler( [ new Response( HttpStatus::OK, [], $envelopeString ) ] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$call = json_decode( '{"Z1K1":"Z7","Z7K1":"Z10000","Z10000K1":"input"}', true );
 		$query = [ 'zobject' => $call, 'doValidate' => true, 'getFreshResult' => true ];
@@ -701,7 +741,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 		] ) );
 		$handler->push( Middleware::history( $history ) );
 		$client = new Client( [ 'handler' => $handler ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$result = $orchestrator->orchestrateTestExecution( $testCall, $validationCall, true, true );
 
@@ -757,7 +799,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 			) ),
 		] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$result = $orchestrator->orchestrateTestExecution( $testCall, $validationCall, true );
 		$metadata = $result[ 'metadata' ];
@@ -788,7 +832,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 
 		$mock->append( new Response( HttpStatus::OK, [], $expectedString ) );
 
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 		$result = $orchestrator->getSupportedProgrammingLanguages()->getBody();
 		$this->assertEquals( json_decode( $expectedString ), json_decode( $result ) );
 	}
@@ -796,7 +842,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 	public function testSupportedProgrammingLanguages_returnsErrorResponse() {
 		$mock = new MockHandler( [ new Response( HttpStatus::SERVICE_UNAVAILABLE ) ] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$this->assertSame(
 			HttpStatus::SERVICE_UNAVAILABLE,
@@ -809,7 +857,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 			new ConnectException( 'Connection refused', new Request( 'GET', '/1/v1/supported-programming-languages/' ) )
 		] );
 		$client = new Client( [ 'handler' => HandlerStack::create( $mock ) ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 
 		$this->expectException( OrchestratorException::class );
 		$orchestrator->getSupportedProgrammingLanguages();
@@ -843,7 +893,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 		$Z2String = file_get_contents( $inputFile );
 		$Z2ForZ6 = json_decode( $Z2String );
 
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 		$result = $orchestrator->persistToCache( $Z2ForZ6 );
 		$this->assertEquals( HttpStatus::OK, $result->getStatusCode() );
 	}
@@ -861,7 +913,9 @@ class OrchestratorRequestTest extends \MediaWikiIntegrationTestCase {
 		$mock = new MockHandler();
 		$handler = HandlerStack::create( $mock );
 		$client = new Client( [ 'handler' => $handler ] );
-		$orchestrator = new OrchestratorRequest( $this->getServiceContainer()->getTracer(), $client );
+		$orchestrator = new OrchestratorRequest(
+			$this->getServiceContainer()->getTracer(), $client, $this->getPassThroughDispatcher()
+		);
 		$wrapper = TestingAccessWrapper::newFromObject( $orchestrator );
 		return $wrapper;
 	}

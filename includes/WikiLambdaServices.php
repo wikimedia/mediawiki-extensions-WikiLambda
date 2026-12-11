@@ -58,6 +58,13 @@ class WikiLambdaServices {
 	}
 
 	/**
+	 * @return NlgFunctionDispatcher
+	 */
+	public static function getNlgFunctionDispatcher(): NlgFunctionDispatcher {
+		return MediaWikiServices::getInstance()->getService( 'WikiLambdaNlgFunctionDispatcher' );
+	}
+
+	/**
 	 * Note: Not explicitly typed, as this service is mocked in tests
 	 *
 	 * @return WikifunctionsClientStore

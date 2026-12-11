@@ -2199,6 +2199,11 @@ EOT;
 			false,
 		];
 
+		yield 'returns false when type is a function call' => [
+			json_decode( '{"Z1K1":{"Z1K1":"Z7","Z7K1":"Z882","Z882K1":"Z6","Z882K2":"Z6"},"K1":"a","K2":"b"}' ),
+			false,
+		];
+
 		yield 'returns false when Z1K1 is absent' => [
 			json_decode( '{"Z7K1":"Z801"}' ),
 			false,

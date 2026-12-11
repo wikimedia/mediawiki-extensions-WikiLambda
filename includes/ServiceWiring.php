@@ -24,6 +24,7 @@ use MediaWiki\Extension\WikiLambda\ClientStorage\WikifunctionsClientStore;
 use MediaWiki\Extension\WikiLambda\ClientStorage\WikifunctionsFragmentStore;
 use MediaWiki\Extension\WikiLambda\ClientStorage\WikifunctionsUsageStore;
 use MediaWiki\Extension\WikiLambda\Language\WikifunctionsLanguageFactory;
+use MediaWiki\Extension\WikiLambda\Registry\ZLangRegistry;
 use MediaWiki\Extension\WikiLambda\Renderer\WikifunctionsFragmentImageRenderer;
 use MediaWiki\Extension\WikiLambda\Renderer\WikifunctionsFragmentRenderer;
 use MediaWiki\Logger\LoggerFactory;
@@ -49,7 +50,19 @@ return [
 			$config = $services->getConfigFactory()->makeConfig( 'WikiLambda' );
 			$host = $config->get( 'WikiLambdaOrchestratorLocation' );
 			$client = new Client( [ 'base_uri' => $host ] );
-			return new OrchestratorRequest( $services->getTracer(), $client );
+			return new OrchestratorRequest(
+				$services->getTracer(),
+				$client,
+				WikiLambdaServices::getNlgFunctionDispatcher()
+			);
+	},
+
+	'WikiLambdaNlgFunctionDispatcher' => static function ( MediaWikiServices $services ): NlgFunctionDispatcher {
+		return new NlgFunctionDispatcher(
+			WikiLambdaServices::getZObjectStore(),
+			ZLangRegistry::singleton(),
+			LoggerFactory::getInstance( 'WikiLambda' )
+		);
 	},
 
 	// For both repo and client wikis

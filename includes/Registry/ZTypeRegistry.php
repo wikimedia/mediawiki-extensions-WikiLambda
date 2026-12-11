@@ -378,6 +378,7 @@ class ZTypeRegistry extends ZObjectRegistry {
 	public const Z_CODE_LANGUAGE = 'Z16K1';
 	public const Z_CODE_CODE = 'Z16K2';
 	public const Z_ARGUMENTREFERENCE = 'Z18';
+	public const Z_ARGUMENTREFERENCE_KEY = 'Z18K1';
 	public const Z_UNIT = 'Z21';
 	public const Z_NULL = 'Z23';
 	public const Z_ABSTRACTCONTENT = 'Z25';
