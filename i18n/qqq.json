@@ -546,6 +546,8 @@
 	"wikilambda-move-after-list-item": "Label for a button that moves a list item to later in the list",
 	"wikilambda-move-before-list-item": "Label for a button that moves a list item to earlier in the list",
 	"wikilambda-multilingualstring-nofallback": "Message shown when a multi-lingual string doesn't have a label defined for the user's language, nor for any of that language's fallbacks.",
+	"wikilambda-nlg-function-in-composition": "Error shown when an Implementation is saved with a composition that uses an NLG Function, which compositions cannot do yet.\n\nParameters:\n* $1 - The ZID of the NLG Function.\n\n{{doc-wikilambda}}",
+	"wikilambda-nlg-function-signature-mismatch": "Error shown when an NLG Function is saved with an option or default that is not a Function with the same inputs and output type.\n\nParameters:\n* $1 - The ZID of the Function.\n\n{{doc-wikilambda}}",
 	"wikilambda-nojs": "Warning shown to users who do not have JavaScript enabled. This message is displayed in a <noscript> tag on pages that require JavaScript to function properly.",
 	"wikilambda-noobject": "Message shown when a user tries to access an object which does not exist.",
 	"wikilambda-object-selector-suggested-languages": "Title of the suggested languages section in the Object Selector",

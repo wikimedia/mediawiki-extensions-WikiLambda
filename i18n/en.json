@@ -529,6 +529,8 @@
 	"wikilambda-move-after-list-item": "Move after",
 	"wikilambda-move-before-list-item": "Move before",
 	"wikilambda-multilingualstring-nofallback": "No label defined in this language or accepted fallbacks",
+	"wikilambda-nlg-function-in-composition": "Implementations cannot use the NLG Function [[$1]] yet. Use the Function for the language instead.",
+	"wikilambda-nlg-function-signature-mismatch": "[[$1]] is not a Function with the same inputs and output type as this NLG Function.",
 	"wikilambda-nojs": "This page requires JavaScript to be used.",
 	"wikilambda-noobject": "This Object does not exist. You can [{{fullurl:{{#Special:Log}}|page={{FULLPAGENAMEE}}}} search the related logs] to find out where it went.",
 	"wikilambda-object-selector-suggested-languages": "Suggested languages",

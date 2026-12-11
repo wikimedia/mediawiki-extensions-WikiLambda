@@ -491,4 +491,176 @@ class PageEditingHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 			'Response object is unchanged when editing a non-ZObject in non-repo mode'
 		);
 	}
+
+	private const NLG_FUNCTION = 'Z10001';
+	private const DEFAULT_FUNCTION = 'Z10011';
+	private const OPTION_FUNCTION = 'Z10012';
+
+	private static function makeZObjectContent( string $zid, array $innerObject ): ZObjectContent {
+		return new ZObjectContent( json_encode( [
+			'Z1K1' => 'Z2',
+			'Z2K1' => [ 'Z1K1' => 'Z6', 'Z6K1' => $zid ],
+			'Z2K2' => $innerObject,
+			'Z2K3' => [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11' ] ],
+		] ) );
+	}
+
+	private static function makeArguments( string $zid, array $types ): array {
+		$arguments = [ 'Z17' ];
+		foreach ( $types as $index => $type ) {
+			$arguments[] = [
+				'Z1K1' => 'Z17',
+				'Z17K1' => $type,
+				'Z17K2' => $zid . 'K' . ( $index + 1 ),
+				'Z17K3' => [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11' ] ],
+			];
+		}
+		return $arguments;
+	}
+
+	private static function makeFunction( string $zid, array $types, string $returnType ): array {
+		return [
+			'Z1K1' => 'Z8',
+			'Z8K1' => self::makeArguments( $zid, $types ),
+			'Z8K2' => $returnType,
+			'Z8K3' => [ 'Z20' ],
+			'Z8K4' => [ 'Z14' ],
+			'Z8K5' => $zid,
+		];
+	}
+
+	/**
+	 * Save the content with a handler whose store has these inner objects.
+	 *
+	 * @param ZObjectContent $content
+	 * @param array<string,array> $innerObjectsByZid
+	 * @param string[] $nlgFunctionZids
+	 * @return array [ bool $response, Status $status ]
+	 */
+	private function saveWithStore( ZObjectContent $content, array $innerObjectsByZid, array $nlgFunctionZids ): array {
+		$mockZObjectStore = $this->createMock( ZObjectStore::class );
+		$mockZObjectStore->method( 'fetchZObject' )->willReturnCallback(
+			static fn ( string $zid ) => isset( $innerObjectsByZid[ $zid ] )
+				? self::makeZObjectContent( $zid, $innerObjectsByZid[ $zid ] )
+				: false
+		);
+		$mockZObjectStore->method( 'fetchNlgFunctionZids' )->willReturn( $nlgFunctionZids );
+
+		$mockRevisionSlots = $this->createMock( RevisionSlots::class );
+		$mockRevisionSlots->method( 'getContent' )->willReturn( $content );
+		$mockRevision = $this->createMock( RevisionRecord::class );
+		$mockRevision->method( 'getPageAsLinkTarget' )->willReturn(
+			Title::newFromText( $content->getZid(), NS_MAIN )
+		);
+		$mockRevision->method( 'getSlots' )->willReturn( $mockRevisionSlots );
+		$mockRenderedRevision = $this->createMock( RenderedRevision::class );
+		$mockRenderedRevision->method( 'getRevision' )->willReturn( $mockRevision );
+
+		$pageEditingHandler = new PageEditingHandler(
+			$this->mockHashConfigRepoMode,
+			$mockZObjectStore,
+			new WikiLambdaMode( $this->mockHashConfigRepoMode ),
+			$this->createMock( RevisionLookup::class ),
+			$this->getServiceContainer()->getUserFactory(),
+			$this->mockAuthorization
+		);
+
+		$status = new Status();
+		$response = $pageEditingHandler->onMultiContentSave(
+			$mockRenderedRevision, User::newFromName( 'Test user' ), '', 0, $status
+		);
+		return [ $response, $status ];
+	}
+
+	/**
+	 * @dataProvider provideOnMultiContentSave_nlgFunction
+	 */
+	public function testOnMultiContentSave_nlgFunction( ?array $optionFunction, array $expectedErrorZids ) {
+		$this->insertZids( [ 'Z17', 'Z60', 'Z81', 'Z82', 'Z96' ] );
+		$nlgFunction = [
+			'Z1K1' => 'Z81',
+			'Z81K1' => self::makeArguments( self::NLG_FUNCTION, [ 'Z6', 'Z60' ] ),
+			'Z81K2' => 'Z89',
+			'Z81K3' => [
+				'Z82',
+				[ 'Z1K1' => 'Z82', 'Z82K1' => [ 'Z60', 'Z1002' ], 'Z82K2' => self::OPTION_FUNCTION, 'Z82K3' => 'Z42' ],
+			],
+			'Z81K4' => self::DEFAULT_FUNCTION,
+			'Z81K5' => [ 'Z1K1' => 'Z96', 'Z96K1' => self::NLG_FUNCTION ],
+		];
+		$storeObjects = [
+			self::DEFAULT_FUNCTION => self::makeFunction( self::DEFAULT_FUNCTION, [ 'Z6', 'Z60' ], 'Z89' )
+		];
+		if ( $optionFunction !== null ) {
+			$storeObjects[ self::OPTION_FUNCTION ] = $optionFunction;
+		}
+
+		[ $response, $status ] = $this->saveWithStore(
+			self::makeZObjectContent( self::NLG_FUNCTION, $nlgFunction ), $storeObjects, [ self::NLG_FUNCTION ]
+		);
+
+		$this->assertSame( $expectedErrorZids === [], $response );
+		$this->assertSame(
+			$expectedErrorZids,
+			array_map( static fn ( $message ) => $message->getParams()[0]->getValue(), $status->getMessages() )
+		);
+	}
+
+	public static function provideOnMultiContentSave_nlgFunction() {
+		yield 'same arguments and return type' => [
+			self::makeFunction( self::OPTION_FUNCTION, [ 'Z6', 'Z60' ], 'Z89' ),
+			[],
+		];
+		yield 'other argument order' => [
+			self::makeFunction( self::OPTION_FUNCTION, [ 'Z60', 'Z6' ], 'Z89' ),
+			[ self::OPTION_FUNCTION ],
+		];
+		yield 'fewer arguments' => [
+			self::makeFunction( self::OPTION_FUNCTION, [ 'Z60' ], 'Z89' ),
+			[ self::OPTION_FUNCTION ],
+		];
+		yield 'other return type' => [
+			self::makeFunction( self::OPTION_FUNCTION, [ 'Z6', 'Z60' ], 'Z11' ),
+			[ self::OPTION_FUNCTION ],
+		];
+		yield 'not a Function' => [
+			[ 'Z1K1' => 'Z60', 'Z60K1' => 'xx' ],
+			[ self::OPTION_FUNCTION ],
+		];
+		yield 'Function not found' => [ null, [ self::OPTION_FUNCTION ] ];
+	}
+
+	/**
+	 * @dataProvider provideOnMultiContentSave_implementation
+	 */
+	public function testOnMultiContentSave_implementation( array $composition, bool $expectedResponse ) {
+		$this->insertZids( [ 'Z14' ] );
+		$implementation = [ 'Z1K1' => 'Z14', 'Z14K1' => 'Z10030', 'Z14K2' => $composition ];
+
+		[ $response, $status ] = $this->saveWithStore(
+			self::makeZObjectContent( 'Z10020', $implementation ), [], [ self::NLG_FUNCTION ]
+		);
+
+		$this->assertSame( $expectedResponse, $response );
+		if ( !$expectedResponse ) {
+			$this->assertStatusError( 'wikilambda-nlg-function-in-composition', $status );
+		}
+	}
+
+	public static function provideOnMultiContentSave_implementation() {
+		$nlgCall = [ 'Z1K1' => 'Z7', 'Z7K1' => self::NLG_FUNCTION, 'Z10001K1' => 'text', 'Z10001K2' => 'Z1002' ];
+		yield 'composition with no NLG Function' => [
+			[ 'Z1K1' => 'Z7', 'Z7K1' => 'Z10040', 'Z10040K1' => 'text' ],
+			true,
+		];
+		yield 'composition calls an NLG Function' => [ $nlgCall, false ];
+		yield 'composition passes an NLG Function as a value' => [
+			[ 'Z1K1' => 'Z7', 'Z7K1' => 'Z10040', 'Z10040K1' => self::NLG_FUNCTION ],
+			false,
+		];
+		yield 'composition calls an NLG Function in an argument' => [
+			[ 'Z1K1' => 'Z7', 'Z7K1' => 'Z10040', 'Z10040K1' => $nlgCall ],
+			false,
+		];
+	}
 }

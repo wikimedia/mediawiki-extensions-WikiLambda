@@ -16,8 +16,12 @@ use MediaWiki\Config\Config;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractContentUtils;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiContent;
 use MediaWiki\Extension\WikiLambda\Authorization\ZObjectAuthorization;
+use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
 use MediaWiki\Extension\WikiLambda\WikiLambdaMode;
 use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContent;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZFunction;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZObject;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZTypedList;
 use MediaWiki\Extension\WikiLambda\ZObjectStore;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Linker\LinkTarget;
@@ -114,7 +118,8 @@ class PageEditingHandler implements
 	 * * the title is well formed (is a ZObject Id),
 	 * * the content is of the right kind (ZObjectContent),
 	 * * the content passes validation checks,
-	 * * the user has the rights for the change, and
+	 * * the user has the rights for the change,
+	 * * an NLG Function or a call to one can be dispatched, and
 	 * * the labels don't clash with existing ones
 	 *
 	 * @param LinkTarget $linkTarget
@@ -163,6 +168,15 @@ class PageEditingHandler implements
 			return false;
 		}
 
+		$canDispatch = match ( $content->getZType() ) {
+			ZTypeRegistry::Z_NLG_FUNCTION => $this->checkNlgFunctionSignatures( $content, $hookStatus ),
+			ZTypeRegistry::Z_IMPLEMENTATION => $this->checkCompositionUsesNoNlgFunction( $content, $hookStatus ),
+			default => true,
+		};
+		if ( !$canDispatch ) {
+			return false;
+		}
+
 		// (T260751) Ensure uniqueness of type / label / language triples on save.
 		$newLabels = $content->getLabels()->getValueAsList();
 
@@ -187,6 +201,88 @@ class PageEditingHandler implements
 			$hookStatus->fatal( 'wikilambda-labelclash', $clash_zid, $language );
 		}
 		return false;
+	}
+
+	/**
+	 * Dispatch calls a Function of a Z81/NLG Function in its place, so the default and each
+	 * option's Function must take the same argument types, in the same order, and return
+	 * the same type.
+	 * TODO (T448979): Also check the NLG Functions that use a Function when the Function is saved.
+	 *
+	 * @param ZObjectContent $content
+	 * @param StatusValue $hookStatus
+	 * @return bool
+	 */
+	private function checkNlgFunctionSignatures( ZObjectContent $content, StatusValue $hookStatus ): bool {
+		$nlgFunction = $content->getInnerZObject();
+		$functionZids = [ $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_DEFAULT )->getZValue() ];
+		$options = $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS );
+		'@phan-var ZTypedList $options';
+		foreach ( $options->getAsArray() as $option ) {
+			$functionZids[] = $option->getValueByKey( ZTypeRegistry::Z_NLG_OPTION_FUNCTION )->getZValue();
+		}
+
+		$arguments = $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS );
+		'@phan-var ZTypedList $arguments';
+		$signature = self::getSignature(
+			$arguments->getAsArray(),
+			$nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_RETURN_TYPE )
+		);
+
+		$matches = true;
+		foreach ( array_unique( $functionZids ) as $functionZid ) {
+			$function = $this->zObjectStore->fetchZObject( $functionZid );
+			$innerFunction = $function ? $function->getInnerZObject() : null;
+			if ( !( $innerFunction instanceof ZFunction ) || self::getSignature(
+				$innerFunction->getArgumentDeclarations(),
+				$innerFunction->getValueByKey( ZTypeRegistry::Z_FUNCTION_RETURN_TYPE )
+			) !== $signature ) {
+				$hookStatus->fatal( 'wikilambda-nlg-function-signature-mismatch', $functionZid );
+				$matches = false;
+			}
+		}
+		return $matches;
+	}
+
+	/**
+	 * @param ZObject[] $arguments
+	 * @param ZObject|null $returnType
+	 * @return string The argument types in order, and the return type, serialised
+	 */
+	private static function getSignature( array $arguments, ?ZObject $returnType ): string {
+		return json_encode( [
+			array_map(
+				static fn ( ZObject $argument ) =>
+					$argument->getValueByKey( ZTypeRegistry::Z_ARGUMENTDECLARATION_TYPE )?->getSerialized(),
+				$arguments
+			),
+			$returnType?->getSerialized()
+		] );
+	}
+
+	/**
+	 * The orchestrator runs the composition of an Implementation without WikiLambda, so it
+	 * cannot dispatch a Z81/NLG Function in one, whether it is called or passed as a value.
+	 *
+	 * @param ZObjectContent $content
+	 * @param StatusValue $hookStatus
+	 * @return bool
+	 */
+	private function checkCompositionUsesNoNlgFunction( ZObjectContent $content, StatusValue $hookStatus ): bool {
+		$composition = $content->getInnerZObject()->getValueByKey( ZTypeRegistry::Z_IMPLEMENTATION_COMPOSITION );
+		$nlgFunctionZids = $composition ? $this->zObjectStore->fetchNlgFunctionZids() : [];
+		if ( !$nlgFunctionZids ) {
+			return true;
+		}
+
+		$usedNlgFunctionZids = array_intersect(
+			ZObjectUtils::getRequiredZids( $composition->getSerialized() ),
+			$nlgFunctionZids
+		);
+		foreach ( $usedNlgFunctionZids as $nlgFunctionZid ) {
+			$hookStatus->fatal( 'wikilambda-nlg-function-in-composition', $nlgFunctionZid );
+		}
+		return !$usedNlgFunctionZids;
 	}
 
 	/**
