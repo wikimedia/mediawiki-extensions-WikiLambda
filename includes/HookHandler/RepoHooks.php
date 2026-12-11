@@ -90,6 +90,7 @@ class RepoHooks implements
 		}
 
 		$availableRights = [
+			'wikilambda-add-nlg-option',
 			'wikilambda-bypass-cache',
 			'wikilambda-connect-implementation',
 			'wikilambda-connect-tester',
@@ -130,6 +131,7 @@ class RepoHooks implements
 			'wikilambda-edit-implementation',
 			'wikilambda-edit-key-label',
 			'wikilambda-edit-language',
+			'wikilambda-edit-nlg-function',
 			'wikilambda-edit-object-alias',
 			'wikilambda-edit-object-description',
 			'wikilambda-edit-object-label',
@@ -162,6 +164,7 @@ class RepoHooks implements
 			],
 			'user' => [
 				'wikilambda-execute-unsaved-code' => true,
+				'wikilambda-add-nlg-option' => true,
 				'wikilambda-create' => true,
 				'wikilambda-create-converter' => true,
 				'wikilambda-create-function' => true,
@@ -286,6 +289,7 @@ class RepoHooks implements
 			// rights also live on 'editpage', but are added by registerAbstractModeGrants().)
 			'editpage' => [
 				'wikilambda-execute-unsaved-code' => true,
+				'wikilambda-add-nlg-option' => true,
 				'wikilambda-create' => true,
 				'wikilambda-create-converter' => true,
 				'wikilambda-create-function' => true,

@@ -324,6 +324,26 @@
       - wikilambda-edit-user-function
 
 # =========================
+# Rules for NLG Functions
+# =========================
+
+# Add or change disabled options of an NLG Function; this does not change which
+# Function a call selects
+- path: '^Z2K2\.Z81K3(\..*)?$'
+  type: Z81
+  filter: [ ZObjectFilterKeepsEnabledNlgOptions ]
+  operations:
+    any:
+      - wikilambda-add-nlg-option
+
+# Fallback: all other changes, which can change which Function a call selects
+- path: '^Z2K2\.(.*)?$'
+  type: Z81
+  operations:
+    any:
+      - wikilambda-edit-nlg-function
+
+# =========================
 # Rules for implementations
 # =========================
 
