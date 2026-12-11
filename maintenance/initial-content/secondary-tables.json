@@ -631,6 +631,78 @@
             "wlzl_return_type": null
         },
         {
+            "wlzl_zobject_zid": "Z96",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "Wikifunctions Object Reference",
+            "wlzl_label_normalised": "wikifunctions object reference",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z96",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "Z96",
+            "wlzl_label_normalised": "z96",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z81",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "Natural Language Generation Function",
+            "wlzl_label_normalised": "natural language generation function",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z81",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "NLG Function",
+            "wlzl_label_normalised": "nlg function",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z81",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "Z81",
+            "wlzl_label_normalised": "z81",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z82",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "Natural Language Generation option",
+            "wlzl_label_normalised": "natural language generation option",
+            "wlzl_label_primary": "1",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z82",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1002",
+            "wlzl_label": "NLG option",
+            "wlzl_label_normalised": "nlg option",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
+            "wlzl_zobject_zid": "Z82",
+            "wlzl_type": "Z4",
+            "wlzl_language": "Z1360",
+            "wlzl_label": "Z82",
+            "wlzl_label_normalised": "z82",
+            "wlzl_label_primary": "0",
+            "wlzl_return_type": null
+        },
+        {
             "wlzl_zobject_zid": "Z86",
             "wlzl_type": "Z4",
             "wlzl_language": "Z1002",
@@ -708,24 +780,6 @@
             "wlzl_language": "Z1360",
             "wlzl_label": "Z91",
             "wlzl_label_normalised": "z91",
-            "wlzl_label_primary": "0",
-            "wlzl_return_type": null
-        },
-        {
-            "wlzl_zobject_zid": "Z96",
-            "wlzl_type": "Z4",
-            "wlzl_language": "Z1002",
-            "wlzl_label": "Wikifunctions Object Reference",
-            "wlzl_label_normalised": "wikifunctions object reference",
-            "wlzl_label_primary": "1",
-            "wlzl_return_type": null
-        },
-        {
-            "wlzl_zobject_zid": "Z96",
-            "wlzl_type": "Z4",
-            "wlzl_language": "Z1360",
-            "wlzl_label": "Z96",
-            "wlzl_label_normalised": "z96",
             "wlzl_label_primary": "0",
             "wlzl_return_type": null
         },
