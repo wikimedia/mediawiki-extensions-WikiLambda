@@ -27,6 +27,7 @@ use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\Title\Title;
 use Psr\Log\LoggerInterface;
+use stdClass;
 use Wikimedia\Rdbms\IDBAccessObject;
 
 class ZObjectSecondaryDataUpdate extends DataUpdate {
@@ -107,9 +108,14 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 
 		$returnType = null;
 		// (T262089) Save output type in labels table for function and function call
-		// Get Z_FUNCTION_RETURN_TYPE if the ZObject is a Z8 Function
-		if ( $ztype === ZTypeRegistry::Z_FUNCTION ) {
-			$returnRef = $innerZObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_RETURN_TYPE );
+		// Get the return type if the ZObject is a Z8 Function or a Z81 NLG Function
+		$returnTypeKey = match ( $ztype ) {
+			ZTypeRegistry::Z_FUNCTION => ZTypeRegistry::Z_FUNCTION_RETURN_TYPE,
+			ZTypeRegistry::Z_NLG_FUNCTION => ZTypeRegistry::Z_NLG_FUNCTION_RETURN_TYPE,
+			default => null,
+		};
+		if ( $returnTypeKey !== null ) {
+			$returnRef = $innerZObject->getValueByKey( $returnTypeKey );
 			// Fallback, save output type as Object/Z1 to avoid NULL returning functions
 			$returnType = ZTypeRegistry::Z_OBJECT;
 			if ( ( $returnRef instanceof ZReference ) || ( $returnRef instanceof ZFunctionCall ) ) {
@@ -284,6 +290,10 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 			return $this->getRelatedZObjectsOfFunctionCall( $zid, $innerZObject );
 		}
 
+		if ( $ztype === ZTypeRegistry::Z_NLG_FUNCTION ) {
+			return $this->getRelatedZObjectsOfNlgFunction( $zid, $innerZObject );
+		}
+
 		return $this->getRelatedZObjectsOfInstance( $zid, $ztype );
 	}
 
@@ -327,39 +337,12 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 	 * @return array Array of rows to insert in the join table
 	 */
 	private function getRelatedZObjectsOfFunction( $zid, $innerZObject ) {
-		$relatedZObjects = [];
-
-		// Key:Z8K1: Get input types
-		$inputs = $innerZObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_ARGUMENTS );
-		if ( $inputs instanceof ZTypedList ) {
-			$inputList = $inputs->getAsArray();
-			foreach ( $inputList as $key => $input ) {
-				$inputTypeObject = $input->getValueByKey( ZTypeRegistry::Z_ARGUMENTDECLARATION_TYPE );
-				$inputTypeString = ZObjectUtils::makeTypeFingerprint( $inputTypeObject->getSerialized() );
-				if ( $inputTypeString !== null ) {
-					$relatedZObjects[] = (object)[
-						'zid' => $zid,
-						'type' => ZTypeRegistry::Z_FUNCTION,
-						'key' => ZTypeRegistry::Z_FUNCTION_ARGUMENTS,
-						'related_zid' => $inputTypeString,
-						'related_type' => ZTypeRegistry::Z_TYPE
-					];
-				}
-			}
-		}
-
-		// Key:Z8K2: Get output type
-		$outputType = $innerZObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_RETURN_TYPE );
-		$outputTypeString = ZObjectUtils::makeTypeFingerprint( $outputType->getSerialized() );
-		if ( $outputTypeString !== null ) {
-			$relatedZObjects[] = (object)[
-				'zid' => $zid,
-				'type' => ZTypeRegistry::Z_FUNCTION,
-				'key' => ZTypeRegistry::Z_FUNCTION_RETURN_TYPE,
-				'related_zid' => $outputTypeString,
-				'related_type' => ZTypeRegistry::Z_TYPE
-			];
-		}
+		$relatedZObjects = $this->getRelatedSignatureTypes(
+			$zid,
+			ZTypeRegistry::Z_FUNCTION,
+			$innerZObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_ARGUMENTS ),
+			$innerZObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_RETURN_TYPE )
+		);
 
 		// Key:Z8K3: Get tests
 		$tests = $innerZObject->getValueByKey( ZTypeRegistry::Z_FUNCTION_TESTERS );
@@ -396,6 +379,108 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 		}
 
 		return $relatedZObjects;
+	}
+
+	/**
+	 * Return all important relations between the given NLG Function and others.
+	 * Currently returns:
+	 * * key:Z8K1: Type of every input, under the Z8 key so that function searches find it
+	 * * key:Z8K2: Type of the output, under the Z8 key so that function searches find it
+	 * * key:Z81K3: Function of each option
+	 * * key:Z81K4: Default Function
+	 *
+	 * @param string $zid
+	 * @param ZObject $innerZObject
+	 * @return array Array of rows to insert in the join table
+	 */
+	private function getRelatedZObjectsOfNlgFunction( string $zid, ZObject $innerZObject ): array {
+		$relatedZObjects = $this->getRelatedSignatureTypes(
+			$zid,
+			ZTypeRegistry::Z_NLG_FUNCTION,
+			$innerZObject->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS ),
+			$innerZObject->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_RETURN_TYPE )
+		);
+
+		$options = $innerZObject->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS );
+		foreach ( $options instanceof ZTypedList ? $options->getAsArray() : [] as $option ) {
+			$function = $option->getValueByKey( ZTypeRegistry::Z_NLG_OPTION_FUNCTION );
+			if ( $function instanceof ZReference && $function->isValid() ) {
+				$relatedZObjects[] = self::makeRelatedRow(
+					$zid, ZTypeRegistry::Z_NLG_FUNCTION, ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS,
+					$function->getZValue(), ZTypeRegistry::Z_FUNCTION
+				);
+			}
+		}
+
+		$default = $innerZObject->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_DEFAULT );
+		if ( $default instanceof ZReference && $default->isValid() ) {
+			$relatedZObjects[] = self::makeRelatedRow(
+				$zid, ZTypeRegistry::Z_NLG_FUNCTION, ZTypeRegistry::Z_NLG_FUNCTION_DEFAULT,
+				$default->getZValue(), ZTypeRegistry::Z_FUNCTION
+			);
+		}
+
+		return $relatedZObjects;
+	}
+
+	/**
+	 * Return the input and output types of a Z8/Function or a Z81/NLG Function. Both use
+	 * the Z8 keys, so that function searches can match them without more query conditions.
+	 *
+	 * @param string $zid
+	 * @param string $type
+	 * @param ZObject|null $inputs
+	 * @param ZObject|null $outputType
+	 * @return array Array of rows to insert in the join table
+	 */
+	private function getRelatedSignatureTypes(
+		string $zid, string $type, ?ZObject $inputs, ?ZObject $outputType
+	): array {
+		$relatedZObjects = [];
+
+		// Key:Z8K1: Get input types
+		if ( $inputs instanceof ZTypedList ) {
+			$inputList = $inputs->getAsArray();
+			foreach ( $inputList as $key => $input ) {
+				$inputTypeObject = $input->getValueByKey( ZTypeRegistry::Z_ARGUMENTDECLARATION_TYPE );
+				$inputTypeString = ZObjectUtils::makeTypeFingerprint( $inputTypeObject->getSerialized() );
+				if ( $inputTypeString !== null ) {
+					$relatedZObjects[] = self::makeRelatedRow(
+						$zid, $type, ZTypeRegistry::Z_FUNCTION_ARGUMENTS, $inputTypeString, ZTypeRegistry::Z_TYPE
+					);
+				}
+			}
+		}
+
+		// Key:Z8K2: Get output type
+		$outputTypeString = $outputType ? ZObjectUtils::makeTypeFingerprint( $outputType->getSerialized() ) : null;
+		if ( $outputTypeString !== null ) {
+			$relatedZObjects[] = self::makeRelatedRow(
+				$zid, $type, ZTypeRegistry::Z_FUNCTION_RETURN_TYPE, $outputTypeString, ZTypeRegistry::Z_TYPE
+			);
+		}
+
+		return $relatedZObjects;
+	}
+
+	/**
+	 * @param string $zid
+	 * @param string $type
+	 * @param string $key
+	 * @param string $relatedZid
+	 * @param string $relatedType
+	 * @return stdClass A row to insert in the join table
+	 */
+	private static function makeRelatedRow(
+		string $zid, string $type, string $key, string $relatedZid, string $relatedType
+	): stdClass {
+		return (object)[
+			'zid' => $zid,
+			'type' => $type,
+			'key' => $key,
+			'related_zid' => $relatedZid,
+			'related_type' => $relatedType
+		];
 	}
 
 	/**

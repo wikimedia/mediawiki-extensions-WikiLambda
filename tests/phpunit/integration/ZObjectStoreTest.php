@@ -3144,6 +3144,62 @@ class ZObjectStoreTest extends WikiLambdaRepoModeIntegrationTestCase {
 		);
 	}
 
+	public function testSecondaryDataUpdate_nlgFunction() {
+		$this->insertZids( [ 'Z17', 'Z60', 'Z81', 'Z82', 'Z96' ] );
+		$emptyLabel = [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11' ] ];
+		$makeArgument = static fn ( string $type, string $key ) =>
+			[ 'Z1K1' => 'Z17', 'Z17K1' => $type, 'Z17K2' => $key, 'Z17K3' => $emptyLabel ];
+		$content = new ZObjectContent( json_encode( [
+			'Z1K1' => 'Z2',
+			'Z2K1' => [ 'Z1K1' => 'Z6', 'Z6K1' => 'Z10001' ],
+			'Z2K2' => [
+				'Z1K1' => 'Z81',
+				'Z81K1' => [ 'Z17', $makeArgument( 'Z6', 'Z10001K1' ), $makeArgument( 'Z60', 'Z10001K2' ) ],
+				'Z81K2' => 'Z89',
+				'Z81K3' => [
+					'Z82',
+					[ 'Z1K1' => 'Z82', 'Z82K1' => [ 'Z60', 'Z1002' ], 'Z82K2' => 'Z10011', 'Z82K3' => 'Z41' ],
+				],
+				'Z81K4' => 'Z10012',
+				'Z81K5' => [ 'Z1K1' => 'Z96', 'Z96K1' => 'Z10001' ],
+			],
+			'Z2K3' => $emptyLabel,
+		] ) );
+
+		$update = new ZObjectSecondaryDataUpdate(
+			Title::newFromText( 'Z10001', NS_MAIN ), $content, $this->zobjectStore,
+			WikiLambdaServices::getMemcachedWrapper()
+		);
+		$update->doUpdate();
+
+		$this->assertSame( [ 'Z89' ], $this->getDb()->newSelectQueryBuilder()
+			->select( 'wlzl_return_type' )
+			->distinct()
+			->from( 'wikilambda_zobject_labels' )
+			->where( [ 'wlzl_zobject_zid' => 'Z10001' ] )
+			->caller( __METHOD__ )->fetchFieldValues()
+		);
+		$this->assertEqualsCanonicalizing(
+			[
+				[ 'Z81', 'Z8K1', 'Z6', 'Z4' ],
+				[ 'Z81', 'Z8K1', 'Z60', 'Z4' ],
+				[ 'Z81', 'Z8K2', 'Z89', 'Z4' ],
+				[ 'Z81', 'Z81K3', 'Z10011', 'Z8' ],
+				[ 'Z81', 'Z81K4', 'Z10012', 'Z8' ],
+			],
+			array_map(
+				static fn ( $row ) => [
+					$row->wlzo_main_type, $row->wlzo_key, $row->wlzo_related_zobject, $row->wlzo_related_type
+				],
+				iterator_to_array( $this->getDb()->newSelectQueryBuilder()
+					->select( [ 'wlzo_main_type', 'wlzo_key', 'wlzo_related_zobject', 'wlzo_related_type' ] )
+					->from( 'wikilambda_zobject_join' )
+					->where( [ 'wlzo_main_zid' => 'Z10001' ] )
+					->caller( __METHOD__ )->fetchResultSet() )
+			)
+		);
+	}
+
 	public function testFetchLanguageWithLabels() {
 		// Insert one language and some labels
 		$labels = [
