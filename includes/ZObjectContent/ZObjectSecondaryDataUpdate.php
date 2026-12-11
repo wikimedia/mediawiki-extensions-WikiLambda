@@ -210,6 +210,8 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 		//   - clear the test results of older revisions; those of the latest one stay valid
 		// * Type:
 		//   - reconcile instanceofenum rows in wikilambda_zobject_join in place
+		// * NLG Function:
+		//   - re-cache the list of NLG Function ZIDs, which function calls read
 		switch ( $ztype ) {
 			case ZTypeRegistry::Z_FUNCTION:
 				$this->zObjectStore->deleteZFunctionFromZTesterResultsCache( $zid, $this->getLatestRevisionId() );
@@ -236,6 +238,10 @@ class ZObjectSecondaryDataUpdate extends DataUpdate {
 					],
 					$instanceOfEnumRelatedRows
 				);
+				break;
+
+			case ZTypeRegistry::Z_NLG_FUNCTION:
+				$this->zObjectStore->refreshNlgFunctionZids();
 				break;
 
 			default:

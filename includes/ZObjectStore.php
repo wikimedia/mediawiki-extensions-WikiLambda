@@ -64,6 +64,7 @@ class ZObjectStore {
 	private const PREDEFINED_TOP_LIMIT = 'Z9999';
 
 	public const ZOBJECT_CACHE_KEY_PREFIX = 'WikiLambdaObjectStorage';
+	private const NLG_FUNCTION_ZIDS_CACHE_KEY_PREFIX = 'WikiLambdaNlgFunctionZids';
 	public const TESTER_RESULT_CACHE_WRITE_INSERTED = 'inserted';
 	public const TESTER_RESULT_CACHE_WRITE_STALE = 'stale';
 	public const TESTER_RESULT_CACHE_WRITE_FAILED = 'failed';
@@ -1217,8 +1218,16 @@ class ZObjectStore {
 	 * @return string[]
 	 */
 	public function fetchZidsOfType( $ztype ): array {
-		$dbr = $this->dbProvider->getReplicaDatabase();
-		return $dbr->newSelectQueryBuilder()
+		return $this->selectZidsOfType( $this->dbProvider->getReplicaDatabase(), $ztype );
+	}
+
+	/**
+	 * @param IReadableDatabase $db
+	 * @param string $ztype
+	 * @return string[]
+	 */
+	private function selectZidsOfType( IReadableDatabase $db, string $ztype ): array {
+		return $db->newSelectQueryBuilder()
 			->select( 'wlzl_zobject_zid' )
 			->distinct()
 			->from( 'wikilambda_zobject_labels' )
@@ -1228,6 +1237,41 @@ class ZObjectStore {
 			->orderBy( 'wlzl_zobject_zid', SelectQueryBuilder::SORT_ASC )
 			->caller( __METHOD__ )
 			->fetchFieldValues();
+	}
+
+	/**
+	 * Get the ZIDs of all Z81/NLG Functions. Each function call checks against this list
+	 * before the call cache, so it comes from the object cache when possible.
+	 *
+	 * @return string[]
+	 */
+	public function fetchNlgFunctionZids(): array {
+		$cachedZids = $this->zObjectCache->get( $this->makeNlgFunctionZidsCacheKey() );
+		if ( is_array( $cachedZids ) ) {
+			return $cachedZids;
+		}
+		$zids = $this->fetchZidsOfType( ZTypeRegistry::Z_NLG_FUNCTION );
+		// A replica can lag, and this set can overwrite a refresh, so keep the list only briefly.
+		$this->zObjectCache->set(
+			$this->makeNlgFunctionZidsCacheKey(), $zids, 5 * $this->zObjectCache::TTL_MINUTE
+		);
+		return $zids;
+	}
+
+	/**
+	 * Re-cache the list of Z81/NLG Function ZIDs after a Z81 is saved. This reads the
+	 * primary database, so that replication lag cannot cache a list without the new ZID.
+	 * A ZID that stays in the list after its object changes is harmless; dispatch skips it.
+	 */
+	public function refreshNlgFunctionZids(): void {
+		$zids = $this->selectZidsOfType(
+			$this->dbProvider->getPrimaryDatabase(), ZTypeRegistry::Z_NLG_FUNCTION
+		);
+		$this->zObjectCache->set( $this->makeNlgFunctionZidsCacheKey(), $zids, $this->zObjectCache::TTL_DAY );
+	}
+
+	private function makeNlgFunctionZidsCacheKey(): string {
+		return $this->zObjectCache->makeKey( self::NLG_FUNCTION_ZIDS_CACHE_KEY_PREFIX, 'all' );
 	}
 
 	/**

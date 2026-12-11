@@ -1341,6 +1341,24 @@ class ZObjectStoreTest extends WikiLambdaRepoModeIntegrationTestCase {
 		$this->assertSame( [], $this->zobjectStore->fetchZidsOfType( 'Z888' ) );
 	}
 
+	public function testFetchNlgFunctionZids() {
+		$this->zobjectStore->insertZObjectLabels(
+			'Z10001', 'Z81', [ self::ZLANG['en'] => 'first NLG Function' ]
+		);
+		$this->assertSame( [ 'Z10001' ], $this->zobjectStore->fetchNlgFunctionZids() );
+
+		$this->zobjectStore->insertZObjectLabels(
+			'Z10002', 'Z81', [ self::ZLANG['en'] => 'second NLG Function' ]
+		);
+		$this->assertSame(
+			[ 'Z10001' ], $this->zobjectStore->fetchNlgFunctionZids(),
+			'The list comes from the cache'
+		);
+
+		$this->zobjectStore->refreshNlgFunctionZids();
+		$this->assertSame( [ 'Z10001', 'Z10002' ], $this->zobjectStore->fetchNlgFunctionZids() );
+	}
+
 	public function testSearchZObjectLabels_exactMatch() {
 		$this->zobjectStore->insertZObjectLabels(
 			'Z450', 'Z7', [ self::ZLANG['en'] => 'example' ]
