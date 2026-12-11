@@ -50,6 +50,11 @@
 					:return-type="returnType"
 					:return-type-label="returnTypeLabel"
 				></wl-function-selector-help></span>
+				<!-- Say beforehand that choosing Function switches to the function editor -->
+				<span
+					v-if="showFunctionEditorHelp"
+					class="ext-wikilambda-app-reference__helper-text"
+				>{{ i18n( 'wikilambda-special-createobject-function-type-help' ).text() }}</span>
 			</template>
 		</template>
 	</div>
@@ -210,6 +215,22 @@ module.exports = exports = defineComponent( {
 		const showHelperInfo = computed( () => isAbstractFunctionSelector.value && !value.value );
 
 		/**
+		 * Whether this selects the type of the persistent object content (Z2K2.Z1K1).
+		 *
+		 * @return {boolean}
+		 */
+		const isContentTypeSelector = computed( () => key.value === Constants.Z_OBJECT_TYPE &&
+			parentKey.value === Constants.Z_PERSISTENTOBJECT_VALUE );
+
+		/**
+		 * Whether to say that choosing Function switches to the function editor. That
+		 * switch only happens on the create page.
+		 *
+		 * @return {boolean}
+		 */
+		const showFunctionEditorHelp = computed( () => isContentTypeSelector.value && store.isCreateNewPage );
+
+		/**
 		 * Returns helper text for the function selector in Abstract content.
 		 *
 		 * @return {string}
@@ -247,8 +268,7 @@ module.exports = exports = defineComponent( {
 				const languagesInList = store.getLanguagesInParentMultilingualList( props.keyPath );
 				return languagesInList.filter( ( langZid ) => langZid !== value.value );
 			}
-			if ( key.value === Constants.Z_OBJECT_TYPE &&
-				parentKey.value === Constants.Z_PERSISTENTOBJECT_VALUE ) {
+			if ( isContentTypeSelector.value ) {
 				return Constants.EXCLUDE_FROM_PERSISTENT_CONTENT;
 			}
 			if (
@@ -275,12 +295,14 @@ module.exports = exports = defineComponent( {
 
 		return {
 			excludeZids,
+			i18n,
 			isAbstractFunctionSelector,
 			isWikidataEnum,
 			returnType,
 			returnTypeLabel,
 			selectorHelperText,
 			setValue,
+			showFunctionEditorHelp,
 			showHelperInfo,
 			type,
 			value,

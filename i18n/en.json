@@ -553,6 +553,7 @@
 	"wikilambda-special-create-test": "Create a new Test",
 	"wikilambda-special-create-type": "Create a new Type",
 	"wikilambda-special-createobject": "Create a new Object",
+	"wikilambda-special-createobject-function-type-help": "Choosing Function switches to the function editor.",
 	"wikilambda-special-createobject-intro": "Make sure that you follow [[$1|community policies]], and copyright and patent rules.",
 	"wikilambda-special-create-zobject-not-enabled": "The creation of Objects is not currently enabled. Please check back later.",
 	"wikilambda-special-create-zobject-not-enabled-title": "Object creation not enabled",

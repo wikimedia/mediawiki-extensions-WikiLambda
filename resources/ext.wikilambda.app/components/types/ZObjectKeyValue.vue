@@ -75,7 +75,7 @@
 </template>
 
 <script>
-const { computed, defineComponent, inject, onBeforeUnmount, ref, watch } = require( 'vue' );
+const { computed, defineComponent, inject, nextTick, onBeforeUnmount, ref, watch } = require( 'vue' );
 
 const Constants = require( '../../Constants.js' );
 const useMainStore = require( '../../store/index.js' );
@@ -677,6 +677,19 @@ module.exports = exports = defineComponent( {
 			document.getElementById( 'firstHeading' ).textContent = pageTitle;
 		}
 
+		/**
+		 * Moves focus to the page heading, so that keyboard and screen reader
+		 * users start at the top of the view they were switched to.
+		 */
+		function focusPageHeading() {
+			const heading = document.getElementById( 'firstHeading' );
+			if ( !heading ) {
+				return;
+			}
+			heading.setAttribute( 'tabindex', '-1' );
+			heading.focus();
+		}
+
 		// Type actions
 		/**
 		 * Handles the modification of the ZObject when the changed key-value
@@ -738,6 +751,8 @@ module.exports = exports = defineComponent( {
 						to: Constants.VIEWS.FUNCTION_EDITOR,
 						params: { zid: Constants.Z_FUNCTION }
 					} );
+					// The type field is gone with the old view, which leaves focus nowhere
+					nextTick( focusPageHeading );
 					return;
 				}
 			}

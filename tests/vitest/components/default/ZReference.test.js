@@ -47,6 +47,7 @@ describe( 'ZReference', () => {
 	beforeEach( () => {
 		store = useMainStore();
 		store.getUserLangCode = 'en';
+		store.isCreateNewPage = false;
 		store.getLabelData = createLabelDataMock( {
 			Z6: 'String',
 			Z89: 'HTML Fragment'
@@ -295,6 +296,38 @@ describe( 'ZReference', () => {
 
 			const selector = wrapper.getComponent( { name: 'wl-z-object-selector' } );
 			expect( selector.props( 'excludeZids' ) ).toEqual( Constants.EXCLUDE_FROM_PERSISTENT_CONTENT );
+		} );
+
+		it( 'says that choosing Function switches to the function editor when creating an object', () => {
+			store.isCreateNewPage = true;
+			const wrapper = renderZReference( {
+				objectValue: emptyObjectValue,
+				edit: true,
+				expectedType: Constants.Z_TYPE
+			} );
+
+			const help = wrapper.get( '.ext-wikilambda-app-reference__helper-text' );
+			expect( help.text() ).toBe( 'Choosing Function switches to the function editor.' );
+		} );
+
+		it( 'does not mention the function editor when editing an existing object', () => {
+			const wrapper = renderZReference( {
+				edit: true,
+				expectedType: Constants.Z_TYPE
+			} );
+
+			expect( wrapper.find( '.ext-wikilambda-app-reference__helper-text' ).exists() ).toBe( false );
+		} );
+
+		it( 'does not mention the function editor for other type fields', () => {
+			store.isCreateNewPage = true;
+			const wrapper = renderZReference( {
+				keyPath: 'main.Z2K2.Z11K1.Z1K1',
+				edit: true,
+				expectedType: Constants.Z_TYPE
+			} );
+
+			expect( wrapper.find( '.ext-wikilambda-app-reference__helper-text' ).exists() ).toBe( false );
 		} );
 	} );
 } );

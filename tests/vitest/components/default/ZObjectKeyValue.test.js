@@ -1416,6 +1416,35 @@ describe( 'ZObjectKeyValue', () => {
 					literal: true
 				} );
 			} );
+
+			it( 'moves focus to the page heading after switching to the function editor', async () => {
+				keyPath = 'main.Z2K2';
+				objectValue = {
+					Z1K1: { Z1K1: 'Z9', Z9K1: 'Z1' }
+				};
+				store.navigate = vi.fn();
+
+				const heading = document.createElement( 'h1' );
+				heading.setAttribute( 'id', 'firstHeading' );
+				document.body.prepend( heading );
+
+				const wrapper = renderZObjectKeyValue( {
+					edit: true
+				}, {
+					stubs: {
+						WlZObjectKeyValueSet: false,
+						WlKeyValueBlock: false
+					}
+				} );
+
+				const keyValueSet = wrapper.findComponent( { name: 'wl-z-object-key-value-set' } );
+				keyValueSet.vm.$emit( 'set-type', { value: Constants.Z_FUNCTION } );
+				await wrapper.vm.$nextTick();
+
+				expect( heading.getAttribute( 'tabindex' ) ).toBe( '-1' );
+				expect( document.activeElement ).toBe( heading );
+				heading.remove();
+			} );
 		} );
 	} );
 } );
