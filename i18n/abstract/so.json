@@ -123,6 +123,7 @@
 	"wikilambda-abstract-special-create-existing": "Waxaa horey u jiray Maqaal Abstract ah oo loogu talagalay Shayga Wikidata-kaas:",
 	"wikilambda-abstract-special-create-existing-redirected": "Waxaa laguu wareejiyay maadaama uu horey u jiray Maqaal Abstract ah.",
 	"wikilambda-abstract-special-create-intro": "Hubi inaad raacdo [[$1|siyaasadaha bulshada]], oo ay ku jiraan xeerarka xuquuqda daabacaadda.",
+	"wikilambda-abstract-special-create-item-label": "Shayga Wikidata",
 	"wikilambda-abstract-special-create-not-enabled": "Abuurista Maqaallada Abstract hadda lama hawlgelin. Fadlan dib u eeg mar dambe.",
 	"wikilambda-abstract-special-create-not-enabled-title": "Abuurista Maqaalka Abstract lama hawlgelin",
 	"wikilambda-abstract-special-create-qid": "Abuur Maqaal Abstract ah oo Cusub oo loogu talagalay $1",
