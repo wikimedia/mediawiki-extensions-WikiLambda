@@ -99,6 +99,12 @@ class ZObjectAuthorizationTest extends MediaWikiUnitTestCase {
 			[ 'edit', 'wikilambda-create', 'wikilambda-create-function' ],
 		];
 
+		yield 'user-defined NLG function (Z81)' => [
+			'user-defined NLG function',
+			[ 'content', ZTypeRegistry::Z_NLG_FUNCTION, 'Z10013' ],
+			[ 'edit', 'wikilambda-create', 'wikilambda-create-nlg-function' ],
+		];
+
 		yield 'user-defined implementation (Z14)' => [
 			'user-defined implementation',
 			[ 'content', ZTypeRegistry::Z_IMPLEMENTATION, 'Z10003' ],

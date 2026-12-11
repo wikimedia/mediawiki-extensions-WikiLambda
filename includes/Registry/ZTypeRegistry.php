@@ -155,6 +155,18 @@ class ZTypeRegistry extends ZObjectRegistry {
 	public const Z_SERIALISER_SOURCE = 'Z64K4';
 	public const Z_SERIALISER_CODE = 'Z64K5';
 
+	public const Z_NLG_FUNCTION = 'Z81';
+	public const Z_NLG_FUNCTION_ARGUMENTS = 'Z81K1';
+	public const Z_NLG_FUNCTION_RETURN_TYPE = 'Z81K2';
+	public const Z_NLG_FUNCTION_OPTIONS = 'Z81K3';
+	public const Z_NLG_FUNCTION_DEFAULT = 'Z81K4';
+	public const Z_NLG_FUNCTION_IDENTITY = 'Z81K5';
+
+	public const Z_NLG_OPTION = 'Z82';
+	public const Z_NLG_OPTION_LANGUAGES = 'Z82K1';
+	public const Z_NLG_OPTION_FUNCTION = 'Z82K2';
+	public const Z_NLG_OPTION_ENABLED = 'Z82K3';
+
 	public const Z_HTML_FRAGMENT = 'Z89';
 	public const Z_HTML_FRAGMENT_VALUE = 'Z89K1';
 

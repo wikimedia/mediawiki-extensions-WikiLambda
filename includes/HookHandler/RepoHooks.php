@@ -103,6 +103,7 @@ class RepoHooks implements
 			'wikilambda-create-generic-enum',
 			'wikilambda-create-implementation',
 			'wikilambda-create-language',
+			'wikilambda-create-nlg-function',
 			'wikilambda-create-predefined',
 			'wikilambda-create-programming',
 			'wikilambda-create-tester',
