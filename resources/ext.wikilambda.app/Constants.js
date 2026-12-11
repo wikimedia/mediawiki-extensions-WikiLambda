@@ -121,6 +121,7 @@ const Constants = {
 	Z_SERIALISER_TYPE: 'Z64K1',
 	Z_SERIALISER_VALUE: 'Z64K2',
 	Z_SERIALISER_CONVERTER: 'Z64K3',
+	Z_NLG_FUNCTION: 'Z81',
 	Z_HTML_FRAGMENT: 'Z89',
 	Z_HTML_FRAGMENT_VALUE: 'Z89K1',
 	Z_WIKIFUNCTIONS_REFERENCE: 'Z96',
@@ -526,12 +527,14 @@ Constants.ERROR_TYPES = {
 // * Z50/Error type
 // * Z46/Deserialiser
 // * Z64/Serialiser
+// * Z81/NLG Function
 Constants.EXCLUDE_FROM_ENUMS = [
 	Constants.Z_TYPE,
 	Constants.Z_FUNCTION,
 	Constants.Z_ERRORTYPE,
 	Constants.Z_DESERIALISER,
 	Constants.Z_SERIALISER,
+	Constants.Z_NLG_FUNCTION,
 	Constants.Z_ABSTRACT_CONTENT
 ];
 

@@ -239,6 +239,7 @@ class ZTypeTest extends WikiLambdaRepoModeIntegrationTestCase {
 			'function/Z8 is not enum' => [ 'Z8', [ $createIdentityKeyFor( 'Z8', $trueRef ) ], false ],
 			'deserializer/Z46 is not enum' => [ 'Z46', [ $createIdentityKeyFor( 'Z46', $trueRef ) ], false ],
 			'serializer/Z64 is not enum' => [ 'Z64', [ $createIdentityKeyFor( 'Z64', $trueRef ) ], false ],
+			'NLG function/Z81 is not enum' => [ 'Z81', [ $createIdentityKeyFor( 'Z81', $trueRef ) ], false ],
 		];
 	}
 

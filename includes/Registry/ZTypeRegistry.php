@@ -362,7 +362,8 @@ class ZTypeRegistry extends ZObjectRegistry {
 		self::Z_ERRORTYPE,
 		self::Z_FUNCTION,
 		self::Z_DESERIALISER,
-		self::Z_SERIALISER
+		self::Z_SERIALISER,
+		self::Z_NLG_FUNCTION
 	];
 
 	public const IGNORE_KEY_VALUES_FOR_LABELLING = [
