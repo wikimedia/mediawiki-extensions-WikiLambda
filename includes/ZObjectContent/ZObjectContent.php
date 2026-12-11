@@ -13,6 +13,8 @@ namespace MediaWiki\Extension\WikiLambda\ZObjectContent;
 use MediaWiki\Content\AbstractContent;
 use MediaWiki\Content\TextContent;
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
+use MediaWiki\Extension\WikiLambda\Registry\ZLangRegistry;
+use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
 use MediaWiki\Extension\WikiLambda\ZErrorException;
 use MediaWiki\Extension\WikiLambda\ZErrorFactory;
@@ -22,6 +24,8 @@ use MediaWiki\Extension\WikiLambda\ZObjects\ZMultiLingualString;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZMultiLingualStringSet;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZObject;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZPersistentObject;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZReference;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZTypedList;
 use MediaWiki\Json\FormatJson;
 use MediaWiki\Language\Language;
 use MediaWiki\Language\MessageLocalizer;
@@ -105,6 +109,7 @@ class ZObjectContent extends AbstractContent {
 	 * - ZPersistentObject description: validate the length of the description field
 	 * - ZPersistentObject name: validate the length of the name field
 	 * - ZPersistentObject description and name: no language may have an empty value
+	 * - Z82/NLG Option languages: at least one, and each one a Z60/Natural language
 	 *
 	 * @param MessageLocalizer $context The context of the action operation, for localisation of messages
 	 * @throws ZErrorException
@@ -160,12 +165,63 @@ class ZObjectContent extends AbstractContent {
 			}
 		}
 
+		array_push( $errors, ...$this->validateNlgOptionLanguages( $context ) );
+
 		if ( count( $errors ) > 0 ) {
 			// Return Z500 if there's only one error
 			// Return Z509 if there are more than one
 			$error = ( count( $errors ) > 1 ) ? ZErrorFactory::createZErrorList( $errors ) : $errors[ 0 ];
 			throw new ZErrorException( $error );
 		}
+	}
+
+	/**
+	 * Z82K3 is the only way to turn off an option, so an option must have a language.
+	 * This fetches stored lists and languages, so run it only on save.
+	 *
+	 * @param MessageLocalizer $context
+	 * @return ZError[]
+	 */
+	private function validateNlgOptionLanguages( $context ): array {
+		$nlgFunction = $this->getZObject()->getInnerZObject();
+		if ( $nlgFunction->getZType() !== ZTypeRegistry::Z_NLG_FUNCTION ) {
+			return [];
+		}
+		$langRegistry = ZLangRegistry::singleton();
+		$errors = [];
+		$options = $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS );
+		'@phan-var ZTypedList $options';
+		foreach ( $options->getAsArray() as $index => $option ) {
+			$optionNumber = $index + 1;
+			$languages = $option->getValueByKey( ZTypeRegistry::Z_NLG_OPTION_LANGUAGES );
+			if ( $languages instanceof ZReference ) {
+				$listContent = WikiLambdaServices::getZObjectStore()->fetchZObject( $languages->getZValue() );
+				$languages = $listContent ? $listContent->getInnerZObject() : null;
+			}
+			if ( !( $languages instanceof ZTypedList ) || $languages->isEmpty() ) {
+				$errors[] = ZErrorFactory::createZErrorInstance(
+					ZErrorTypeRegistry::Z_ERROR_UNKNOWN,
+					[ 'message' => $context->msg(
+						'wikilambda-validation-error-nlg-option-no-languages', $optionNumber
+					)->text() ]
+				);
+				continue;
+			}
+			foreach ( $languages->getAsArray() as $language ) {
+				$languageZid = $language instanceof ZReference ? $language->getZValue() : '';
+				if ( !$langRegistry->isValidLanguageZid( $languageZid ) ) {
+					$errors[] = ZErrorFactory::createZErrorInstance(
+						ZErrorTypeRegistry::Z_ERROR_UNKNOWN,
+						[ 'message' => $context->msg(
+							'wikilambda-validation-error-nlg-option-not-language',
+							$optionNumber,
+							$languageZid ?: $language->getZType()
+						)->text() ]
+					);
+				}
+			}
+		}
+		return $errors;
 	}
 
 	/**

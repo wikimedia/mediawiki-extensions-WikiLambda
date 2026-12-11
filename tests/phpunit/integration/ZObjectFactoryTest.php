@@ -228,6 +228,168 @@ class ZObjectFactoryTest extends WikiLambdaRepoModeIntegrationTestCase {
 	}
 
 	/**
+	 * @dataProvider provideCreatePersistentNlgFunction
+	 */
+	public function testCreatePersistent_nlgFunction( callable $changeNlgFunction, ?string $zErrorType ) {
+		$this->insertZids( [ 'Z17', 'Z60', 'Z81', 'Z82', 'Z96' ] );
+		$emptyLabel = [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11' ] ];
+		$nlgFunction = [
+			'Z1K1' => 'Z81',
+			'Z81K1' => [
+				'Z17',
+				[ 'Z1K1' => 'Z17', 'Z17K1' => 'Z6', 'Z17K2' => 'Z0K1', 'Z17K3' => $emptyLabel ],
+				[ 'Z1K1' => 'Z17', 'Z17K1' => 'Z60', 'Z17K2' => 'Z0K2', 'Z17K3' => $emptyLabel ],
+			],
+			'Z81K2' => 'Z89',
+			'Z81K3' => [
+				'Z82',
+				[ 'Z1K1' => 'Z82', 'Z82K1' => [ 'Z60', 'Z1002' ], 'Z82K2' => 'Z10001', 'Z82K3' => 'Z42' ],
+			],
+			'Z81K4' => 'Z10002',
+			'Z81K5' => [ 'Z1K1' => 'Z96', 'Z96K1' => 'Z10000' ],
+		];
+		$input = [
+			'Z1K1' => 'Z2',
+			'Z2K1' => [ 'Z1K1' => 'Z6', 'Z6K1' => 'Z0' ],
+			'Z2K2' => $changeNlgFunction( $nlgFunction ),
+			'Z2K3' => $emptyLabel,
+		];
+		// Decode to objects, as content does
+		$input = json_decode( json_encode( $input ) );
+
+		if ( $zErrorType === null ) {
+			$zobject = ZObjectFactory::createPersistentContent( $input );
+			$this->assertSame( 'Z81', $zobject->getInnerZObject()->getZType() );
+			return;
+		}
+		try {
+			ZObjectFactory::createPersistentContent( $input );
+			$this->fail( 'An invalid NLG Function was accepted' );
+		} catch ( ZErrorException $e ) {
+			$this->assertStringContainsString(
+				'"Z5K1":"' . $zErrorType . '"',
+				json_encode( $e->getZError()->getSerialized() )
+			);
+		}
+	}
+
+	public static function provideCreatePersistentNlgFunction() {
+		yield 'valid' => [ static fn ( $f ) => $f, null ];
+		yield 'valid, stored language list' => [
+			static function ( $f ) {
+				$f['Z81K3'][1]['Z82K1'] = 'Z10003';
+				return $f;
+			},
+			null
+		];
+		yield 'valid, no options' => [
+			static function ( $f ) {
+				$f['Z81K3'] = [ 'Z82' ];
+				return $f;
+			},
+			null
+		];
+		yield 'no language argument' => [
+			static function ( $f ) {
+				unset( $f['Z81K1'][2] );
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_UNKNOWN
+		];
+		yield 'two language arguments' => [
+			static function ( $f ) {
+				$f['Z81K1'][1]['Z17K1'] = 'Z60';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_UNKNOWN
+		];
+		yield 'arguments are not a list' => [
+			static function ( $f ) {
+				$f['Z81K1'] = 'Z10004';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'argument is not a Z17' => [
+			static function ( $f ) {
+				$f['Z81K1'][1] = 'Z6';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'missing default' => [
+			static function ( $f ) {
+				unset( $f['Z81K4'] );
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_MISSING_KEY
+		];
+		yield 'default is not a reference' => [
+			static function ( $f ) {
+				$f['Z81K4'] = 'not a reference';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'missing identity' => [
+			static function ( $f ) {
+				unset( $f['Z81K5'] );
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_MISSING_KEY
+		];
+		yield 'identity is not a Wikifunctions reference' => [
+			static function ( $f ) {
+				$f['Z81K5'] = 'Z10000';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'options are not a list' => [
+			static function ( $f ) {
+				$f['Z81K3'] = 'Z10004';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'option is not a Z82' => [
+			static function ( $f ) {
+				$f['Z81K3'][1] = 'Z10001';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'option without a function' => [
+			static function ( $f ) {
+				unset( $f['Z81K3'][1]['Z82K2'] );
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_MISSING_KEY
+		];
+		yield 'option function is not a reference' => [
+			static function ( $f ) {
+				$f['Z81K3'][1]['Z82K2'] = 'not a reference';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'option language is not a reference' => [
+			static function ( $f ) {
+				$f['Z81K3'][1]['Z82K1'] = [ 'Z60', [ 'Z1K1' => 'Z60', 'Z60K1' => 'xx' ] ];
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+		yield 'option enabled is not a Boolean' => [
+			static function ( $f ) {
+				$f['Z81K3'][1]['Z82K3'] = 'Z1002';
+				return $f;
+			},
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH
+		];
+	}
+
+	/**
 	 * @dataProvider provideCreateChildValidInput
 	 */
 	public function testCreateChild_valid( $input, $zObjectClass, $dependencies = null ) {

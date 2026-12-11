@@ -670,6 +670,8 @@
 	"wikilambda-validation-error-name-empty": "Name in $1 must not be empty.",
 	"wikilambda-validation-error-description-toolong": "Description in $1 must be {{PLURAL:$2|$2 character|$2 characters}} or shorter.",
 	"wikilambda-validation-error-name-toolong": "Name in $1 must be {{PLURAL:$2|$2 character|$2 characters}} or shorter.",
+	"wikilambda-validation-error-nlg-option-no-languages": "Option $1 must have at least one language.",
+	"wikilambda-validation-error-nlg-option-not-language": "In option $1, $2 is not a language.",
 	"wikilambda-commons-media-selector-placeholder": "Search Commons images",
 	"wikilambda-commons-media-empty-value-placeholder": "No image selected",
 	"wikilambda-wikifunctions-reference-selector-placeholder": "Select Wikifunctions object",

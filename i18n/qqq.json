@@ -687,6 +687,8 @@
 	"wikilambda-validation-error-name-empty": "Validation error message when saving an empty name.\n\nParams:\n* $1 - The language for which the name is empty.",
 	"wikilambda-validation-error-description-toolong": "Validation error message when saving a description that is too long.\n\nParams:\n* $1 - The language for which the description is too long.\n* $2 - The character length limit.",
 	"wikilambda-validation-error-name-toolong": "Validation error message when saving a name that is too long.\n\nParams:\n* $1 - The language for which the name is too long.\n* $2 - The character length limit.",
+	"wikilambda-validation-error-nlg-option-no-languages": "Validation error message when saving an NLG Function with an option that has no languages.\n\nParams:\n* $1 - The number of the option in the list of options.",
+	"wikilambda-validation-error-nlg-option-not-language": "Validation error message when saving an NLG Function with an option that lists something that is not a language.\n\nParams:\n* $1 - The number of the option in the list of options.\n* $2 - The ZID, or the type, of the value that is not a language.",
 	"wikilambda-commons-media-selector-placeholder": "Placeholder text for the lookup component to search and select a Commons image file.\n\n{{doc-wikilambda}}",
 	"wikilambda-commons-media-empty-value-placeholder": "Placeholder text shown when no Commons image has been selected, in read mode.\n\n{{doc-wikilambda}}",
 	"wikilambda-wikifunctions-reference-selector-placeholder": "Placeholder text for the lookup component to search and select the Wikifunctions object that a Wikifunctions object reference points to.\n\n{{doc-wikilambda}}",

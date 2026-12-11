@@ -170,6 +170,8 @@ class ZTypeRegistry extends ZObjectRegistry {
 	public const Z_HTML_FRAGMENT = 'Z89';
 	public const Z_HTML_FRAGMENT_VALUE = 'Z89K1';
 
+	public const Z_WIKIFUNCTIONS_REFERENCE = 'Z96';
+
 	public const Z_QUOTE = 'Z99';
 	public const Z_QUOTE_VALUE = 'Z99K1';
 

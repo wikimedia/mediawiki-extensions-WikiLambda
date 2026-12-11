@@ -9,6 +9,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration;
 
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Tests\ZTestType;
@@ -254,5 +255,55 @@ class ZObjectContentTest extends WikiLambdaRepoModeIntegrationTestCase {
 				'languageCode' => 'en'
 			],
 			$testObject->getTypeStringAndLanguage( $english ) );
+	}
+
+	/**
+	 * @dataProvider provideValidateFields_nlgOptionLanguages
+	 */
+	public function testValidateFields_nlgOptionLanguages( $languages, ?string $expectedError ) {
+		$this->insertZids( [ 'Z17', 'Z60', 'Z81', 'Z82', 'Z96' ] );
+		$storedList = static fn ( string $list ) => '{ "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z0" },'
+			. '"Z2K2": ' . $list . ', "Z2K3": { "Z1K1": "Z12", "Z12K1": [ "Z11" ] } }';
+		$this->editPage( 'Z10003', $storedList( '[ "Z60", "Z1002" ]' ) );
+		$this->editPage( 'Z10004', $storedList( '[ "Z60" ]' ) );
+
+		$emptyLabel = [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11' ] ];
+		$content = new ZObjectContent( json_encode( [
+			'Z1K1' => 'Z2',
+			'Z2K1' => [ 'Z1K1' => 'Z6', 'Z6K1' => 'Z10000' ],
+			'Z2K2' => [
+				'Z1K1' => 'Z81',
+				'Z81K1' => [
+					'Z17',
+					[ 'Z1K1' => 'Z17', 'Z17K1' => 'Z60', 'Z17K2' => 'Z10000K1', 'Z17K3' => $emptyLabel ],
+				],
+				'Z81K2' => 'Z89',
+				'Z81K3' => [
+					'Z82',
+					[ 'Z1K1' => 'Z82', 'Z82K1' => $languages, 'Z82K2' => 'Z10001', 'Z82K3' => 'Z42' ],
+				],
+				'Z81K4' => 'Z10002',
+				'Z81K5' => [ 'Z1K1' => 'Z96', 'Z96K1' => 'Z10000' ],
+			],
+			'Z2K3' => $emptyLabel,
+		] ) );
+		$this->assertTrue( $content->isValid() );
+
+		try {
+			$content->validateFields( RequestContext::getMain() );
+			$this->assertNull( $expectedError, 'The invalid languages were accepted' );
+		} catch ( ZErrorException $e ) {
+			$this->assertNotNull( $expectedError, 'The valid languages were rejected' );
+			$this->assertStringContainsString( $expectedError, json_encode( $e->getZError()->getSerialized() ) );
+		}
+	}
+
+	public static function provideValidateFields_nlgOptionLanguages() {
+		yield 'inline language' => [ [ 'Z60', 'Z1002' ], null ];
+		yield 'stored list of languages' => [ 'Z10003', null ];
+		yield 'empty inline list' => [ [ 'Z60' ], 'Option 1 must have at least one language' ];
+		yield 'empty stored list' => [ 'Z10004', 'Option 1 must have at least one language' ];
+		yield 'missing stored list' => [ 'Z10099', 'Option 1 must have at least one language' ];
+		yield 'not a language' => [ [ 'Z60', 'Z10099' ], 'In option 1, Z10099 is not a language' ];
 	}
 }

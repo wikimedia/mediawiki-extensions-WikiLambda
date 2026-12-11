@@ -12,6 +12,7 @@ namespace MediaWiki\Extension\WikiLambda;
 
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
+use MediaWiki\Extension\WikiLambda\ZObjects\ZError;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZFunction;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZFunctionCall;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZObject;
@@ -160,7 +161,11 @@ class ZObjectFactory {
 		// 4.2. Create and validate inner ZObject: can throw Z502/Not wellformed
 		$zObject = self::create( $object );
 		if ( $zObject instanceof ZFunction ) {
-			self::validateArgumentDeclarations( $zObject );
+			self::validateArgumentDeclarations(
+				$zObject->getArgumentDeclarations(), ZTypeRegistry::Z_FUNCTION_ARGUMENTS
+			);
+		} elseif ( $zObject->getZType() === ZTypeRegistry::Z_NLG_FUNCTION ) {
+			self::validateNlgFunction( $zObject );
 		}
 
 		// 4.3. Construct ZPersistentObject()
@@ -393,14 +398,15 @@ class ZObjectFactory {
 	}
 
 	/**
-	 * Check that every item of the function's Z8K1 is a Z17/Argument declaration.
+	 * Check that every argument is a Z17/Argument declaration.
 	 * Typed lists do not check the type of their items when we create them (T446366).
 	 *
-	 * @param ZFunction $function
+	 * @param ZObject[] $arguments
+	 * @param string $argumentsKey The key that holds the arguments, for the error
 	 * @throws ZErrorException
 	 */
-	private static function validateArgumentDeclarations( ZFunction $function ): void {
-		foreach ( $function->getArgumentDeclarations() as $index => $argument ) {
+	private static function validateArgumentDeclarations( array $arguments, string $argumentsKey ): void {
+		foreach ( $arguments as $index => $argument ) {
 			$argumentType = $argument->getZType();
 			if ( $argumentType === ZTypeRegistry::Z_ARGUMENTDECLARATION ) {
 				continue;
@@ -410,7 +416,7 @@ class ZObjectFactory {
 				[ 'index' => $index + 1, 'type' => $argumentType ]
 			);
 			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
-				ZTypeRegistry::Z_FUNCTION_ARGUMENTS,
+				$argumentsKey,
 				ZErrorFactory::createArrayElementZError(
 					// Offset by one for the list type at the start of the array
 					(string)( $index + 1 ),
@@ -424,6 +430,190 @@ class ZObjectFactory {
 				)
 			) );
 		}
+	}
+
+	/**
+	 * Check the shape of a Z81/NLG Function. Dispatch reads it without the orchestrator,
+	 * so it needs exactly one Z60 argument, and references for every Function and language.
+	 *
+	 * @param ZObject $nlgFunction
+	 * @throws ZErrorException
+	 */
+	private static function validateNlgFunction( ZObject $nlgFunction ): void {
+		self::validateRequiredKeys( $nlgFunction, [
+			ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS,
+			ZTypeRegistry::Z_NLG_FUNCTION_RETURN_TYPE,
+			ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS,
+			ZTypeRegistry::Z_NLG_FUNCTION_DEFAULT,
+			ZTypeRegistry::Z_NLG_FUNCTION_IDENTITY,
+		] );
+
+		$argumentList = $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS );
+		if ( !( $argumentList instanceof ZTypedList ) ) {
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS,
+				self::createTypeMismatchZError( ZTypeRegistry::Z_FUNCTION_TYPED_LIST, $argumentList )
+			) );
+		}
+		$arguments = $argumentList->getAsArray();
+		self::validateArgumentDeclarations( $arguments, ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS );
+		$languageArguments = array_filter( $arguments, static fn ( ZObject $argument ) =>
+			$argument->getValueByKey( ZTypeRegistry::Z_ARGUMENTDECLARATION_TYPE )?->getZValue()
+				=== ZTypeRegistry::Z_LANGUAGE
+		);
+		if ( count( $languageArguments ) !== 1 ) {
+			self::getLogger()->info(
+				__METHOD__ . ': NLG Function has {count} language arguments',
+				[ 'count' => count( $languageArguments ) ]
+			);
+			// TODO (T440032): Use a specific Z50/Error type for this.
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				ZTypeRegistry::Z_NLG_FUNCTION_ARGUMENTS,
+				ZErrorFactory::createZErrorInstance(
+					ZErrorTypeRegistry::Z_ERROR_UNKNOWN,
+					[ 'message' => 'An NLG Function must have exactly one Z60/Natural language argument' ]
+				)
+			) );
+		}
+
+		self::validateReference( $nlgFunction, ZTypeRegistry::Z_NLG_FUNCTION_DEFAULT );
+		$identity = $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_IDENTITY );
+		if ( $identity->getZType() !== ZTypeRegistry::Z_WIKIFUNCTIONS_REFERENCE ) {
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				ZTypeRegistry::Z_NLG_FUNCTION_IDENTITY,
+				self::createTypeMismatchZError( ZTypeRegistry::Z_WIKIFUNCTIONS_REFERENCE, $identity )
+			) );
+		}
+
+		$optionList = $nlgFunction->getValueByKey( ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS );
+		if ( !( $optionList instanceof ZTypedList ) ) {
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS,
+				self::createTypeMismatchZError( ZTypeRegistry::Z_FUNCTION_TYPED_LIST, $optionList )
+			) );
+		}
+		foreach ( $optionList->getAsArray() as $index => $option ) {
+			try {
+				self::validateNlgOption( $option );
+			} catch ( ZErrorException $e ) {
+				throw new ZErrorException( self::createListItemZError(
+					ZTypeRegistry::Z_NLG_FUNCTION_OPTIONS, $index, $e->getZError()
+				) );
+			}
+		}
+	}
+
+	/**
+	 * @param ZObject $option
+	 * @throws ZErrorException
+	 */
+	private static function validateNlgOption( ZObject $option ): void {
+		if ( $option->getZType() !== ZTypeRegistry::Z_NLG_OPTION ) {
+			throw new ZErrorException(
+				self::createTypeMismatchZError( ZTypeRegistry::Z_NLG_OPTION, $option )
+			);
+		}
+		self::validateRequiredKeys( $option, [
+			ZTypeRegistry::Z_NLG_OPTION_LANGUAGES,
+			ZTypeRegistry::Z_NLG_OPTION_FUNCTION,
+			ZTypeRegistry::Z_NLG_OPTION_ENABLED,
+		] );
+
+		self::validateReference( $option, ZTypeRegistry::Z_NLG_OPTION_FUNCTION );
+
+		// The languages are an inline list of references, or a reference to a stored list.
+		$languages = $option->getValueByKey( ZTypeRegistry::Z_NLG_OPTION_LANGUAGES );
+		if ( $languages instanceof ZTypedList ) {
+			foreach ( $languages->getAsArray() as $index => $language ) {
+				if ( !( $language instanceof ZReference ) ) {
+					throw new ZErrorException( self::createListItemZError(
+						ZTypeRegistry::Z_NLG_OPTION_LANGUAGES,
+						$index,
+						self::createTypeMismatchZError( ZTypeRegistry::Z_REFERENCE, $language )
+					) );
+				}
+			}
+		} else {
+			self::validateReference( $option, ZTypeRegistry::Z_NLG_OPTION_LANGUAGES );
+		}
+
+		$enabled = $option->getValueByKey( ZTypeRegistry::Z_NLG_OPTION_ENABLED );
+		if ( !in_array(
+			$enabled instanceof ZReference ? $enabled->getZValue() : null,
+			[ ZTypeRegistry::Z_BOOLEAN_TRUE, ZTypeRegistry::Z_BOOLEAN_FALSE ],
+			true
+		) ) {
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				ZTypeRegistry::Z_NLG_OPTION_ENABLED,
+				self::createTypeMismatchZError( ZTypeRegistry::Z_BOOLEAN, $enabled )
+			) );
+		}
+	}
+
+	/**
+	 * Generic ZObjects do not check their keys against their type, so check the keys
+	 * that we read.
+	 *
+	 * @param ZObject $zObject
+	 * @param string[] $keys
+	 * @throws ZErrorException
+	 */
+	private static function validateRequiredKeys( ZObject $zObject, array $keys ): void {
+		foreach ( $keys as $key ) {
+			if ( $zObject->getValueByKey( $key ) === null ) {
+				throw new ZErrorException( ZErrorFactory::createZErrorInstance(
+					ZErrorTypeRegistry::Z_ERROR_MISSING_KEY,
+					[
+						'data' => $zObject->getSerialized(),
+						'keywordArgs' => [ 'missing' => $key ]
+					]
+				) );
+			}
+		}
+	}
+
+	/**
+	 * @param ZObject $zObject
+	 * @param string $key
+	 * @throws ZErrorException
+	 */
+	private static function validateReference( ZObject $zObject, string $key ): void {
+		$value = $zObject->getValueByKey( $key );
+		if ( !( $value instanceof ZReference ) ) {
+			throw new ZErrorException( ZErrorFactory::createKeyValueZError(
+				$key,
+				self::createTypeMismatchZError( ZTypeRegistry::Z_REFERENCE, $value )
+			) );
+		}
+	}
+
+	/**
+	 * @param string $key The key that holds the list
+	 * @param int $index The index of the item, without the list type
+	 * @param ZError $error
+	 * @return ZError
+	 */
+	private static function createListItemZError( string $key, int $index, ZError $error ): ZError {
+		return ZErrorFactory::createKeyValueZError(
+			$key,
+			// Offset by one for the list type at the start of the array
+			ZErrorFactory::createArrayElementZError( (string)( $index + 1 ), $error )
+		);
+	}
+
+	/**
+	 * @param string $expectedType
+	 * @param ZObject|null $actual
+	 * @return ZError
+	 */
+	private static function createTypeMismatchZError( string $expectedType, ?ZObject $actual ): ZError {
+		return ZErrorFactory::createZErrorInstance(
+			ZErrorTypeRegistry::Z_ERROR_OBJECT_TYPE_MISMATCH,
+			[
+				'expected' => $expectedType,
+				'actual' => $actual?->getZType() ?? ''
+			]
+		);
 	}
 
 	/**
