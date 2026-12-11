@@ -312,10 +312,12 @@ class WikifunctionsPFragmentHandler extends PFragmentHandler {
 
 		// If object is not a function, return:
 		$function = $zobject[ ZTypeRegistry::Z_PERSISTENTOBJECT_VALUE ];
-		if ( $function[ ZTypeRegistry::Z_OBJECT_TYPE ] !== ZTypeRegistry::Z_FUNCTION ) {
+		$argumentsKey = ZTypeRegistry::getCallableTypeKeys( $function[ ZTypeRegistry::Z_OBJECT_TYPE ] )['arguments']
+			?? null;
+		if ( $argumentsKey === null ) {
 			return $functionCall;
 		}
-		$args = array_slice( $function[ ZTypeRegistry::Z_FUNCTION_ARGUMENTS ], 1 );
+		$args = array_slice( $function[ $argumentsKey ], 1 );
 
 		foreach ( $functionCall[ 'arguments' ] as $argKey => $argValue ) {
 			// If argValue is not empty, continue

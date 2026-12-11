@@ -2112,7 +2112,7 @@ class ZObjectStore {
 			->from( 'wikilambda_zobject_labels' )
 			->where( [
 				'wlzl_zobject_zid' => $zid,
-				'wlzl_type' => ZTypeRegistry::Z_FUNCTION,
+				'wlzl_type' => array_keys( ZTypeRegistry::CALLABLE_TYPE_KEYS ),
 			] )
 			->limit( 1 )
 			->caller( __METHOD__ )

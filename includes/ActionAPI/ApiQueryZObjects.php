@@ -191,6 +191,7 @@ class ApiQueryZObjects extends WikiLambdaApiQueryGeneratorBase {
 		}
 
 		$type = $content->{ ZTypeRegistry::Z_OBJECT_TYPE };
+		$callableKeys = ZTypeRegistry::getCallableTypeKeys( $type );
 
 		if ( $type === ZTypeRegistry::Z_TYPE ) {
 			// Extract type references from a types' array of keys
@@ -203,9 +204,9 @@ class ApiQueryZObjects extends WikiLambdaApiQueryGeneratorBase {
 				$keyType = $key->{ ZTypeRegistry::Z_KEY_TYPE };
 				$dependencies = array_merge( $dependencies, $this->extractTypeReferences( $keyType ) );
 			}
-		} elseif ( $type === ZTypeRegistry::Z_FUNCTION ) {
-			// Extract type references from a types' array of keys
-			$args = $content->{ ZTypeRegistry::Z_FUNCTION_ARGUMENTS };
+		} elseif ( $callableKeys !== null ) {
+			// Extract type references from a function's array of arguments
+			$args = $content->{ $callableKeys['arguments'] };
 			foreach ( is_array( $args ) ? array_slice( $args, 1 ) : [] as $arg ) {
 				if ( !is_object( $arg ) ) {
 					continue;

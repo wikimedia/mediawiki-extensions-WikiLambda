@@ -26,7 +26,6 @@ use MediaWiki\Extension\WikiLambda\ZErrorException;
 use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjectFactory;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZError;
-use MediaWiki\Extension\WikiLambda\ZObjects\ZFunction;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZFunctionCall;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZObject;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZQuote;
@@ -122,7 +121,9 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 		$callObject = new ZFunctionCall( new ZReference( $target ), $argumentsForCall );
 
 		// 5. (T362252): Check if there's a renderer for this return type (if so, it will be used)
-		$targetReturnType = $targetFunction->getValueByKey( ZTypeRegistry::Z_FUNCTION_RETURN_TYPE )->getZValue();
+		$targetReturnType = $targetFunction->getValueByKey(
+			ZTypeRegistry::CALLABLE_TYPE_KEYS[ $targetFunction->getZType() ]['returnType']
+		)->getZValue();
 
 		// Types that can be directly rendered:
 		// * String/Z6
@@ -208,7 +209,7 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 
 	/**
 	 * Verifies the validity of the given target function Zid and returns its
-	 * object (inner ZFunction object) if everything went well.
+	 * inner object (a Z8/Function or a Z81/NLG Function) if everything went well.
 	 *
 	 * Dies with ZError if:
 	 * * Given function Id is not a valid Zid
@@ -219,7 +220,7 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 	 *
 	 * @param string $target
 	 * @param SpanInterface $span
-	 * @return ZFunction
+	 * @return ZObject
 	 */
 	private function getTargetFunction( $target, $span ) {
 		// 1. Check if target function Id is a valid Zid
@@ -287,7 +288,7 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 		}
 
 		// 5. Check if target function is a function
-		if ( $targetObject->getZType() !== ZTypeRegistry::Z_FUNCTION ) {
+		if ( !isset( ZTypeRegistry::CALLABLE_TYPE_KEYS[ $targetObject->getZType() ] ) ) {
 			$errorMessage = __METHOD__ . ' called on {target} which is not a Function but a {type}';
 			$this->logger->debug(
 				$errorMessage,
@@ -319,10 +320,8 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 			);
 		}
 
-		// Success! Return inner ZFunction object
-		$functionObject = $targetObject->getInnerZObject();
-		'@phan-var ZFunction $functionObject';
-		return $functionObject;
+		// Success! Return the inner object
+		return $targetObject->getInnerZObject();
 	}
 
 	/**
@@ -373,7 +372,7 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 	 * @param string $target
 	 * @param string $argumentsString
 	 * @param string $parseLanguageZid
-	 * @param ZFunction $targetFunction
+	 * @param ZObject $targetFunction A Z8/Function or a Z81/NLG Function
 	 * @param SpanInterface $span
 	 * @return array
 	 */
@@ -392,7 +391,7 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 		);
 
 		// 2. Check that the given input count matches with the number of arguments in the function signature
-		$expectedArguments = $targetFunction->getArgumentDeclarations();
+		$expectedArguments = ZObjectUtils::getArgumentDeclarations( $targetFunction );
 		if ( count( $arguments ) !== count( $expectedArguments ) ) {
 			$errorMessage =
 				__METHOD__ . ' called on {target} with the wrong number of arguments, {givenCount} not {expectedCount}';

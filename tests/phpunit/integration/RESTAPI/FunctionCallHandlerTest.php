@@ -117,6 +117,29 @@ class FunctionCallHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 	}
 
 	/**
+	 * A call to a Z81/NLG Function is accepted; dispatch happens in the orchestrator request
+	 */
+	public function testExecute_nlgFunction() {
+		// No group has this right by default
+		$this->setGroupPermissions( 'sysop', 'wikilambda-create-nlg-function', true );
+		$this->insertZids( [ 'Z17', 'Z60', 'Z81', 'Z82', 'Z96', 'Z16081', 'Z16080' ] );
+
+		// Force-enable our code
+		$this->overrideConfigValue( 'WikiLambdaEnableClientMode', true );
+
+		$ourCall = $this->standardCall;
+		$ourCall['pathParams']['zid'] = 'Z16080';
+		$ourCall['pathParams']['arguments'] = base64_encode( 'en' );
+		$request = new RequestData( $ourCall );
+		$handler = new FunctionCallHandler( $this->tracer, $this->zobjectStore );
+
+		$response = $this->executeHandler( $handler, $request );
+
+		$this->assertEquals( 200, $response->getStatusCode() );
+		$this->assertEquals( '{"value":"Hello","type":"Z6"}', $response->getBody()->getContents() );
+	}
+
+	/**
 	 * Confirm that a 501 is returned when the repo mode is disabled
 	 */
 	public function testExecute_clientModeDisabled() {

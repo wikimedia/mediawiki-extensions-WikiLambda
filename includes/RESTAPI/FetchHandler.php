@@ -179,6 +179,7 @@ class FetchHandler extends WikiLambdaRESTHandler {
 		}
 
 		$type = $content->{ ZTypeRegistry::Z_OBJECT_TYPE };
+		$callableKeys = ZTypeRegistry::getCallableTypeKeys( $type );
 		if ( $type === ZTypeRegistry::Z_TYPE ) {
 			$keys = $content->{ ZTypeRegistry::Z_TYPE_KEYS };
 			foreach ( array_slice( $keys, 1 ) as $key ) {
@@ -187,8 +188,8 @@ class FetchHandler extends WikiLambdaRESTHandler {
 					$dependencies[] = $keyType;
 				}
 			}
-		} elseif ( $type === ZTypeRegistry::Z_FUNCTION ) {
-			$args = $content->{ ZTypeRegistry::Z_FUNCTION_ARGUMENTS };
+		} elseif ( $callableKeys !== null ) {
+			$args = $content->{ $callableKeys['arguments'] };
 			foreach ( array_slice( $args, 1 ) as $arg ) {
 				$argType = $arg->{ ZTypeRegistry::Z_ARGUMENTDECLARATION_TYPE };
 				if ( is_string( $argType ) && ( !$this->typeRegistry->isZTypeBuiltIn( $argType ) ) ) {

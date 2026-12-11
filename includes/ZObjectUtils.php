@@ -654,7 +654,7 @@ class ZObjectUtils {
 			return self::getLabelOfTypeKey( $key, $zobject, $lang );
 		}
 
-		if ( $ztype === ZTypeRegistry::Z_FUNCTION ) {
+		if ( isset( ZTypeRegistry::CALLABLE_TYPE_KEYS[ $ztype ] ) ) {
 			return self::getLabelOfFunctionArgument( $key, $zobject, $lang );
 		}
 
@@ -792,17 +792,13 @@ class ZObjectUtils {
 	 * @return string
 	 */
 	public static function getLabelOfFunctionArgument( $key, $zobject, $lang ): string {
-		$zfunction = $zobject->getInnerZObject();
-		if ( !( $zfunction instanceof ZFunction ) ) {
-			return $key;
-		}
-
-		$zargs = $zfunction->getArgumentDeclarations();
+		$zargs = self::getArgumentDeclarations( $zobject->getInnerZObject() );
 		foreach ( $zargs as $zarg ) {
 			$zargid = $zarg->getValueByKey( ZTypeRegistry::Z_ARGUMENTDECLARATION_ID );
 
 			if ( $key === $zargid->getZValue() ) {
 				$labels = $zarg->getValueByKey( ZTypeRegistry::Z_ARGUMENTDECLARATION_LABEL );
+				'@phan-var \MediaWiki\Extension\WikiLambda\ZObjects\ZMultiLingualString $labels';
 				$label = $labels->buildStringForLanguage( $lang )->fallbackWithEnglish()->getString();
 				if ( $label === null ) {
 					return $key;
@@ -813,6 +809,16 @@ class ZObjectUtils {
 
 		// key not found in argument list
 		return $key;
+	}
+
+	/**
+	 * @param ZObject $callable A Z8/Function or a Z81/NLG Function
+	 * @return ZObject[] Its argument declarations; none if it is not a type that can be called
+	 */
+	public static function getArgumentDeclarations( ZObject $callable ): array {
+		$argumentsKey = ZTypeRegistry::CALLABLE_TYPE_KEYS[ $callable->getZType() ]['arguments'] ?? null;
+		$arguments = $argumentsKey ? $callable->getValueByKey( $argumentsKey ) : null;
+		return $arguments instanceof ZTypedList ? $arguments->getAsArray() : [];
 	}
 
 	/**

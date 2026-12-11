@@ -366,6 +366,18 @@ class ZTypeRegistry extends ZObjectRegistry {
 		self::Z_NLG_FUNCTION
 	];
 
+	// The arguments key and the return type key of each type that a Z7/Function call can call
+	public const CALLABLE_TYPE_KEYS = [
+		self::Z_FUNCTION => [
+			'arguments' => self::Z_FUNCTION_ARGUMENTS,
+			'returnType' => self::Z_FUNCTION_RETURN_TYPE,
+		],
+		self::Z_NLG_FUNCTION => [
+			'arguments' => self::Z_NLG_FUNCTION_ARGUMENTS,
+			'returnType' => self::Z_NLG_FUNCTION_RETURN_TYPE,
+		],
+	];
+
 	public const IGNORE_KEY_VALUES_FOR_LABELLING = [
 		self::Z_QUOTE_VALUE,
 		self::Z_KEYREFERENCE_VALUE,
@@ -529,6 +541,15 @@ class ZTypeRegistry extends ZObjectRegistry {
 	 */
 	public function isZFunctionBuiltIn( string $key ): bool {
 		return array_key_exists( $key, self::BUILT_IN_TYPE_FUNCTIONS );
+	}
+
+	/**
+	 * @param mixed $type A Z1K1 value; not a string for an instance of a generic type
+	 * @return array<string,string>|null The CALLABLE_TYPE_KEYS entry of the type; null if
+	 *   it cannot be called
+	 */
+	public static function getCallableTypeKeys( $type ): ?array {
+		return is_string( $type ) ? ( self::CALLABLE_TYPE_KEYS[ $type ] ?? null ) : null;
 	}
 
 	/**

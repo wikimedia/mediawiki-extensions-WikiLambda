@@ -1243,6 +1243,34 @@ class ZObjectUtilsTest extends WikiLambdaRepoModeIntegrationTestCase {
 		];
 	}
 
+	public function testGetLabelOfGlobalKey_nlgFunction() {
+		$this->insertZids( [ 'Z17', 'Z60', 'Z81', 'Z82', 'Z96' ] );
+		$nlgFunction = ZObjectFactory::createPersistentContent( json_decode( json_encode( [
+			'Z1K1' => 'Z2',
+			'Z2K1' => [ 'Z1K1' => 'Z6', 'Z6K1' => 'Z10001' ],
+			'Z2K2' => [
+				'Z1K1' => 'Z81',
+				'Z81K1' => [ 'Z17', [
+					'Z1K1' => 'Z17',
+					'Z17K1' => 'Z60',
+					'Z17K2' => 'Z10001K1',
+					'Z17K3' => [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11',
+						[ 'Z1K1' => 'Z11', 'Z11K1' => 'Z1002', 'Z11K2' => 'language' ]
+					] ],
+				] ],
+				'Z81K2' => 'Z89',
+				'Z81K3' => [ 'Z82' ],
+				'Z81K4' => 'Z10011',
+				'Z81K5' => [ 'Z1K1' => 'Z96', 'Z96K1' => 'Z10001' ],
+			],
+			'Z2K3' => [ 'Z1K1' => 'Z12', 'Z12K1' => [ 'Z11' ] ],
+		] ) ) );
+		$this->assertSame(
+			'language',
+			ZObjectUtils::getLabelOfGlobalKey( 'Z10001K1', $nlgFunction, $this->makeLanguage( 'en' ) )
+		);
+	}
+
 	public function testGetLabelOfGlobalKey_unknown() {
 		$this->insertZids( [ 'Z60' ] );
 		$language = $this->getZPersistentObject( 'Z1002' );

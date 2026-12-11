@@ -2510,6 +2510,15 @@ class ZObjectStoreTest extends WikiLambdaRepoModeIntegrationTestCase {
 			$this->zobjectStore->fetchZFunctionReturnType( 'Z8' ),
 			'Return type of a non-function is null'
 		);
+
+		$this->zobjectStore->insertZObjectLabels(
+			'Z10001', 'Z81', [ self::ZLANG['en'] => 'NLG Function' ], 'Z89'
+		);
+		$this->assertEquals(
+			'Z89',
+			$this->zobjectStore->fetchZFunctionReturnType( 'Z10001' ),
+			'Return type of an NLG Function'
+		);
 	}
 
 	// ------------------------------------------------------------------

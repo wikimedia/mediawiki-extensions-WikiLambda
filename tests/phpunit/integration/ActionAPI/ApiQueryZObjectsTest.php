@@ -432,6 +432,27 @@ class ApiQueryZObjectsTest extends WikiLambdaApiTestCase {
 		$this->assertSame( [ 'Z10001', 'Z10002', 'Z10003' ], $dependencies );
 	}
 
+	public function testGetTypeDependenciesForNlgFunction() {
+		$api = $this->buildApi();
+
+		$zobject = json_decode( '{ "Z2K2": { "Z1K1": "Z81", "Z81K1": [ "Z17",'
+			. ' { "Z17K1": "Z60" }, '
+			. ' { "Z17K1": "Z10001" } '
+			. ' ] } }' );
+
+		$dependencies = $api->getTypeDependencies( $zobject );
+		$this->assertSame( [ 'Z10001' ], $dependencies );
+	}
+
+	public function testGetTypeDependenciesForGenericTypeInstance() {
+		$api = $this->buildApi();
+
+		$zobject = json_decode( '{ "Z2K2": { "Z1K1": { "Z1K1": "Z7", "Z7K1": "Z882",'
+			. ' "Z882K1": "Z6", "Z882K2": "Z6" }, "K1": "first", "K2": "second" } }' );
+
+		$this->assertSame( [], $api->getTypeDependencies( $zobject ) );
+	}
+
 	public static function provideGetTypeDependencies_malformed() {
 		return [
 			'function with nested argument list' => [
