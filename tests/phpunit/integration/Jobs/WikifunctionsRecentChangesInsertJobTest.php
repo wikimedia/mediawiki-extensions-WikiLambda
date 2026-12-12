@@ -257,7 +257,8 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 	}
 
 	public function testRun_editImplementation_createsRcEntry() {
-		$this->seedPageWithUsage( 'RCJobTestEditImpl', 'Z10100' );
+		// The usage table only holds Function ZIDs, never Implementation ZIDs (T443583)
+		$this->seedPageWithUsage( 'RCJobTestEditImpl', 'Z10110' );
 
 		$job = $this->makeJobWithLocalPerformer( [
 			'target' => 'Z10100',
@@ -265,6 +266,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 				'action' => 'edit',
 				'type' => ZTypeRegistry::Z_IMPLEMENTATION,
 				'target' => 'Z10100',
+				'function' => 'Z10110',
 				'operations' => [],
 			],
 		] );
@@ -282,7 +284,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 	}
 
 	public function testRun_editTester_createsRcEntry() {
-		$this->seedPageWithUsage( 'RCJobTestEditTester', 'Z10101' );
+		$this->seedPageWithUsage( 'RCJobTestEditTester', 'Z10111' );
 
 		$job = $this->makeJobWithLocalPerformer( [
 			'target' => 'Z10101',
@@ -290,6 +292,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 				'action' => 'edit',
 				'type' => ZTypeRegistry::Z_TESTER,
 				'target' => 'Z10101',
+				'function' => 'Z10111',
 				'operations' => [],
 			],
 		] );
@@ -335,7 +338,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 	}
 
 	public function testRun_restoreImplementation_createsRcEntry() {
-		$this->seedPageWithUsage( 'RCJobTestRestoreImpl', 'Z10103' );
+		$this->seedPageWithUsage( 'RCJobTestRestoreImpl', 'Z10113' );
 
 		$job = $this->makeJobWithLocalPerformer( [
 			'target' => 'Z10103',
@@ -343,6 +346,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 				'action' => 'restore',
 				'type' => ZTypeRegistry::Z_IMPLEMENTATION,
 				'target' => 'Z10103',
+				'function' => 'Z10113',
 			],
 		] );
 
@@ -359,7 +363,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 	}
 
 	public function testRun_deleteTester_createsRcEntry() {
-		$this->seedPageWithUsage( 'RCJobTestDeleteTester', 'Z10104' );
+		$this->seedPageWithUsage( 'RCJobTestDeleteTester', 'Z10114' );
 
 		$job = $this->makeJobWithLocalPerformer( [
 			'target' => 'Z10104',
@@ -367,6 +371,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 				'action' => 'delete',
 				'type' => ZTypeRegistry::Z_TESTER,
 				'target' => 'Z10104',
+				'function' => 'Z10114',
 			],
 		] );
 
@@ -387,8 +392,8 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 	// ------------------------------------------------------------------
 
 	public function testRun_createsRcEntryForEachPageUsingFunction() {
-		$this->seedPageWithUsage( 'RCJobTestMultiA', 'Z10105' );
-		$this->seedPageWithUsage( 'RCJobTestMultiB', 'Z10105' );
+		$this->seedPageWithUsage( 'RCJobTestMultiA', 'Z10115' );
+		$this->seedPageWithUsage( 'RCJobTestMultiB', 'Z10115' );
 
 		$job = $this->makeJobWithLocalPerformer( [
 			'target' => 'Z10105',
@@ -396,6 +401,7 @@ class WikifunctionsRecentChangesInsertJobTest extends WikiLambdaClientIntegratio
 				'action' => 'edit',
 				'type' => ZTypeRegistry::Z_IMPLEMENTATION,
 				'target' => 'Z10105',
+				'function' => 'Z10115',
 				'operations' => [],
 			],
 		] );

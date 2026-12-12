@@ -58,10 +58,11 @@ class WikifunctionsRecentChangesInsertJob extends Job implements GenericParamete
 
 	public function run(): bool {
 		// Which local pages would the job be updating? Read from the shared cross-wiki
-		// usage table, scoped to this wiki.
+		// usage table, scoped to this wiki. The table only holds Function ZIDs, so for a
+		// change to a connected Implementation or Tester, look up its Function (T443583).
 		$usageStore = WikiLambdaServices::getWikifunctionsUsageStore();
 		$pageIdsUsingFunction = $usageStore->fetchUsagePageIdsForWiki(
-			$this->params['target'],
+			$this->params['data']['function'] ?? $this->params['target'],
 			WikiMap::getCurrentWikiId()
 		);
 
