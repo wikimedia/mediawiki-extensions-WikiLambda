@@ -29,6 +29,7 @@ use MediaWiki\Extension\WikiLambda\ZObjectFactory;
 use MediaWiki\Extension\WikiLambda\ZObjects\ZPersistentObject;
 use MediaWiki\Language\Language;
 use MediaWiki\Permissions\Authority;
+use MediaWiki\User\UserIdentity;
 use MediaWikiIntegrationTestCase;
 
 abstract class WikiLambdaIntegrationTestCase extends MediaWikiIntegrationTestCase {
@@ -134,7 +135,7 @@ abstract class WikiLambdaIntegrationTestCase extends MediaWikiIntegrationTestCas
 		$content,
 		$summary = '',
 		$defaultNs = NS_MAIN,
-		?Authority $performer = null
+		UserIdentity|Authority|null $performer = null
 	) {
 		$status = $this->editPageUnchecked( $page, $content, $summary, $defaultNs, $performer );
 		$this->assertStatusOK( $status, "editPage of '$page' in namespace $defaultNs failed" );
@@ -150,7 +151,7 @@ abstract class WikiLambdaIntegrationTestCase extends MediaWikiIntegrationTestCas
 	 * @param string|Content $content
 	 * @param string $summary
 	 * @param int $defaultNs
-	 * @param Authority|null $performer
+	 * @param UserIdentity|Authority|null $performer
 	 * @return \MediaWiki\Storage\PageUpdateStatus
 	 */
 	protected function editPageUnchecked(
@@ -158,7 +159,7 @@ abstract class WikiLambdaIntegrationTestCase extends MediaWikiIntegrationTestCas
 		$content,
 		$summary = '',
 		$defaultNs = NS_MAIN,
-		?Authority $performer = null
+		UserIdentity|Authority|null $performer = null
 	) {
 		// Make sure that $content Z0s are replaced with $page
 		$contentText = $content instanceof Content ? $content->getText() : $content;

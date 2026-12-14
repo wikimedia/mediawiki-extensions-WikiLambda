@@ -12,6 +12,7 @@ namespace MediaWiki\Extension\WikiLambda\Tests\Integration\ActionAPI;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\WikiLambdaIntegrationTestCase;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Tests\Api\ApiTestCase;
+use MediaWiki\User\UserIdentity;
 
 /**
  * @coversNothing
@@ -42,7 +43,7 @@ class WikiLambdaApiTestCase extends ApiTestCase {
 		$content,
 		$summary = '',
 		$defaultNs = NS_MAIN,
-		?Authority $performer = null
+		UserIdentity|Authority|null $performer = null
 	) {
 		// The save hook checks the WikiLambda rights, e.g. to create built-in objects.
 		$performer ??= $this->getTestUser( WikiLambdaIntegrationTestCase::PRIVILEGED_GROUPS )->getAuthority();
