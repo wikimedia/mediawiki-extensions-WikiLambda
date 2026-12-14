@@ -239,6 +239,13 @@
 				"CentralIdLookupFactory"
 			]
 		},
+		"PageUndeleteHandler": {
+			"class": "MediaWiki\\Extension\\WikiLambda\\HookHandler\\PageUndeleteHandler",
+			"services": [
+				"WikiLambdaMode",
+				"BacklinkCacheFactory"
+			]
+		},
 		"PageRenderingHandler": {
 			"class": "MediaWiki\\Extension\\WikiLambda\\HookHandler\\PageRenderingHandler",
 			"services": [
@@ -305,7 +312,10 @@
 			"WikiLambdaClientHooks",
 			"AbstractWikiIntegrationHooks"
 		],
-		"PageUndeleteComplete": "AbstractWikiIntegrationHooks",
+		"PageUndeleteComplete": [
+			"AbstractWikiIntegrationHooks",
+			"PageUndeleteHandler"
+		],
 		"ParserCacheSaveComplete": "WikiLambdaClientHooks",
 		"ResourceLoaderRegisterModules": "WikiLambdaClientHooks",
 		"MakeGlobalVariablesScript": "WikiLambdaClientHooks",

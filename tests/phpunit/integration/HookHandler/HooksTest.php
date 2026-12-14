@@ -18,6 +18,7 @@ use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContentHandler;
 use MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectSecondaryDataUpdate;
 use MediaWiki\Extension\WikiLambda\ZObjectStore;
 use MediaWiki\Json\FormatJson;
+use MediaWiki\Page\PageIdentityValue;
 use MediaWiki\Revision\SlotRecord;
 use MediaWiki\Title\Title;
 use Wikimedia\Rdbms\IDBAccessObject;
@@ -28,6 +29,7 @@ use Wikimedia\TestingAccessWrapper;
  * @covers \MediaWiki\Extension\WikiLambda\HookHandler\RepoHooks
  * @covers \MediaWiki\Extension\WikiLambda\HookHandler\PageRenderingHandler
  * @covers \MediaWiki\Extension\WikiLambda\HookHandler\PageEditingHandler
+ * @covers \MediaWiki\Extension\WikiLambda\HookHandler\PageUndeleteHandler
  * @covers \MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectContentHandler
  * @covers \MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectSecondaryDataUpdate
  * @covers \MediaWiki\Extension\WikiLambda\ZObjectContent\ZObjectSecondaryDataRemoval
@@ -674,6 +676,50 @@ EOT;
 			->where( [ 'wlzo_main_zid' => $type->zid ] )
 			->fetchResultSet();
 		$this->assertSame( 0, $rows->numRows() );
+	}
+
+	public function testOnPageUndeleteComplete_restoresRowsOfReferringObjects() {
+		$this->insertZids( [ 'Z4', 'Z17', 'Z1002' ] );
+		$sysopUser = $this->getTestUser( self::PRIVILEGED_GROUPS )->getUser();
+		$dbr = $this->getServiceContainer()->getConnectionProvider()->getPrimaryDatabase();
+
+		// A function Z20020, made from the Echo function Z801, to use as a renderer
+		$dataPath = dirname( __DIR__, 4 ) . '/function-schemata/data/definitions';
+		$renderer = str_replace(
+			[ '"Z801"', '"Z801K1"' ],
+			[ '"Z20020"', '"Z20020K1"' ],
+			file_get_contents( "$dataPath/Z801.json" )
+		);
+		$this->editPage( 'Z20020', $renderer, 'Test renderer', NS_MAIN, $sysopUser );
+
+		// A type Z20010 that uses Z20020 as its renderer
+		$filePath = dirname( __DIR__, 2 ) . '/test_data/object-relations-type.json';
+		$type = json_decode( file_get_contents( $filePath ) );
+		$this->editPage( $type->zid, json_encode( $type->data ), 'Test type', NS_MAIN, $sysopUser );
+
+		$countRendererRows = static function () use ( $dbr ): int {
+			return $dbr->newSelectQueryBuilder()
+				->select( 'wlzo_id' )
+				->from( 'wikilambda_zobject_join' )
+				->where( [
+					'wlzo_main_zid' => 'Z20010',
+					'wlzo_key' => 'Z4K5',
+					'wlzo_related_zobject' => 'Z20020'
+				] )
+				->fetchRowCount();
+		};
+		$this->assertSame( 1, $countRendererRows(), 'The type has a row for its renderer' );
+
+		// Deleting the renderer also removes the type's row that points at it
+		$this->deletePage( Title::newFromText( 'Z20020', NS_MAIN ), 'Test delete', $sysopUser );
+		$this->assertSame( 0, $countRendererRows(), 'The row is gone after the renderer is deleted' );
+
+		// (T443478) Undeleting the renderer brings the type's row back
+		$this->getServiceContainer()->getUndeletePageFactory()
+			->newUndeletePage( PageIdentityValue::localIdentity( 0, NS_MAIN, 'Z20020' ), $sysopUser )
+			->undeleteUnsafe( 'Test undelete' );
+		$this->runJobs();
+		$this->assertSame( 1, $countRendererRows(), 'The row is back after the renderer is undeleted' );
 	}
 
 	public function testOnMultiContentSave_relatedObjects_forEnumType() {
