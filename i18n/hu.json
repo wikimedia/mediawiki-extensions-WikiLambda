@@ -3,12 +3,13 @@
 		"authors": [
 			"Eukarióta",
 			"Hanna Tardos",
+			"Koko1998",
 			"Máté"
 		]
 	},
 	"wikilambda-about-widget-view-languages-title": "Információ más nyelveken",
 	"wikilambda-code-editor-label": "Kódszerkesztő",
-	"wikilambda-editor-label-addlanguage-label": "Nyelv hozzáadása",
+	"wikilambda-editor-label-addlanguage-label": "Nyelv kiválasztása",
 	"wikilambda-editor-label-removelanguage-tooltip": "Nyelv eltávolítása",
 	"wikilambda-editor-zlist-additem-tooltip": "Elem hozzáadása a ZListhez",
 	"wikilambda-editor-zlist-removeitem-tooltip": "Elem eltávolítása a ZListről",

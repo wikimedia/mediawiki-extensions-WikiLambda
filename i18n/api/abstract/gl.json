@@ -24,6 +24,7 @@
 	"apierror-abstractwiki_run_fragment-fresh-not-enabled": "Non se poden renderizar os fragmentos de contido da Wikipedia abstracta cos datos máis recentes: esta funcionalidade non está activada.",
 	"apierror-abstractwiki_run_fragment-not-enabled": "Non se poden renderizar os fragmentos de contido da Wikipedia abstracta: esta funcionalidade non está activada.",
 	"apierror-abstractwiki_run_fragment-returned-zerror": "Wikifuncións devolveu unha resposta con erro: $1",
+	"apierror-abstractwiki_run_fragment-rate-limited": "Wikifuncións rexeitou a solicitude porque se enviaron demasiadas solicitudes ao mesmo tempo. Inténtao de novo máis tarde.",
 	"apierror-abstractwiki_run_fragment-service-unavailable": "O servizo de renderizado non está dispoñible temporalmente. Inténtao de novo máis tarde.",
 	"apierror-abstractwiki_run_fragment-unknown-error": "Non se pode renderizar este fragmento debido a un erro descoñecido.",
 	"apihelp-abstractwiki_run_fragment-summary": "Renderizar un fragmento de contido resumido da Wikipedia para o ID do elemento de Wikidata, o código Zid da lingua e a data indicados",
@@ -34,5 +35,11 @@
 	"apihelp-abstractwiki_run_fragment-param-fragment": "Un JSON de composición de fragmentos. Debe ser un ZObject válido e debe xerar un obxecto de tipo Z89/HTML Fragment.",
 	"apihelp-abstractwiki_run_fragment-param-fresh": "Indica se se debe renderizar o fragmento de novo cos datos máis recentes, omitindo o fragmento almacenado e as cachés de Wikifuncións. Necesita o dereito de solicitar resultados recentes, que ten un límite de taxa, unha solicitude POST e un token CSRF, e sempre é síncrono.",
 	"apihelp-abstractwiki_run_fragment-example-literal-html": "Executar un fragmento cun obxecto HTML literal",
-	"apihelp-abstractwiki_run_fragment-example-composition": "Executar un fragmento cunha composición que usa argumentos Qid e de lingua"
+	"apihelp-abstractwiki_run_fragment-example-composition": "Executar un fragmento cunha composición que usa argumentos Qid e de lingua",
+	"apierror-abstractwiki_removal_reasons-not-enabled": "Non se puideron almacenar os motivos de eliminación dos artigos: este wiki non mostra artigos da Wikipedia abstracta.",
+	"apihelp-abstractwiki_removal_reasons-summary": "Almacenar os motivos polos que o usuario elimina un artigo da lista de artigos que mostran contido da Wikipedia abstracta ata que o usuario garde a lista. Ao gardala, engádense á entrada do rexistro de eliminacións.",
+	"apihelp-abstractwiki_removal_reasons-param-titles": "Os títulos do artigo, tal e como aparecen na lista.",
+	"apihelp-abstractwiki_removal_reasons-param-reasons": "Os motivos da eliminación.",
+	"apihelp-abstractwiki_removal_reasons-param-other": "O que o usuario escribiu como «outro» motivo. Convértese no comentario da entrada do rexistro.",
+	"apihelp-abstractwiki_removal_reasons-example": "Dá dúas razóns para eliminar o artigo «Douglas Adams»."
 }

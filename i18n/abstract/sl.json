@@ -30,6 +30,7 @@
 	"wikilambda-abstract-special-create-clone-cancel": "Začni namesto tega s praznim člankom",
 	"wikilambda-abstract-special-create-clone-missing": "Članka »$1« ni mogoče kopirati, ker ne obstaja ali ker do njega nimate dostopa. Novi članek se bo začel prazen.",
 	"wikilambda-abstract-special-create-clone-notice": "Kopirate članek o [[$1|$2]]. Izberite temo za novi članek. Vaša tema nadomesti $2, vendar <strong>slike, kraji, povezave in druga dejstva ostanejo enaki</strong>. Morali jih boste posodobiti.",
+	"wikilambda-abstract-special-create-item-label": "Predmet v Wikipodatkih",
 	"wikilambda-abstract-special-integratedarticles": "Integrirani abstraktni članki",
 	"wikilambda-abstract-special-integratedarticles-pages": "{{PLURAL:$1|$1 stran|$1 strani}}: $2",
 	"wikilambda-abstract-special-integratedarticles-summary": "Ta stran navaja abstraktne članke, ki jih Wikipedije prikazujejo namesto manjkajočega lokalnega članka. Najbolj uporabljani članki so prikazani prvi."

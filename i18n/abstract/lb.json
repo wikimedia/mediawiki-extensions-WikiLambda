@@ -123,6 +123,7 @@
 	"wikilambda-abstract-special-create-existing": "Et gëtt schonn en Abstrakten Artikel fir dëst Wikidata-Element:",
 	"wikilambda-abstract-special-create-existing-redirected": "Dir gouft virugeleet, well et schonn en Abstrakten Artikel gëtt.",
 	"wikilambda-abstract-special-create-intro": "Passt drop op, datt Dir Iech un d'[[$1|Richtlinne vun der Communautéit]] haalt, inklusiv Copyright-Reegelen.",
+	"wikilambda-abstract-special-create-item-label": "Wikidata-Element",
 	"wikilambda-abstract-special-create-not-enabled": "D'Uleeë vun Abstrakten Artikelen ass aktuell net aktivéiert. Kommt wgl. méi spéit nach eng Kéier laanscht kucken.",
 	"wikilambda-abstract-special-create-not-enabled-title": "Uleeë vun Abstrakten Artikelen net aktivéiert",
 	"wikilambda-abstract-special-create-qid": "En neien Abstrakten Artikel fir $1 uleeën",

@@ -123,6 +123,7 @@
 	"wikilambda-abstract-special-create-existing": "Istnieje już abstrakcyjny artykuł dla tego elementu Wikidanych:",
 	"wikilambda-abstract-special-create-existing-redirected": "Nastąpiło przekierowanie, ponieważ istnieje już odpowiedni abstrakcyjny artykuł.",
 	"wikilambda-abstract-special-create-intro": "Upewnij się, że przestrzegasz [[$1|zasad społeczności]] oraz zasad dotyczących praw autorskich.",
+	"wikilambda-abstract-special-create-item-label": "Element Wikidanych",
 	"wikilambda-abstract-special-create-not-enabled": "Tworzenie abstrakcyjnych artykułów nie jest obecnie możliwe. Spróbuj ponownie później.",
 	"wikilambda-abstract-special-create-not-enabled-title": "Tworzenie abstrakcyjnych artykułów jest wyłączone",
 	"wikilambda-abstract-special-create-qid": "Tworzenie nowego abstrakcyjnego artykułu „$1”",

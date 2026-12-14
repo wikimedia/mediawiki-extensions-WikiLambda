@@ -123,6 +123,7 @@
 	"wikilambda-abstract-special-create-existing": "Pro tuto položku Wikidat už abstraktní článek existuje:",
 	"wikilambda-abstract-special-create-existing-redirected": "{{GENDER:|Byl jste přesměrován|Byla jste přesměrována|Byli jste přesměrováni}}, protože abstraktní článek už existuje.",
 	"wikilambda-abstract-special-create-intro": "Ujistěte se, že dodržujete [[$1|komunitní pravidla]] včetně pravidel týkajících se autorských práv.",
+	"wikilambda-abstract-special-create-item-label": "Položka Wikidat",
 	"wikilambda-abstract-special-create-not-enabled": "Vytváření Abstraktních článků momentálně není povoleno. Zkuste to prosím později.",
 	"wikilambda-abstract-special-create-not-enabled-title": "Vytváření Abstraktních článků není povoleno",
 	"wikilambda-abstract-special-create-qid": "Vytvořit nový abstraktní článek pro $1",
