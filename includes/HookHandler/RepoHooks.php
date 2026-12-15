@@ -109,6 +109,7 @@ class RepoHooks implements
 			'wikilambda-create-programming',
 			'wikilambda-create-tester',
 			'wikilambda-create-type',
+			'wikilambda-create-typed-list',
 			'wikilambda-create-unit',
 			'wikilambda-disconnect-implementation',
 			'wikilambda-disconnect-tester',
@@ -142,6 +143,7 @@ class RepoHooks implements
 			'wikilambda-edit-running-function-definition',
 			'wikilambda-edit-tester',
 			'wikilambda-edit-type',
+			'wikilambda-edit-typed-list',
 			'wikilambda-edit-unit',
 			'wikilambda-edit-user-function',
 			'wikilambda-execute',
@@ -190,12 +192,14 @@ class RepoHooks implements
 				'wikilambda-connect-tester' => true,
 				'wikilambda-create-generic-enum' => true,
 				'wikilambda-create-type' => true,
+				'wikilambda-create-typed-list' => true,
 				'wikilambda-disconnect-implementation' => true,
 				'wikilambda-disconnect-tester' => true,
 				'wikilambda-edit-attached-implementation' => true,
 				'wikilambda-edit-attached-tester' => true,
 				'wikilambda-edit-generic-enum-item' => true,
 				'wikilambda-edit-running-function' => true,
+				'wikilambda-edit-typed-list' => true,
 			],
 			'functionmaintainer' => [
 				'wikilambda-create-arbitrary-zid' => true,
@@ -308,18 +312,20 @@ class RepoHooks implements
 				'wikilambda-edit-user-function' => true,
 			],
 			// Higher-impact edits: (dis)connecting implementations and testers, editing attached
-			// implementations and testers, and creating types and generic enums.
+			// implementations and testers, and creating types, generic enums and typed lists.
 			'wikilambda-specialedit' => [
 				'wikilambda-connect-implementation' => true,
 				'wikilambda-connect-tester' => true,
 				'wikilambda-create-generic-enum' => true,
 				'wikilambda-create-type' => true,
+				'wikilambda-create-typed-list' => true,
 				'wikilambda-disconnect-implementation' => true,
 				'wikilambda-disconnect-tester' => true,
 				'wikilambda-edit-attached-implementation' => true,
 				'wikilambda-edit-attached-tester' => true,
 				'wikilambda-edit-generic-enum-item' => true,
 				'wikilambda-edit-running-function' => true,
+				'wikilambda-edit-typed-list' => true,
 			],
 		];
 

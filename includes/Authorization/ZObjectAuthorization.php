@@ -132,6 +132,10 @@ class ZObjectAuthorization implements LoggerAwareInterface {
 				$userRights[] = 'wikilambda-create-nlg-function';
 				break;
 
+			case ZTypeRegistry::Z_FUNCTION_TYPED_LIST:
+				$userRights[] = 'wikilambda-create-typed-list';
+				break;
+
 			case ZTypeRegistry::Z_FUNCTIONCALL:
 				$functionZid = $content->getInnerZObject()->getZValue();
 				if ( $functionZid === ZTypeRegistry::Z_WIKIDATA_ENUM ) {

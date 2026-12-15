@@ -344,6 +344,17 @@
       - wikilambda-edit-nlg-function
 
 # =========================
+# Rules for typed lists
+# =========================
+
+# Change a stored list; an NLG Function option can use one for its languages
+- path: '^Z2K2(\..*)?$'
+  type: Z881
+  operations:
+    any:
+      - wikilambda-edit-typed-list
+
+# =========================
 # Rules for implementations
 # =========================
 

@@ -1039,6 +1039,23 @@ class ZObjectAuthorizationTest extends WikiLambdaRepoModeIntegrationTestCase {
 			/* $systemBlocksAsInvalid */ false,
 		];
 
+		// Typed list: basic user cannot create, functioneer can
+		yield 'User-defined typed list (Z881), basic user — blocked' => [
+			'basic', 'Z10005', 'Z881',
+			'{ "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z10005" }, "Z2K2": [ "Z60", "Z1002" ], '
+				. '"Z2K3": { "Z1K1": "Z12", "Z12K1": [ "Z11" ] } }',
+			/* $expectedCreateAllowed */ false,
+			/* $systemBlocksAsInvalid */ false,
+		];
+
+		yield 'User-defined typed list (Z881), functioneer user — allowed' => [
+			'functioneer', 'Z10005', 'Z881',
+			'{ "Z1K1": "Z2", "Z2K1": { "Z1K1": "Z6", "Z6K1": "Z10005" }, "Z2K2": [ "Z60", "Z1002" ], '
+				. '"Z2K3": { "Z1K1": "Z12", "Z12K1": [ "Z11" ] } }',
+			/* $expectedCreateAllowed */ true,
+			/* $systemBlocksAsInvalid */ false,
+		];
+
 		// Unit: system blocks as invalid (nobody can create)
 		yield 'User-defined unit (Z21), maintainer user — system blocks' => [
 			'maintainer', 'Z10004', 'Z21',
