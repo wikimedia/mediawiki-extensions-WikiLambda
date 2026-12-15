@@ -220,11 +220,6 @@ class RepoHooks implements
 			],
 		];
 
-		// Buckets for $wgRateLimits['wikilambda-execute']. MediaWiki applies these only to a
-		// user with an account. A logged-out caller needs an 'ip' or 'subnet' bucket, which we
-		// cannot add until app server addresses are excluded: fragment rendering calls the API
-		// over HTTP from an app server, and one address then carries the whole wiki.
-		//
 		// A group bucket must name an *explicit* group. RateLimiter::limit() matches
 		// against UserGroupManager::getUserGroups(), which reads the user_groups table, so the
 		// implicit groups from getUserImplicitGroups(), such as 'autoconfirmed', aren't used here.
