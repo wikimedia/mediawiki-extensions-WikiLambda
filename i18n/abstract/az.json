@@ -1,8 +1,12 @@
 {
 	"@metadata": {
 		"authors": [
+			"Hüseynzadə",
 			"Əkrəm"
 		]
 	},
-	"content-model-abstractwiki": "Abstrakt məqalə"
+	"content-model-abstractwiki": "Abstrakt məqalə",
+	"wikilambda-abstract-removal-reason-inaccurate": "Məzmun qeyri-dəqiq və ya köhnəlmişdir",
+	"wikilambda-abstract-preview-fragment-rate-limited": "Eyni anda həddindən artıq çox fraqment tələb edildi. {{PLURAL:$1|$1 dəqiqə}} sonra yenidən yoxlanılacaq.",
+	"wikilambda-abstract-special-create-item-label": "Vikidata elementi"
 }

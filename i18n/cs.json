@@ -522,6 +522,7 @@
 	"wikilambda-special-create-test": "Vytvořit nový test",
 	"wikilambda-special-create-type": "Vytvořit nový typ",
 	"wikilambda-special-createobject": "Vytvořit nový ZObjekt",
+	"wikilambda-special-createobject-function-type-help": "Vybráním možnosti Funkce se přepnete do editoru funkcí.",
 	"wikilambda-special-createobject-intro": "Ujistěte se, že dodržujete [[$1|komunitní pravidla]] a autorská a patentová práva.",
 	"wikilambda-special-create-zobject-not-enabled": "Vytváření Objektů momentálně není povoleno. Zkuste to prosím později.",
 	"wikilambda-special-create-zobject-not-enabled-title": "Vytváření Objektů není povoleno",

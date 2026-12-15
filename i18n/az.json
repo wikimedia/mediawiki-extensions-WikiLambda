@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"Hüseynzadə",
 			"NMW03",
 			"Nemoralis"
 		]
@@ -58,6 +59,9 @@
 	"action-wikilambda-edit-user-function": "mövcud istifadəçi tərəfindən təmin edilmiş Funksiyanı redaktə etmək",
 	"action-wikilambda-execute": "Funksiyaları işə salmaq",
 	"action-wikilambda-execute-unsaved-code": "saxlanmamış tətbiq kodunu işə salmaq",
+	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-reasons-label": "Səbəblər",
+	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-other": "Səbəbi təsvir edin",
+	"communityconfiguration-abstractwikioptedinarticles-optedinarticles-remove-button-label": "Məqaləni sil",
 	"content-model-zobject": "WikiLambda obyekti",
 	"group-functioneer": "Funksionerlər",
 	"group-functioneer-member": "{{GENDER:$1|funksioner}}",
@@ -296,5 +300,6 @@
 	"wikilambda-nojs": "Bu səhifədən istifadə etmək üçün JavaScript tələb olunur.",
 	"wikilambda-object-selector-suggested-languages": "Təklif edilən dillər",
 	"wikilambda-object-selector-suggested-types": "Tövsiyə edilən dəyərlər",
-	"wikilambda-publishnew": "Yayımla"
+	"wikilambda-publishnew": "Yayımla",
+	"wikilambda-special-missinglabels-form-language": "Dil"
 }

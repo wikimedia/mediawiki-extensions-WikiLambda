@@ -73,6 +73,8 @@
 	"wikilambda-list-item-label": "آئٹم $1",
 	"wikilambda-repoparserfunction-unknown": "نامعلوم",
 	"wikilambda-special-functionsbytests-form-status-connected": "ڄُڑ ڳیا",
+	"wikilambda-special-missinglabels-form-language": "زبان",
+	"wikilambda-special-missinglabels-form-type": "قسم",
 	"wikilambda-special-objectsbytype-form-orderby-latest": "تازہ ترین پہلے",
 	"wikilambda-special-objectsbytype-form-orderby-name": "ناں",
 	"wikilambda-special-objectsbytype-form-type": "قسم",
