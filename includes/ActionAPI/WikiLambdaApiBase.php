@@ -73,7 +73,7 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 	public function __construct(
 		ApiMain $mainModule,
 		string $moduleName,
-		private readonly StatsFactory $statsFactory,
+		protected readonly StatsFactory $statsFactory,
 		string $modulePrefix = '',
 		private readonly ?RateLimiter $rateLimiter = null,
 		protected readonly ?InstrumentManagerInterface $instrumentManager = null,
@@ -168,10 +168,11 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 	 * @param ZFunctionCall|stdClass $zObject - Function call, either canonical or normal form.
 	 * @param array $flags - Array with the boolean flags 'validate', 'bypassCache' and 'isUnsavedCode'
 	 * @param string $origin - Content of the X-WikiLambda-Request-Origin header; empty string if missing
+	 * @param ?FunctionCallPayer $payer - Who the call is charged to; null for the requesting user
 	 * @return array - Response from the orchestrator, with the keys 'result' and 'httpStatusCode'
 	 * @throws ApiUsageException
 	 */
-	protected function executeFunctionCall( $zObject, $flags, $origin = '' ) {
+	protected function executeFunctionCall( $zObject, $flags, $origin = '', ?FunctionCallPayer $payer = null ) {
 		// Extract flags and set their default values
 		$validate = (bool)( $flags[ 'validate' ] ?? true );
 		$bypassCache = (bool)( $flags[ 'bypassCache' ] ?? false );
@@ -245,13 +246,15 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 		}
 
 		// 2.e.2. General execution rate limits:
-		$limitCalls = !$isRestReentry && $this->rateLimiter->isLimitable( $executionRight );
-		$limitSubject = $limitCalls ? $this->getUser()->toRateLimitSubject() : null;
+		$payer ??= FunctionCallPayer::newFromUser( $this->getUser(), $executionRight );
+		$limitAction = $payer->rateLimitAction;
+		$limitSubject = $payer->rateLimitSubject;
+		$limitCalls = !$isRestReentry && $this->rateLimiter->isLimitable( $limitAction );
 
 		// Only a call that reaches the orchestrator costs us work, so check the allowance now
 		// but charge it after we know that the cache did not serve the result. An increment of
 		// 0 tells MW to check the limit without counting a hit.
-		if ( $limitCalls && $this->rateLimiter->limit( $limitSubject, $executionRight, 0 ) ) {
+		if ( $limitCalls && $this->rateLimiter->limit( $limitSubject, $limitAction, 0 ) ) {
 			$this->failWithRateLimited( $executionRight, $zObjectAsStdClass );
 		}
 
@@ -301,7 +304,8 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 							->observe( 1000 * ( microtime( true ) - $orchestrateStart ) );
 					}
 				},
-				[ 'request' => $zObjectAsString, 'query' => $queryArguments ]
+				[ 'request' => $zObjectAsString, 'query' => $queryArguments ],
+				$payer->poolKey
 			);
 
 			$responseOrigin = ( $response['cached'] ?? false ) ? 'cached' : 'evaluated';
@@ -329,7 +333,7 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 			// still costs the service, but a cached result and a request that the PoolCounter
 			// refused cost nothing, and $wasEvaluated stays false for both.
 			if ( $limitCalls && $wasEvaluated ) {
-				$this->rateLimiter->limit( $limitSubject, $executionRight, 1 );
+				$this->rateLimiter->limit( $limitSubject, $limitAction, 1 );
 			}
 		}
 	}
@@ -344,13 +348,18 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 	 * @param string $concurrencyErrorKey Message key of the error for too many requests at once
 	 * @param callable $doWork Makes the request to the orchestrator
 	 * @param array $logContext Extra context for the log messages
+	 * @param ?string $poolKey PoolCounter key; null for the name of the requesting user
 	 * @return mixed The return value of $doWork
 	 * @throws ApiUsageException
 	 */
 	protected function runOrchestratorWork(
-		string $poolCounterType, string $concurrencyErrorKey, callable $doWork, array $logContext = []
+		string $poolCounterType,
+		string $concurrencyErrorKey,
+		callable $doWork,
+		array $logContext = [],
+		?string $poolKey = null
 	): mixed {
-		$userName = $this->getUser()->getName();
+		$userName = $poolKey ?? $this->getUser()->getName();
 		$method = __METHOD__;
 		$work = new PoolCounterWorkViaCallback( $poolCounterType, $userName, [
 			'doWork' => function () use ( $doWork, $method, $logContext ) {

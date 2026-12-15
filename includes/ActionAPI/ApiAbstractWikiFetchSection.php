@@ -13,6 +13,7 @@ namespace MediaWiki\Extension\WikiLambda\ActionAPI;
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Content\IContentHandlerFactory;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiContentHandler;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
@@ -107,6 +108,8 @@ class ApiAbstractWikiFetchSection extends ApiBase {
 
 		$this->getResult()->addValue( [ $this->getModuleName() ], $sectionQid, [] );
 
+		$caller = AbstractWikiCaller::newFromUser( $this->getUser() );
+
 		// 4. For each fragment...
 		foreach ( $fragments as $fragment ) {
 			// 4.1 Lightly validate each fragment, make sure at least that
@@ -126,7 +129,9 @@ class ApiAbstractWikiFetchSection extends ApiBase {
 				$fragment,
 				$topicQid,
 				$language,
-				$datetime
+				$datetime,
+				/* revalidate= */ true,
+				$caller
 			);
 
 			// 4.2. Add fragment (in any state) to the response array for the section.

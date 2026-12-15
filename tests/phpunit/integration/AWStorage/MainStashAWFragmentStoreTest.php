@@ -9,6 +9,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration;
 
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragment;
 use MediaWiki\Extension\WikiLambda\AWStorage\MainStashAWFragmentStore;
 use MediaWiki\Extension\WikiLambda\Jobs\CacheAbstractContentFragmentJob;
@@ -64,6 +65,9 @@ class MainStashAWFragmentStoreTest extends WikiLambdaAbstractModeIntegrationTest
 				$this->assertSame( $jobParams['qid'], $job->getParams()['qid'] );
 				$this->assertSame( $jobParams['language'], $job->getParams()['language'] );
 				$this->assertSame( $jobParams['datetime'], $job->getParams()['datetime'] );
+				if ( array_key_exists( 'caller', $jobParams ) ) {
+					$this->assertSame( $jobParams['caller'], $job->getParams()['caller'] );
+				}
 				return true;
 			} ) );
 
@@ -117,6 +121,26 @@ class MainStashAWFragmentStoreTest extends WikiLambdaAbstractModeIntegrationTest
 		$this->assertFalse( $result->isFresh() );
 		$this->assertFalse( $result->isStale() );
 		$this->assertSame( [], $result->getValue() );
+	}
+
+	/**
+	 * (T449037) The queued job says who to charge the render to.
+	 */
+	public function testGetterMissingValue_queuesTheCaller(): void {
+		$fragment = [ 'Z1K1' => 'Z89' ];
+		$datetime = '20260812202900';
+		$jobQueueGroup = $this->createMockJobQueueGroup( [
+			'fragment' => $fragment,
+			'qid' => 'Q42',
+			'language' => 'Z1002',
+			'datetime' => $datetime,
+			'caller' => [ 'name' => 'Reader', 'isNewbie' => true ],
+		] );
+		$fragmentStore = new MainStashAWFragmentStore( $jobQueueGroup, $this->stash );
+
+		$fragmentStore->getRenderedAWFragment(
+			$fragment, 'Q42', $this->language, $datetime, true, new AbstractWikiCaller( 'Reader', true )
+		);
 	}
 
 	public function testGetterMissingValue_noRevalidate(): void {

@@ -13,6 +13,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\AWStorage;
 
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\Jobs\CacheAbstractContentFragmentJob;
 use MediaWiki\Extension\WikiLambda\Language\WikifunctionsLanguage;
@@ -88,13 +89,15 @@ class MainStashAWFragmentStore extends AWFragmentStore {
 	 * @param WikifunctionsLanguage $language
 	 * @param string $datetime
 	 * @param string $fragmentKey
+	 * @param ?AbstractWikiCaller $caller
 	 */
 	private function queueRevalidateJob(
 		array $fragment,
 		string $topicQid,
 		WikifunctionsLanguage $language,
 		string $datetime,
-		string $fragmentKey
+		string $fragmentKey,
+		?AbstractWikiCaller $caller
 	): void {
 		$revalidateJob = new CacheAbstractContentFragmentJob( [
 			'fragment' => $fragment,
@@ -102,6 +105,8 @@ class MainStashAWFragmentStore extends AWFragmentStore {
 			'language' => $language->getZid(),
 			'datetime' => $datetime,
 			'fragmentKey' => $fragmentKey,
+			// Not part of the deduplication key: the first caller pays for the render
+			'caller' => $caller?->toArray(),
 		] );
 
 		$this->jobQueueGroup->lazyPush( $revalidateJob );
@@ -219,7 +224,8 @@ class MainStashAWFragmentStore extends AWFragmentStore {
 		string $topicQid,
 		WikifunctionsLanguage $language,
 		string $datetime,
-		bool $revalidate = true
+		bool $revalidate = true,
+		?AbstractWikiCaller $caller = null
 	): AWFragment {
 		$fragmentKey = ZObjectUtils::makeCacheKeyFromZObject( $fragment, false );
 
@@ -235,7 +241,7 @@ class MainStashAWFragmentStore extends AWFragmentStore {
 		if ( !is_array( $stashedValue ) ) {
 			$this->metrics->recordOp( self::METRIC_STORE, 'get', 'miss', $startTime );
 			if ( $revalidate ) {
-				$this->queueRevalidateJob( $fragment, $topicQid, $language, $datetime, $fragmentKey );
+				$this->queueRevalidateJob( $fragment, $topicQid, $language, $datetime, $fragmentKey, $caller );
 			}
 			$this->metrics->recordFragmentStatus( self::METRIC_STORE, $awFragment->getStatus() );
 			return $awFragment;
@@ -249,7 +255,7 @@ class MainStashAWFragmentStore extends AWFragmentStore {
 		$awFragment->setValue( $stashedValue, $this->getFragmentRecencyFlag( $datetime, $stashedValue ) );
 
 		if ( $awFragment->isStale() && $revalidate ) {
-			$this->queueRevalidateJob( $fragment, $topicQid, $language, $datetime, $fragmentKey );
+			$this->queueRevalidateJob( $fragment, $topicQid, $language, $datetime, $fragmentKey, $caller );
 		}
 
 		$this->metrics->recordFragmentStatus( self::METRIC_STORE, $awFragment->getStatus() );

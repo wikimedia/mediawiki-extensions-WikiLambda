@@ -12,6 +12,8 @@ namespace MediaWiki\Extension\WikiLambda\Tests\Integration\ActionAPI;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use MediaWiki\Api\ApiUsageException;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
+use MediaWiki\Extension\WikiLambda\ActionAPI\ApiFunctionCall;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\OrchestratorException;
 use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
@@ -19,6 +21,7 @@ use MediaWiki\Extension\WikiLambda\Tests\Integration\MockOrchestratorRequest;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\MainConfigNames;
 use Wikimedia\RequestTimeout\TimeoutException;
+use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * @covers \MediaWiki\Extension\WikiLambda\ActionAPI\ApiFunctionCall
@@ -630,6 +633,138 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 			$this->assertSame( HttpStatus::TOO_MANY_REQUESTS, $e->getCode() );
 			$this->assertSame( 'Error of type Z559', $e->getMessage() );
 		}
+	}
+
+	/**
+	 * Sends RATE_LIMIT_REQUEST as a logged-out job runner, with the Abstract Wikipedia caller
+	 * parameters signed with $secret, and returns the HTTP status: 200, or the code of the API error.
+	 *
+	 * @param string $secret
+	 * @param string $caller
+	 * @param bool $isNewbie
+	 * @param int $signatureAge Seconds before now that the call was signed
+	 * @param ?string $signedCaller Caller name in the signature, if not $caller
+	 * @return int
+	 */
+	private function callAsAbstractWikipedia(
+		string $secret, string $caller, bool $isNewbie = false, int $signatureAge = 0, ?string $signedCaller = null
+	): int {
+		$this->setGroupPermissions( '*', 'wikilambda-execute', true );
+		$timestamp = ConvertibleTimestamp::time() - $signatureAge;
+		$request = self::RATE_LIMIT_REQUEST + [
+			'wikilambda_function_call_aw-caller' => $caller,
+			'wikilambda_function_call_aw-timestamp' => (string)$timestamp,
+			'wikilambda_function_call_aw-signature' => AbstractWikiCaller::makeSignature(
+				$secret, $timestamp, $signedCaller ?? $caller, $isNewbie,
+				self::RATE_LIMIT_REQUEST[ 'wikilambda_function_call_zobject' ]
+			),
+		];
+		if ( $isNewbie ) {
+			$request[ 'wikilambda_function_call_aw-caller-newbie' ] = '1';
+		}
+		try {
+			$this->doApiRequest(
+				$request, null, false, $this->getServiceContainer()->getUserFactory()->newAnonymous()
+			);
+			return HttpStatus::OK;
+		} catch ( ApiUsageException $e ) {
+			return $e->getCode();
+		}
+	}
+
+	/**
+	 * (T449037) With a correct signature, the call is charged to the caller, not to the job runner.
+	 */
+	public function testExecute_abstractCallerIsCharged() {
+		$this->overrideConfigValues( [
+			'WikiLambdaAbstractCallerSecret' => 'sesame',
+			MainConfigNames::RateLimits => [ 'wikilambda-execute' => [ 'user' => [ 1, 60 ], 'ip' => [ 1, 60 ] ] ],
+		] );
+		$firstCaller = $this->getTestUser()->getUser()->getName();
+		$secondCaller = $this->getTestSysop()->getUser()->getName();
+
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $firstCaller ) );
+		$this->assertSame(
+			HttpStatus::TOO_MANY_REQUESTS, $this->callAsAbstractWikipedia( 'sesame', $firstCaller ),
+			'The first caller has used their allowance'
+		);
+		$this->assertSame(
+			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $secondCaller ),
+			'The job runner IP is not charged, so another caller can still call'
+		);
+	}
+
+	/**
+	 * (T449037) Abstract Wikipedia, not Wikifunctions, decides whether the caller is a newbie.
+	 */
+	public function testExecute_abstractCallerNewbieLimit() {
+		$this->overrideConfigValues( [
+			'WikiLambdaAbstractCallerSecret' => 'sesame',
+			MainConfigNames::RateLimits => [ 'wikilambda-execute' => [ 'user' => [ 10, 60 ], 'newbie' => [ 1, 60 ] ] ],
+		] );
+		$caller = $this->getTestUser()->getUser()->getName();
+
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $caller, true ) );
+		$this->assertSame(
+			HttpStatus::TOO_MANY_REQUESTS, $this->callAsAbstractWikipedia( 'sesame', $caller, true )
+		);
+	}
+
+	/**
+	 * (T449037) Logged-out callers, and callers with no local account, share one limit.
+	 */
+	public function testExecute_abstractLoggedOutCallersShareALimit() {
+		$this->overrideConfigValues( [
+			'WikiLambdaAbstractCallerSecret' => 'sesame',
+			MainConfigNames::RateLimits => [
+				'wikilambda-execute' => [ 'ip' => [ 10, 60 ] ],
+				ApiFunctionCall::ABSTRACT_ANON_RATE_LIMIT_ACTION => [ 'anon' => [ 1, 60 ] ],
+			],
+		] );
+
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', '' ) );
+		$this->assertSame(
+			HttpStatus::TOO_MANY_REQUESTS, $this->callAsAbstractWikipedia( 'sesame', 'No such user here' )
+		);
+	}
+
+	public function testExecute_abstractWrongSecretIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+
+		$this->assertSame( HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia( 'open', '' ) );
+	}
+
+	public function testExecute_abstractChangedCallerIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+
+		$this->assertSame(
+			HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia( 'sesame', 'Someone else', false, 0, 'Reader' )
+		);
+	}
+
+	public function testExecute_abstractExpiredSignatureIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+
+		$this->assertSame( HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia(
+			'sesame', '', false, AbstractWikiCaller::SIGNATURE_MAX_AGE + 1
+		) );
+	}
+
+	/**
+	 * (T449037) Without a configured secret, the caller parameters and signature change nothing.
+	 */
+	public function testExecute_abstractCallerIgnoredWithoutConfiguredSecret() {
+		$this->overrideConfigValues( [
+			'WikiLambdaAbstractCallerSecret' => null,
+			MainConfigNames::RateLimits => [ 'wikilambda-execute' => [ 'ip' => [ 1, 60 ] ] ],
+		] );
+		$caller = $this->getTestUser()->getUser()->getName();
+
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $caller ) );
+		$this->assertSame(
+			HttpStatus::TOO_MANY_REQUESTS, $this->callAsAbstractWikipedia( 'sesame', $caller ),
+			'The job runner IP is charged, as before'
+		);
 	}
 
 	/**

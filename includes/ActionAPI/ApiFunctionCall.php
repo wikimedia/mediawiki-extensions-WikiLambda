@@ -14,18 +14,25 @@ use JsonException;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Api\ApiUsageException;
 use MediaWiki\Extension\TestKitchen\Sdk\InstrumentManagerInterface;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
 use MediaWiki\Extension\WikiLambda\Registry\ZErrorTypeRegistry;
 use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Permissions\RateLimiter;
+use MediaWiki\Permissions\RateLimitSubject;
+use MediaWiki\User\UserFactory;
 use Wikimedia\ParamValidator\ParamValidator;
 use Wikimedia\Stats\StatsFactory;
 use Wikimedia\Telemetry\SpanInterface;
 use Wikimedia\Telemetry\TracerInterface;
+use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 class ApiFunctionCall extends WikiLambdaApiBase {
+
+	/** Rate limit action for the calls that Abstract Wikipedia makes for logged-out readers */
+	public const ABSTRACT_ANON_RATE_LIMIT_ACTION = 'wikilambda-execute-abstract-anon';
 
 	public function __construct(
 		ApiMain $mainModule,
@@ -34,6 +41,7 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 		private readonly TracerInterface $tracer,
 		OrchestratorRequest $orchestrator,
 		RateLimiter $rateLimiter,
+		private readonly UserFactory $userFactory,
 		?InstrumentManagerInterface $instrumentManager = null,
 	) {
 		parent::__construct(
@@ -126,7 +134,9 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 		}
 
 		try {
-			$response = $this->executeFunctionCall( $zObjectAsStdClass, $flags, $origin );
+			$response = $this->executeFunctionCall(
+				$zObjectAsStdClass, $flags, $origin, $this->getAbstractCallerPayer( $params )
+			);
 
 			$result = [
 				'success' => true,
@@ -185,6 +195,71 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 	}
 
 	/**
+	 * Get the payer for a call that Abstract Wikipedia makes for one of its readers (T449037).
+	 *
+	 * Abstract Wikipedia sends the name of the reader, whether it considers the reader a newbie,
+	 * and a signature of these and the call with the shared secret. A logged-out reader or a
+	 * temporary account has no name.
+	 * The call keeps the rights of the requester; only its rate limit and PoolCounter key change.
+	 *
+	 * Core marks the RateLimitSubject constructor as internal, but it is the only way to leave
+	 * out the IP of the job runner.
+	 *
+	 * @param array $params
+	 * @return ?FunctionCallPayer Null if the request has no signature, or this wiki expects none
+	 * @throws ApiUsageException if the signature is wrong or too old
+	 */
+	private function getAbstractCallerPayer( array $params ): ?FunctionCallPayer {
+		$secret = $this->getConfig()->get( 'WikiLambdaAbstractCallerSecret' );
+		$givenSignature = $params[ 'aw-signature' ];
+		if ( $secret === null || $givenSignature === null ) {
+			return null;
+		}
+
+		$outcomeCounter = $this->statsFactory->withComponent( 'WikiLambda' )
+			->getCounter( 'abstract_caller_calls_total' );
+
+		$signatureAge = abs( ConvertibleTimestamp::time() - $params[ 'aw-timestamp' ] );
+		if ( $signatureAge > AbstractWikiCaller::SIGNATURE_MAX_AGE ) {
+			$outcomeCounter->setLabel( 'outcome', 'expired' )->increment();
+			$this->getLogger()->warning(
+				__METHOD__ . ' refused a request with an Abstract Wikipedia signature that is {age} seconds old',
+				[ 'age' => $signatureAge ]
+			);
+			$this->dieWithError( [ 'apierror-wikilambda_function_call-bad-abstract-signature' ], null, null,
+				HttpStatus::FORBIDDEN );
+		}
+		$expectedSignature = AbstractWikiCaller::makeSignature(
+			$secret, $params[ 'aw-timestamp' ], $params[ 'aw-caller' ], $params[ 'aw-caller-newbie' ],
+			$params[ 'zobject' ]
+		);
+		if ( !hash_equals( $expectedSignature, $givenSignature ) ) {
+			$outcomeCounter->setLabel( 'outcome', 'refused' )->increment();
+			$this->getLogger()->warning( __METHOD__ . ' refused a request with a wrong Abstract Wikipedia signature' );
+			$this->dieWithError( [ 'apierror-wikilambda_function_call-bad-abstract-signature' ], null, null,
+				HttpStatus::FORBIDDEN );
+		}
+
+		$callerUser = $params[ 'aw-caller' ] === '' ? null : $this->userFactory->newFromName( $params[ 'aw-caller' ] );
+		if ( $callerUser && $callerUser->isNamed() ) {
+			$outcomeCounter->setLabel( 'outcome', 'caller' )->increment();
+			// Abstract Wikipedia decides who is a newbie.
+			$rateLimitSubject = new RateLimitSubject( $callerUser, null, [
+				RateLimitSubject::NEWBIE => $params[ 'aw-caller-newbie' ],
+			] );
+			return new FunctionCallPayer( $callerUser->getName(), $rateLimitSubject, 'wikilambda-execute' );
+		}
+
+		// A logged-out caller, or one with no local account here: all such calls share one rate limit.
+		// Keep the job runner's IP as the PoolCounter key, because one shared key gives all of them one slot.
+		$outcomeCounter->setLabel( 'outcome', $callerUser ? 'caller-without-account' : 'logged-out' )->increment();
+		$rateLimitSubject = new RateLimitSubject( $this->getUser(), null, [ RateLimitSubject::NEWBIE => true ] );
+		return new FunctionCallPayer(
+			$this->getUser()->getName(), $rateLimitSubject, self::ABSTRACT_ANON_RATE_LIMIT_ACTION
+		);
+	}
+
+	/**
 	 * @inheritDoc
 	 * @codeCoverageIgnore
 	 */
@@ -203,7 +278,26 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 				ParamValidator::PARAM_TYPE => 'boolean',
 				ParamValidator::PARAM_REQUIRED => false,
 				ParamValidator::PARAM_DEFAULT => false
-			]
+			],
+			'aw-signature' => [
+				ParamValidator::PARAM_TYPE => 'string',
+				// A captured signature can be sent again until it expires.
+				ParamValidator::PARAM_SENSITIVE => true,
+			],
+			'aw-timestamp' => [
+				ParamValidator::PARAM_TYPE => 'integer',
+				ParamValidator::PARAM_DEFAULT => 0,
+			],
+			'aw-caller' => [
+				ParamValidator::PARAM_TYPE => 'string',
+				ParamValidator::PARAM_DEFAULT => '',
+				// These can come from regular page reads.
+				ParamValidator::PARAM_SENSITIVE => true,
+			],
+			'aw-caller-newbie' => [
+				ParamValidator::PARAM_TYPE => 'boolean',
+				ParamValidator::PARAM_DEFAULT => false,
+			],
 		];
 	}
 

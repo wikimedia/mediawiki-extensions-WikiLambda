@@ -9,6 +9,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\Jobs;
 
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
 use MediaWiki\Extension\WikiLambda\WikiLambdaServices;
@@ -100,7 +101,10 @@ class CacheAbstractContentFragmentJob extends Job implements GenericParameterJob
 			$qid,
 			$language,
 			$datetime,
-			$fragmentKey
+			$fragmentKey,
+			/* freshResult= */ false,
+			// None for a logged-out caller, or in a job queued before T449037
+			isset( $this->params['caller'] ) ? AbstractWikiCaller::newFromArray( $this->params['caller'] ) : null
 		);
 
 		$httpStatusCode = $cachedValue['success'] ? HttpStatus::OK : (int)$cachedValue['value']['httpStatusCode'];

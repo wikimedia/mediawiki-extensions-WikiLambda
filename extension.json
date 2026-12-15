@@ -133,6 +133,10 @@
 			"description": "URL of the OAuth 2 token endpoint for WikiLambdaAbstractServiceClientId. If null, the endpoint of WikiLambdaClientTargetAPI (/w/rest.php/oauth2/access_token).",
 			"value": null
 		},
+		"WikiLambdaAbstractCallerSecret": {
+			"description": "Secret with which Abstract Wikipedia signs its function calls to Wikifunctions, so that Wikifunctions charges each call to the reader who caused it, not to the job runner. The secret itself is never sent. Both wikis must have the same value. Set it in private settings only. If null, Abstract Wikipedia does not sign its calls, and Wikifunctions does not check them.",
+			"value": null
+		},
 		"WikiLambdaAbstractNamespaces": {
 			"description": "Map of namespaces to Wikidata concept types to use for Abstract Wiki content.",
 			"merge_strategy": "provide_default",
@@ -1309,7 +1313,8 @@
 				"StatsFactory",
 				"Tracer",
 				"WikiLambdaOrchestratorRequest",
-				"RateLimiter"
+				"RateLimiter",
+				"UserFactory"
 			],
 			"optional_services": [
 				"TestKitchen.InstrumentManager"

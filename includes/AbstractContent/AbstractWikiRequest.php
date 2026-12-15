@@ -116,6 +116,7 @@ class AbstractWikiRequest {
 	 * @param string $datetime
 	 * @param string $fragmentKey
 	 * @param bool $freshResult Ask Wikifunctions for a fresh result, bypassing its caches (T442987)
+	 * @param ?AbstractWikiCaller $caller Who Wikifunctions charges the call to; null if logged out
 	 * @return array
 	 */
 	public function fetchRenderedAWFragment(
@@ -124,7 +125,8 @@ class AbstractWikiRequest {
 		string $languageZid,
 		string $datetime,
 		string $fragmentKey,
-		bool $freshResult = false
+		bool $freshResult = false,
+		?AbstractWikiCaller $caller = null
 	): array {
 		$renderedValue = [];
 
@@ -138,7 +140,7 @@ class AbstractWikiRequest {
 
 		try {
 			// 2. Run fragment function call, should return a Z89/Html fragment object
-			$response = $this->callRenderFunctionCall( $functionCall, $freshResult );
+			$response = $this->callRenderFunctionCall( $functionCall, $freshResult, $caller );
 			$htmlFragment = $response[ 'htmlFragment' ];
 
 			// 2.1. If successful, render the Z89K1/Html fragment value
@@ -350,6 +352,37 @@ class AbstractWikiRequest {
 	}
 
 	/**
+	 * Returns the POST parameters that tell Wikifunctions who to charge the call to (T449037).
+	 *
+	 * Without them, Wikifunctions charges the call to the job runner that makes it.
+	 *
+	 * @param ?AbstractWikiCaller $caller Null for a logged-out user
+	 * @param string $functionCall The function call JSON, as sent
+	 * @return array<string,string>
+	 */
+	private function getCallerParams( ?AbstractWikiCaller $caller, string $functionCall ): array {
+		$secret = $this->config->get( 'WikiLambdaAbstractCallerSecret' );
+		if ( $secret === null ) {
+			return [];
+		}
+
+		$timestamp = ConvertibleTimestamp::time();
+		$callerName = $caller?->name ?? '';
+		$isNewbie = $caller?->isNewbie ?? false;
+		$callerParams = [
+			'wikilambda_function_call_aw-caller' => $callerName,
+			'wikilambda_function_call_aw-timestamp' => (string)$timestamp,
+			'wikilambda_function_call_aw-signature' => AbstractWikiCaller::makeSignature(
+				$secret, $timestamp, $callerName, $isNewbie, $functionCall
+			),
+		];
+		if ( $isNewbie ) {
+			$callerParams[ 'wikilambda_function_call_aw-caller-newbie' ] = '1';
+		}
+		return $callerParams;
+	}
+
+	/**
 	 * Whether Wikifunctions refused the access token of the request, e.g. because it expired
 	 * early or its signing key changed. A new token can then succeed. (T444403)
 	 *
@@ -412,10 +445,13 @@ class AbstractWikiRequest {
 	 *
 	 * @param array $functionCall
 	 * @param bool $freshResult Ask for a fresh result, bypassing the caches of Wikifunctions
+	 * @param ?AbstractWikiCaller $caller Who Wikifunctions charges the call to; null if logged out
 	 * @return array{htmlFragment:array,metadata:array}
 	 * @throws WikifunctionCallException
 	 */
-	public function callRenderFunctionCall( array $functionCall, bool $freshResult = false ): array {
+	public function callRenderFunctionCall(
+		array $functionCall, bool $freshResult = false, ?AbstractWikiCaller $caller = null
+	): array {
 		// Base API URL from config
 		$targetUrl = $this->config->get( 'WikiLambdaClientTargetAPI' );
 		if ( !$targetUrl ) {
@@ -450,6 +486,7 @@ class AbstractWikiRequest {
 			// (T442987) Bypass the caches on Wikifunctions; see also getServiceAuthHeaders()
 			$params[ 'wikilambda_function_call_fresh-result' ] = '1';
 		}
+		$params += $this->getCallerParams( $caller, $functionCallEncoded );
 
 		[ $status, $request ] = $this->sendFunctionCallRequest( $apiUrl, $params, $freshResult );
 

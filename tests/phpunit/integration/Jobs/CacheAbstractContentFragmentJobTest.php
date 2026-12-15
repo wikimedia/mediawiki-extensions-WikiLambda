@@ -9,6 +9,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration\Jobs;
 
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
 use MediaWiki\Extension\WikiLambda\Jobs\CacheAbstractContentFragmentJob;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\WikiLambdaAbstractModeIntegrationTestCase;
@@ -45,6 +46,30 @@ class CacheAbstractContentFragmentJobTest extends WikiLambdaAbstractModeIntegrat
 		$this->setService( 'AbstractWikiRequest', $mockRequest );
 
 		$job = $this->buildJob();
+
+		$this->assertTrue( $job->run() );
+	}
+
+	/**
+	 * (T449037) The job charges the render to the caller who queued it.
+	 */
+	public function testRun_passesTheCaller() {
+		$mockRequest = $this->createMock( AbstractWikiRequest::class );
+		$mockRequest->expects( $this->once() )
+			->method( 'fetchRenderedAWFragment' )
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				false,
+				new AbstractWikiCaller( 'Reader', true )
+			)
+			->willReturn( [ 'success' => true, 'value' => '<b>rendered</b>' ] );
+		$this->setService( 'AbstractWikiRequest', $mockRequest );
+
+		$job = $this->buildJob( [ 'caller' => [ 'name' => 'Reader', 'isNewbie' => true ] ] );
 
 		$this->assertTrue( $job->run() );
 	}
@@ -161,7 +186,7 @@ class CacheAbstractContentFragmentJobTest extends WikiLambdaAbstractModeIntegrat
 		$mockRequest = $this->createMock( AbstractWikiRequest::class );
 		$this->setService( 'AbstractWikiRequest', $mockRequest );
 
-		$job = $this->buildJob();
+		$job = $this->buildJob( [ 'caller' => [ 'name' => 'Reader', 'isNewbie' => false ] ] );
 
 		$info = $job->getDeduplicationInfo();
 
@@ -173,6 +198,8 @@ class CacheAbstractContentFragmentJobTest extends WikiLambdaAbstractModeIntegrat
 		// T434284 Assert that date and datetime are not part of the deduplication parameters
 		$this->assertArrayNotHasKey( 'date', $info[ 'params' ] );
 		$this->assertArrayNotHasKey( 'datetime', $info[ 'params' ] );
+		// T449037 The first caller pays for a render that everyone then shares
+		$this->assertArrayNotHasKey( 'caller', $info[ 'params' ] );
 	}
 
 	public function testDeduplication_identicalCollapses() {

@@ -12,6 +12,7 @@ namespace MediaWiki\Extension\WikiLambda\ActionAPI;
 
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
@@ -166,7 +167,8 @@ class ApiAbstractWikiRunFragment extends ApiBase {
 			$qid,
 			$language,
 			$datetime,
-			/* revalidate= */ $async
+			/* revalidate= */ $async,
+			AbstractWikiCaller::newFromUser( $this->getUser() )
 		);
 
 		// Stale or fresh, return the payload and be done. Say that it came from
@@ -198,7 +200,9 @@ class ApiAbstractWikiRunFragment extends ApiBase {
 			$qid,
 			$language->getZid(),
 			$datetime,
-			$awFragment->getKey()
+			$awFragment->getKey(),
+			/* freshResult= */ false,
+			AbstractWikiCaller::newFromUser( $this->getUser() )
 		);
 	}
 
@@ -246,7 +250,8 @@ class ApiAbstractWikiRunFragment extends ApiBase {
 			$language->getZid(),
 			ConvertibleTimestamp::now( TS::MW ),
 			$fragmentKey,
-			/* freshResult= */ true
+			/* freshResult= */ true,
+			AbstractWikiCaller::newFromUser( $this->getUser() )
 		);
 	}
 

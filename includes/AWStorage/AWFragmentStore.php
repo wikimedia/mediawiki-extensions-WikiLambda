@@ -28,6 +28,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\AWStorage;
 
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\Language\WikifunctionsLanguage;
 use MediaWiki\Html\Html;
 
@@ -93,6 +94,7 @@ abstract class AWFragmentStore {
 	 * @param WikifunctionsLanguage $language
 	 * @param string $datetime
 	 * @param bool $revalidate
+	 * @param ?AbstractWikiCaller $caller Who to charge a render that this queues to; null if logged out
 	 * @return AWFragment
 	 */
 	abstract public function getRenderedAWFragment(
@@ -100,7 +102,8 @@ abstract class AWFragmentStore {
 		string $topicQid,
 		WikifunctionsLanguage $language,
 		string $datetime,
-		bool $revalidate = true
+		bool $revalidate = true,
+		?AbstractWikiCaller $caller = null
 	): AWFragment;
 
 	/**

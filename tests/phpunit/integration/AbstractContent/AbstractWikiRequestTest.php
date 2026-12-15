@@ -9,6 +9,7 @@
 
 namespace MediaWiki\Extension\WikiLambda\Tests\Integration;
 
+use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest;
 use MediaWiki\Extension\WikiLambda\AbstractContent\OAuthClientTokenProvider;
 use MediaWiki\Extension\WikiLambda\AWStorage\AWFragmentStore;
@@ -20,6 +21,7 @@ use MediaWiki\Http\MWHttpRequest;
 use Psr\Log\LogLevel;
 use StatusValue;
 use TestLogger;
+use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * @covers \MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiRequest
@@ -449,6 +451,54 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 		return [
 			'fresh result' => [ true ],
 			'cached result allowed' => [ false ],
+		];
+	}
+
+	/**
+	 * (T449037) With the shared secret, the call says who Wikifunctions charges it to,
+	 * and signs this without sending the secret.
+	 *
+	 * @dataProvider provideCallerParams
+	 */
+	public function testCallRenderFunctionCall_callerParams(
+		?string $secret, ?AbstractWikiCaller $caller, array $expected
+	) {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', $secret );
+		ConvertibleTimestamp::setFakeTime( 1_800_000_000 );
+		$postData = null;
+		$factory = $this->getMockHttpFactoryCapturingPostData( $postData );
+		$request = $this->buildAbstractWikiRequest( $factory );
+
+		$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], false, $caller );
+
+		if ( $secret !== null ) {
+			$expected[ 'wikilambda_function_call_aw-timestamp' ] = '1800000000';
+			$expected[ 'wikilambda_function_call_aw-signature' ] = AbstractWikiCaller::makeSignature(
+				$secret, 1_800_000_000, $caller?->name ?? '', $caller?->isNewbie ?? false, '{"Z1K1":"Z7"}'
+			);
+		}
+
+		$callerParams = array_filter(
+			$postData,
+			static fn ( $key ) => str_starts_with( $key, 'wikilambda_function_call_aw-' ),
+			ARRAY_FILTER_USE_KEY
+		);
+		$this->assertEquals( $expected, $callerParams );
+	}
+
+	public static function provideCallerParams(): array {
+		return [
+			'no secret configured' => [ null, new AbstractWikiCaller( 'Reader', false ), [] ],
+			'named caller' => [ 'sesame', new AbstractWikiCaller( 'Reader', false ), [
+				'wikilambda_function_call_aw-caller' => 'Reader',
+			] ],
+			'named newbie' => [ 'sesame', new AbstractWikiCaller( 'Reader', true ), [
+				'wikilambda_function_call_aw-caller' => 'Reader',
+				'wikilambda_function_call_aw-caller-newbie' => '1',
+			] ],
+			'logged out' => [ 'sesame', null, [
+				'wikilambda_function_call_aw-caller' => '',
+			] ],
 		];
 	}
 

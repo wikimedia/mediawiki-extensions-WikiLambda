@@ -14,6 +14,7 @@ namespace MediaWiki\Extension\WikiLambda\HookHandler;
 use MediaWiki\CommentStore\CommentStoreComment;
 use MediaWiki\Config\ConfigException;
 use MediaWiki\Deferred\DeferredUpdates;
+use MediaWiki\Extension\WikiLambda\ActionAPI\ApiFunctionCall;
 use MediaWiki\Extension\WikiLambda\InitialContentSnapshot;
 use MediaWiki\Extension\WikiLambda\Registry\ZLangRegistry;
 use MediaWiki\Extension\WikiLambda\Registry\ZTypeRegistry;
@@ -252,7 +253,11 @@ class RepoHooks implements
 				'functioneer' => [ 5, 60 ],
 				// Everyone else holding the right can make 2 fresh calls per minute
 				'user' => [ 2, 60 ],
-			]
+			],
+			// One limit shared by all the calls that Abstract Wikipedia makes for logged-out readers
+			ApiFunctionCall::ABSTRACT_ANON_RATE_LIMIT_ACTION => [
+				'anon' => [ 120, 60 ],
+			],
 		];
 
 		// 'sysop' can promote/demote 'functioneer'; 'bureaucrat' the same for 'functionmaintainer'.
@@ -488,7 +493,7 @@ class RepoHooks implements
 		array $rateLimits,
 		array $groupChangeRights
 	): void {
-		global $wgAvailableRights, $wgGroupPermissions, $wgRateLimits,
+		global $wgAvailableRights, $wgImplicitRights, $wgGroupPermissions, $wgRateLimits,
 			$wgAddGroups, $wgRemoveGroups, $wgPrivilegedGroups;
 
 		$wgAvailableRights = array_values( array_unique(
@@ -503,6 +508,11 @@ class RepoHooks implements
 			foreach ( $rateLimits as $action => $limits ) {
 				$wgRateLimits[$action] = ( $wgRateLimits[$action] ?? [] ) + $limits;
 			}
+
+			// As ExtensionProcessor does for extension.json, make a limited action that is not a right implicit
+			$wgImplicitRights = array_values( array_unique( array_merge(
+				$wgImplicitRights, array_diff( array_keys( $rateLimits ), $wgAvailableRights )
+			) ) );
 		}
 
 		foreach ( $groupChangeRights as $admin => $target ) {
