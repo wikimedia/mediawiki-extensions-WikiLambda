@@ -20,6 +20,7 @@ use MediaWiki\Extension\WikiLambda\OrchestratorRequest;
 use MediaWiki\Extension\WikiLambda\Tests\Integration\MockOrchestratorRequest;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\MainConfigNames;
+use MediaWiki\User\CentralId\CentralIdLookup;
 use Wikimedia\RequestTimeout\TimeoutException;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
@@ -725,6 +726,44 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', '' ) );
 		$this->assertSame(
 			HttpStatus::TOO_MANY_REQUESTS, $this->callAsAbstractWikipedia( 'sesame', 'No such user here' )
+		);
+	}
+
+	/**
+	 * (T449037) A caller with a global account but no local one gets a local account here,
+	 * and the call is charged to it.
+	 */
+	public function testExecute_abstractCallerWithGlobalAccountIsCreated() {
+		$this->overrideConfigValues( [
+			'WikiLambdaAbstractCallerSecret' => 'sesame',
+			MainConfigNames::RateLimits => [
+				'wikilambda-execute' => [ 'user' => [ 1, 60 ] ],
+				ApiFunctionCall::ABSTRACT_ANON_RATE_LIMIT_ACTION => [ 'anon' => [ 10, 60 ] ],
+			],
+		] );
+		$centralIdLookup = $this->createMock( CentralIdLookup::class );
+		$centralIdLookup->method( 'centralIdFromName' )->willReturn( 12345 );
+		$this->setService( 'CentralIdLookup', $centralIdLookup );
+		$userIdentityLookup = $this->getServiceContainer()->getUserIdentityLookup();
+
+		$this->assertNull( $userIdentityLookup->getUserIdentityByName( 'Global caller' ) );
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', 'Global caller' ) );
+		$this->assertNotNull( $userIdentityLookup->getUserIdentityByName( 'Global caller' ) );
+		$this->assertSame(
+			HttpStatus::TOO_MANY_REQUESTS, $this->callAsAbstractWikipedia( 'sesame', 'Global caller' ),
+			'The call is charged to the new account, not to the shared limit'
+		);
+	}
+
+	/**
+	 * (T449037) Without a global account, no local account is created.
+	 */
+	public function testExecute_abstractCallerWithoutGlobalAccountIsNotCreated() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', 'Nobody anywhere' ) );
+		$this->assertNull(
+			$this->getServiceContainer()->getUserIdentityLookup()->getUserIdentityByName( 'Nobody anywhere' )
 		);
 	}
 

@@ -13,6 +13,7 @@ namespace MediaWiki\Extension\WikiLambda\ActionAPI;
 use JsonException;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Api\ApiUsageException;
+use MediaWiki\Auth\AuthManager;
 use MediaWiki\Extension\TestKitchen\Sdk\InstrumentManagerInterface;
 use MediaWiki\Extension\WikiLambda\AbstractContent\AbstractWikiCaller;
 use MediaWiki\Extension\WikiLambda\HttpStatus;
@@ -22,6 +23,8 @@ use MediaWiki\Extension\WikiLambda\ZErrorFactory;
 use MediaWiki\Extension\WikiLambda\ZObjectUtils;
 use MediaWiki\Permissions\RateLimiter;
 use MediaWiki\Permissions\RateLimitSubject;
+use MediaWiki\User\CentralId\CentralIdLookup;
+use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
 use Wikimedia\ParamValidator\ParamValidator;
 use Wikimedia\Stats\StatsFactory;
@@ -42,6 +45,8 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 		OrchestratorRequest $orchestrator,
 		RateLimiter $rateLimiter,
 		private readonly UserFactory $userFactory,
+		private readonly AuthManager $authManager,
+		private readonly CentralIdLookup $centralIdLookup,
 		?InstrumentManagerInterface $instrumentManager = null,
 	) {
 		parent::__construct(
@@ -200,6 +205,9 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 	 * Abstract Wikipedia sends the name of the reader, whether it considers the reader a newbie,
 	 * and a signature of these and the call with the shared secret. A logged-out reader or a
 	 * temporary account has no name.
+	 *
+	 * A reader with a global account but no local one here gets a local account.
+	 *
 	 * The call keeps the rights of the requester; only its rate limit and PoolCounter key change.
 	 *
 	 * Core marks the RateLimitSubject constructor as internal, but it is the only way to leave
@@ -241,8 +249,9 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 		}
 
 		$callerUser = $params[ 'aw-caller' ] === '' ? null : $this->userFactory->newFromName( $params[ 'aw-caller' ] );
+		$isCreated = $callerUser && !$callerUser->isRegistered() && $this->autoCreateCaller( $callerUser );
 		if ( $callerUser && $callerUser->isNamed() ) {
-			$outcomeCounter->setLabel( 'outcome', 'caller' )->increment();
+			$outcomeCounter->setLabel( 'outcome', $isCreated ? 'caller-created' : 'caller' )->increment();
 			// Abstract Wikipedia decides who is a newbie.
 			$rateLimitSubject = new RateLimitSubject( $callerUser, null, [
 				RateLimitSubject::NEWBIE => $params[ 'aw-caller-newbie' ],
@@ -257,6 +266,36 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 		return new FunctionCallPayer(
 			$this->getUser()->getName(), $rateLimitSubject, self::ABSTRACT_ANON_RATE_LIMIT_ACTION
 		);
+	}
+
+	/**
+	 * Create the local account of a caller from Abstract Wikipedia, so that their own limits apply.
+	 *
+	 * Only a caller with a global account gets one. If the creation fails, the call counts as
+	 * logged out.
+	 *
+	 * @param User $callerUser Updated in place if the account is created
+	 * @return bool Whether the account was created
+	 */
+	private function autoCreateCaller( User $callerUser ): bool {
+		if ( $callerUser->isTemp() ||
+			!$this->centralIdLookup->centralIdFromName( $callerUser->getName(), CentralIdLookup::AUDIENCE_RAW )
+		) {
+			return false;
+		}
+
+		$status = $this->authManager->autoCreateUser(
+			$callerUser,
+			AuthManager::AUTOCREATE_SOURCE_SESSION,
+			/* login= */ false
+		);
+		if ( !$status->isGood() ) {
+			$this->getLogger()->info( __METHOD__ . ' could not create the account of "{user}": {status}', [
+				'user' => $callerUser->getName(),
+				'status' => (string)$status,
+			] );
+		}
+		return $callerUser->isRegistered();
 	}
 
 	/**

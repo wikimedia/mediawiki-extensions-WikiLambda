@@ -46,7 +46,9 @@ class WikiLambdaApiBaseTest extends WikiLambdaApiTestCase {
 			$this->getServiceContainer()->getTracer(),
 			$orchestrator,
 			$this->getServiceContainer()->getRateLimiter(),
-			$this->getServiceContainer()->getUserFactory()
+			$this->getServiceContainer()->getUserFactory(),
+			$this->getServiceContainer()->getAuthManager(),
+			$this->getServiceContainer()->getCentralIdLookup()
 		);
 		$wrapper = TestingAccessWrapper::newFromObject( $module );
 		$wrapper->setUp();
