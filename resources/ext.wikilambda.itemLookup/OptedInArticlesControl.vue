@@ -70,12 +70,13 @@
  *
  * Removing a stored article asks why, in a popover. The form saves the list with an edit summary
  * only, so the reasons go ahead of the save to the abstractwiki_removal_reasons API, and the save
- * adds them to the log entry of the removal.
+ * adds them to the log entry of the removal. The form stays open after a save, so the control
+ * listens for the save to know which articles are stored.
  *
  * @copyright 2020– Abstract Wikipedia team; see AUTHORS.txt
  * @license MIT
  */
-const { ref, unref, computed, onMounted } = require( 'vue' );
+const { ref, unref, computed, onMounted, onBeforeUnmount } = require( 'vue' );
 const { CdxButton, CdxField, CdxIcon } = require( './codex.js' );
 const { cdxIconAdd } = require( './icons.json' );
 const { topics } = require( './itemLookupConfig.json' );
@@ -88,6 +89,9 @@ const {
 const itemLookupApi = require( './itemLookupApi.js' );
 const OptedInArticlesControlReasonPopover = require( './OptedInArticlesControlReasonPopover.vue' );
 const OptedInArticlesControlRow = require( './OptedInArticlesControlRow.vue' );
+
+// Fired by CommunityConfiguration after the form saved.
+const SAVE_HOOK = 'communityConfiguration.save.complete';
 
 /**
  * @param {Object|null} message An mw.Message, or null when the key has no message
@@ -165,6 +169,15 @@ module.exports = exports = {
 			rows.value.splice( rows.value.indexOf( row ), 1 );
 			save();
 		}
+
+		function markRowsSaved() {
+			for ( const row of rows.value ) {
+				row.savedTitles = row.titles.slice();
+			}
+		}
+
+		onMounted( () => mw.hook( SAVE_HOOK ).add( markRowsSaved ) );
+		onBeforeUnmount( () => mw.hook( SAVE_HOOK ).remove( markRowsSaved ) );
 
 		/**
 		 * Get the names of the allowed topics and of the items the list already holds. One

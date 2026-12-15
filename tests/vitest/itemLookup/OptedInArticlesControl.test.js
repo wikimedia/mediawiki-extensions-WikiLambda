@@ -45,6 +45,13 @@ function mountControl( { data = { OptedInArticles: [] } } = {} ) {
 const rows = ( wrapper ) => wrapper.findAllComponents( OptedInArticlesControlRow );
 const REMOVE_BUTTON = '.ext-wikilambda-opted-in-articles-control-row__remove';
 
+// The listeners for the save of the form, so that a test can save it.
+let saveListeners;
+
+function saveForm() {
+	saveListeners.forEach( ( listener ) => listener( 'AbstractWikiOptedInArticles' ) );
+}
+
 describe( 'OptedInArticlesControl', () => {
 	beforeEach( () => {
 		mw.config.get = vi.fn( ( key ) => {
@@ -59,6 +66,11 @@ describe( 'OptedInArticlesControl', () => {
 		} );
 		mockArticleTitles();
 		vi.spyOn( itemLookupApi, 'fetchItemLabels' ).mockResolvedValue( { Q42: 'Douglas Adams' } );
+		saveListeners = [];
+		mw.hook = vi.fn( () => ( {
+			add: ( listener ) => saveListeners.push( listener ),
+			remove: ( listener ) => saveListeners.splice( saveListeners.indexOf( listener ), 1 )
+		} ) );
 	} );
 
 	describe( 'the stored list', () => {
@@ -301,6 +313,53 @@ describe( 'OptedInArticlesControl', () => {
 			expect( popover( wrapper ).props( 'open' ) ).toBe( false );
 			expect( rows( wrapper ) ).toHaveLength( 1 );
 			expect( jsonform.data.OptedInArticles ).toEqual( [ { title: [ 'A' ], qid: 'Q42' } ] );
+		} );
+
+		it( 'asks why before it removes an article added and saved since the form opened', async () => {
+			const { wrapper } = mountControl( { data: { OptedInArticles: [
+				{ title: [ 'A' ], qid: 'Q42' }
+			] } } );
+			await flushPromises();
+			await wrapper.findAll( 'button' ).find( ( button ) => button.text() === 'Add an article' )
+				.trigger( 'click' );
+			rows( wrapper )[ 1 ].vm.$emit( 'update:qid', 'Q64' );
+			rows( wrapper )[ 1 ].vm.$emit( 'update:titles', [ 'Berlin' ] );
+			saveForm();
+
+			await wrapper.findAll( REMOVE_BUTTON )[ 1 ].trigger( 'click' );
+			await remove( wrapper, { reasons: [ 'inaccurate' ], other: '' } );
+
+			expect( itemLookupApi.saveRemovalReasons ).toHaveBeenCalledWith( {
+				titles: [ 'Berlin' ],
+				reasons: [ 'inaccurate' ],
+				other: ''
+			} );
+		} );
+
+		it( 'keeps the reasons for the titles that the last save stored', async () => {
+			const { wrapper } = mountControl( { data: { OptedInArticles: [
+				{ title: [ 'A' ], qid: 'Q42' }
+			] } } );
+			await flushPromises();
+			rows( wrapper )[ 0 ].vm.$emit( 'update:titles', [ 'A renamed' ] );
+			saveForm();
+
+			await wrapper.find( REMOVE_BUTTON ).trigger( 'click' );
+			await remove( wrapper, { reasons: [ 'inaccurate' ], other: '' } );
+
+			expect( itemLookupApi.saveRemovalReasons ).toHaveBeenCalledWith( {
+				titles: [ 'A renamed' ],
+				reasons: [ 'inaccurate' ],
+				other: ''
+			} );
+		} );
+
+		it( 'stops listening for saves when the form goes away', () => {
+			const { wrapper } = mountControl();
+
+			wrapper.unmount();
+
+			expect( saveListeners ).toHaveLength( 0 );
 		} );
 	} );
 
