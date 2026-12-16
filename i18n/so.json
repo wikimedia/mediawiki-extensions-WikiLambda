@@ -634,6 +634,8 @@
 	"wikilambda-validation-error-name-empty": "Magaca ku jira $1 waa inaanu madhnaan.",
 	"wikilambda-validation-error-description-toolong": "Sharaxaadda ku jirta $1 waa inay ahaataa {{PLURAL:$2|$2 xaraf|$2 xarafo}} ama ka gaaban.",
 	"wikilambda-validation-error-name-toolong": "Magaca ku jira $1 waa inuu ahaadaa {{PLURAL:$2|$2 xaraf|$2 xarafo}} ama ka gaaban.",
+	"wikilambda-validation-error-nlg-option-no-languages": "Ikhtiyaarka $1 waa inuu lahaadaa ugu yaraan hal luuqad.",
+	"wikilambda-validation-error-nlg-option-not-language": "Ikhtiyaarka $1, $2 ma aha luuqad.",
 	"wikilambda-commons-media-selector-placeholder": "Raadi sawirrada Commons",
 	"wikilambda-commons-media-empty-value-placeholder": "Sawir lama dooran",
 	"wikilambda-wikifunctions-reference-selector-placeholder": "Dooro shayga Wikifunctions",

@@ -16,6 +16,7 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-suggestedfunctions-item-label": "Vorgeschlagene Wikifunktion $1",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "Hier können nur Funktionen verwendet werden, die HTML zurückgeben; daher bietet die Suche keine anderen an.",
 	"content-model-abstractwiki": "Abstrakter Artikel",
+	"tag-abstractwiki-copy": "Kopieren",
 	"right-wikilambda-abstract-create": "Neuen abstrakten Artikel erstellen",
 	"right-wikilambda-abstract-edit": "Abstrakten Artikel bearbeiten",
 	"right-wikilambda-abstract-optin": "Verwalten der Liste der lokalen Artikel, die für die Zusammenfassung von Wikipedia-Inhalten ausgewählt wurden.",

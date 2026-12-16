@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"Samzaa007"
+		]
+	},
+	"wikilambda-validation-error-nlg-option-no-languages": "ᥖᥤ ᥘᥫᥐ $1 ᥘᥢᥳ ᥘᥨᥝᥱ ᥘᥭᥲ ᥛᥤᥰ ᥚᥣᥱ ᥔᥣᥱ ᥑᥣᥛᥰ ᥟᥥᥱ ᥔᥧᥖᥰ ᥘᥪᥒ ᥟᥢ။",
+	"wikilambda-validation-error-nlg-option-not-language": "ᥘᥬᥰ ᥖᥤ ᥘᥫᥐ $1 ᥘᥢᥳ $2 ᥟᥛᥱ ᥓᥬ ᥚᥣᥱ ᥔᥣᥱ ᥑᥣᥛᥰ။"
+}

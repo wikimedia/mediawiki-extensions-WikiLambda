@@ -18,6 +18,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "Shaqooyinkan waxay ka muuqdaan liiska \"Ku dar jajab\" ee Maqaalka Abstract.",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "Halkan waxaa lagu isticmaali karaa oo keliya shaqooyinka soo celiya HTML, sidaas darteed raadintu ma bixiso shaqooyin kale.",
 	"content-model-abstractwiki": "Maqaalka Abstract",
+	"tag-abstractwiki-copy": "Nuqul",
+	"tag-abstractwiki-copy-description": "Maqaal Abstract cusub oo ku bilaabmay nuqul laga sameeyay maqaal kale oo Abstract ah",
 	"right-wikilambda-abstract-create": "Abuur Maqaallo Abstract oo cusub",
 	"right-wikilambda-abstract-edit": "Wax ka beddel Maqaallo Abstract oo jira",
 	"right-wikilambda-abstract-optin": "Maamul liiska maqaallada maxalliga ah ee doortay nuxurka Abstract Wikipedia",

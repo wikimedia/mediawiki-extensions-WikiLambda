@@ -41,5 +41,6 @@
 	"apihelp-abstractwiki_removal_reasons-param-titles": "Cinwaannada maqaallada sida ay liiska ugu qoran yihiin.",
 	"apihelp-abstractwiki_removal_reasons-param-reasons": "Sababaha saarista.",
 	"apihelp-abstractwiki_removal_reasons-param-other": "Waxa isticmaaluhu ku qoray sababta \"kale\". Waxay noqonaysaa faallada gelitaanka diiwaanka.",
-	"apihelp-abstractwiki_removal_reasons-example": "Sheeg laba sababood oo loo tirtirayo maqaalka Douglas Adams."
+	"apihelp-abstractwiki_removal_reasons-example": "Sheeg laba sababood oo loo tirtirayo maqaalka Douglas Adams.",
+	"apihelp-edit-param-abstractwikiclonefrom": "Marka la abuurayo maqaal Abstract cusub oo nuqul ka ah maqaal kale oo Abstract ah, cinwaanka maqaalka la koobiyeeyay. Tafatirkaas waxaa markaas lagu daraa summadda abstractwiki-copy."
 }

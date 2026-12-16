@@ -1,9 +1,12 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"wikilambda-abstract-content-history-title": "\"$1\" ($2) دی نظر ثانی دی تاریخ",
+	"wikilambda-abstract-content-history-title-no-label": "$1 دی نظر ثانی دی تاریخ",
 	"wikilambda-abstract-removal-reason-other": "ٻیا",
 	"wikilambda-abstract-preview-provenance-running": "چلدا پئے۔۔۔",
 	"wikilambda-abstract-reorder-card-image": "تصویر",

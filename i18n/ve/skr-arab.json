@@ -1,10 +1,31 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"wikilambda-recentchanges-edit-legend": "Wikifunctions توں ترمیم",
+	"wikilambda-recentchanges-edit-letter": "F",
+	"wikilambda-recentchanges-edit-title": "Wikifunctions ترمیم",
 	"wikilambda-recentchanges-entry-function": "فنکشن",
+	"wikilambda-recentchanges-explanation-connect-implementation": "ڳنڈھیا ڳیا {{PLURAL:$1|عمل درآمد|$1 عمل درآمد:}} $2",
+	"wikilambda-recentchanges-explanation-connect-tester": "ڳنڈھیا ڳیا {{PLURAL:$1|ٹیسٹ کیس|$1 ٹیسٹ کیس:}} $2",
+	"wikilambda-recentchanges-explanation-delete-function": "Function تعریف مٹا ݙتی ڳئی",
+	"wikilambda-recentchanges-explanation-delete-implementation": "عمل درآمد $1 مٹا ݙتا ڳیا",
+	"wikilambda-recentchanges-explanation-delete-tester": "ٹیسٹ کیس $1 مٹا ݙتا ڳیا",
+	"wikilambda-recentchanges-explanation-disconnect-implementation": "ڳنڈھ ہٹایا ڳیا {{PLURAL:$1|عمل درآمد|$1 عمل درآمد:}} $2",
+	"wikilambda-recentchanges-explanation-disconnect-tester": "ڳنڈھ ہٹایا ڳیا {{PLURAL:$1|ٹیسٹ کیس|$1 ٹیسٹ کیس:}} $2",
+	"wikilambda-recentchanges-explanation-edit-function": "Function تعریف ترمیم کیتی ڳئی",
+	"wikilambda-recentchanges-explanation-edit-implementation": "عمل درآمد $1 ترمیم کیتا ڳیا",
+	"wikilambda-recentchanges-explanation-edit-tester": "ٹیسٹ کیس $1 ترمیم کیتا ڳیا",
+	"wikilambda-recentchanges-explanation-restore-function": "Function تعریف بحال کیتی ڳئی",
+	"wikilambda-recentchanges-explanation-restore-implementation": "عمل درآمد $1 بحال کیتا ڳیا",
+	"wikilambda-recentchanges-explanation-restore-tester": "ٹیسٹ کیس $1 بحال کیتا ڳیا",
+	"wikilambda-recentchanges-filter-description": "او ترمیماں جیہڑیاں Wikifunctions توں شروع تھیندیاں ہن",
+	"wikilambda-recentchanges-filter-label": "Wikifunctions ترمیماں",
+	"wikilambda-recentchanges-filter-rc-pref": "حالیہ تبدیلیاں وچ Wikifunctions ترمیماں ݙکھاؤ",
+	"wikilambda-recentchanges-filter-wl-pref": "اپݨی ݙیکھ تندیر وچ Wikifunctions ترمیماں ݙکھاؤ",
 	"wikilambda-visualeditor-wikifunctionscall-ce-loading": "لوڈ تھین٘دا پئے",
 	"wikilambda-visualeditor-wikifunctionscall-preview-title": "پہلے ݙیکھو",
 	"wikilambda-visualeditor-wikifunctionscall-preview-cancelled": "منسوخ تھی ڳیا",

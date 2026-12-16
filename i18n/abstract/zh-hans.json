@@ -21,6 +21,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "这些函数出现在抽象条目的“添加片段”菜单中。",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "此处只能使用返回HTML的函数，因此搜索结果中没有其他函数。",
 	"content-model-abstractwiki": "抽象维基百科文章",
+	"tag-abstractwiki-copy": "副本",
+	"tag-abstractwiki-copy-description": "作为另一抽象条目的副本开始撰写的新抽象条目",
 	"right-wikilambda-abstract-create": "创建新的抽象维基百科文章",
 	"right-wikilambda-abstract-edit": "编辑现有的抽象维基百科文章",
 	"right-wikilambda-abstract-optin": "管理已选择加入抽象维基百科内容的本地文章列表",

@@ -18,6 +18,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "Funkcje te są dostępne w menu „Dodaj fragment” w abstrakcyjnym artykule.",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "W tym miejscu można używać wyłącznie funkcji zwracających kod HTML, dlatego wyszukiwarka nie oferuje żadnych innych opcji.",
 	"content-model-abstractwiki": "Abstrakcyjny artykuł",
+	"tag-abstractwiki-copy": "Kopia",
+	"tag-abstractwiki-copy-description": "Nowy abstrakcyjny artykuł początkowo będący kopią innego abstrakcyjnego artykułu",
 	"right-wikilambda-abstract-create": "Tworzenie nowych artykułów w Abstrakcyjnej Wikipedii",
 	"right-wikilambda-abstract-edit": "Edycja istniejących artykułów w Abstrakcyjnej Wikipedii",
 	"right-wikilambda-abstract-optin": "Zarządzanie listą lokalnych artykułów dołączonych do treści Abstrakcyjnej Wikipedii",
