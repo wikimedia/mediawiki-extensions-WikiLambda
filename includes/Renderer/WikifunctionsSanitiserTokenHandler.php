@@ -22,6 +22,7 @@ use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Sanitizer;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Tidy\RemexCompatFormatter;
+use MediaWiki\Title\Title;
 use MediaWiki\User\User;
 use Psr\Log\LoggerInterface;
 use Wikimedia\RemexHtml\HTMLData;
@@ -71,6 +72,8 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 	 *   calling function and page. Empty when the caller knows nothing.
 	 * @param LinkRenderer|null $linkRenderer Gives allowed links the same rel as wikitext
 	 *   ($wgNoFollowLinks); null adds no rel
+	 * @param string|null $topicQid The QID of the Abstract Wikipedia article that the fragment
+	 *   is rendered for, so links to that article become self-links; null when there is none
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -80,7 +83,8 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 		private readonly ?User $spamCheckUser = null,
 		private readonly ?WikifunctionsFragmentImageRenderer $imageRenderer = null,
 		private readonly array $logContext = [],
-		private readonly ?LinkRenderer $linkRenderer = null
+		private readonly ?LinkRenderer $linkRenderer = null,
+		private readonly ?string $topicQid = null
 	) {
 		$this->nextHandler = new Dispatcher( new TreeBuilder( $serializer, [
 			'ignoreErrors' => true,
@@ -405,8 +409,13 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 					'targetDomain' => $targetDomain,
 				]
 			);
+			$abstractTitle = $this->getLocalAbstractArticleTitle( $parsedLink );
+			if ( $abstractTitle && $this->isSelfLink( $abstractTitle, $parsedLink ) ) {
+				// The markup of a wikitext link to the page itself, which skins show in bold
+				return [ true, [ 'class' => 'mw-selflink selflink' ] ];
+			}
 			$attrs = [ 'href' => $href ];
-			if ( $this->isEmptyAbstractArticle( $parsedLink ) ) {
+			if ( $abstractTitle && $this->isEmptyAbstractArticle( $abstractTitle ) ) {
 				$attrs['class'] = 'new';
 			}
 			return [ true, $this->addRel( $attrs, $href ) ];
@@ -443,25 +452,20 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 	}
 
 	/**
-	 * Returns true if the parsed local URL points to an AW article that does not exist,
-	 * false otherwise (including if URL does not point to an AW article).
+	 * Returns the AW article that the parsed URL points to on this wiki, or null if it
+	 * points to anything else.
 	 *
 	 * @param array $parsedLink Parsed URL
-	 * @return bool
+	 * @return Title|null
 	 */
-	private function isEmptyAbstractArticle( array $parsedLink ): bool {
+	private function getLocalAbstractArticleTitle( array $parsedLink ): ?Title {
 		$services = MediaWikiServices::getInstance();
 		$config = $services->getMainConfig();
 
 		if ( !WikiLambdaServices::getMode()->isAbstract() ) {
-			return false;
+			return null;
 		}
 
-		// Per-request cache to avoid redundant DB loads if the same QID is linked
-		// multiple times within same rendered fragment
-		static $emptyAbstractPageCache = [];
-
-		// Only apply red-link logic if the URL points to the current (local) wiki server
 		$localHost = preg_replace( '#^(https?:)?//#i', '', $config->get( MainConfigNames::Server ) );
 
 		$parsedHost = $parsedLink['host'] ?? '';
@@ -469,7 +473,7 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 			$parsedHost .= ':' . $parsedLink['port'];
 		}
 		if ( $parsedHost !== $localHost ) {
-			return false;
+			return null;
 		}
 
 		$path = $parsedLink['path'] ?? '';
@@ -491,20 +495,47 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 		}
 
 		if ( $titleText === null || $titleText === '' ) {
-			return false;
+			return null;
 		}
 
 		$title = $services->getTitleFactory()->newFromText( $titleText );
 		if ( $title === null || !$title->hasContentModel( CONTENT_MODEL_ABSTRACT ) ) {
-			return false;
+			return null;
 		}
+		return $title;
+	}
 
-		$cacheKey = $title->getPrefixedDBkey();
+	/**
+	 * Returns true if the link goes to the AW article that the fragment is rendered for.
+	 * A link to a section of it stays a link, as in wikitext.
+	 *
+	 * @param Title $abstractTitle
+	 * @param array $parsedLink Parsed URL
+	 * @return bool
+	 */
+	private function isSelfLink( Title $abstractTitle, array $parsedLink ): bool {
+		return $this->topicQid !== null &&
+			$abstractTitle->getText() === $this->topicQid &&
+		( $parsedLink['fragment'] ?? '' ) === '' && ( $parsedLink['query'] ?? '' ) === '';
+	}
+
+	/**
+	 * Returns true if the AW article does not exist.
+	 *
+	 * @param Title $abstractTitle
+	 * @return bool
+	 */
+	private function isEmptyAbstractArticle( Title $abstractTitle ): bool {
+		// Per-request cache to avoid redundant DB loads if the same QID is linked
+		// multiple times within same rendered fragment
+		static $emptyAbstractPageCache = [];
+
+		$cacheKey = $abstractTitle->getPrefixedDBkey();
 		if ( isset( $emptyAbstractPageCache[$cacheKey] ) ) {
 			return $emptyAbstractPageCache[$cacheKey];
 		}
 
-		$isEmpty = !$title->exists();
+		$isEmpty = !$abstractTitle->exists();
 		$emptyAbstractPageCache[$cacheKey] = $isEmpty;
 		return $isEmpty;
 	}
@@ -593,6 +624,8 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 	 * @param array $logContext Log context identifying what produced this fragment, e.g. the
 	 *   calling function and page. Empty when the caller knows nothing.
 	 * @param LinkRenderer|null $linkRenderer Gives allowed links the same rel as wikitext; null adds none
+	 * @param string|null $topicQid The QID of the AW article that the fragment is rendered for,
+	 *   so links to that article become self-links; null when there is none
 	 * @return string
 	 */
 	public static function sanitiseHtmlFragment(
@@ -602,7 +635,8 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 		?User $spamCheckUser = null,
 		?WikifunctionsFragmentImageRenderer $imageRenderer = null,
 		array $logContext = [],
-		?LinkRenderer $linkRenderer = null
+		?LinkRenderer $linkRenderer = null,
+		?string $topicQid = null
 	): string {
 		// Use RemexHtml to tokenize $text and remove the barred tags
 
@@ -610,7 +644,7 @@ class WikifunctionsSanitiserTokenHandler extends RelayTokenHandler {
 
 		$handler = new WikifunctionsSanitiserTokenHandler(
 			$logger, $serializer, $text, $blockedDomains, $spamCheckUser, $imageRenderer, $logContext,
-			$linkRenderer
+			$linkRenderer, $topicQid
 		);
 		$tokenizer = new RemexTokenizer(
 			$handler,

@@ -25,8 +25,8 @@ class WikifunctionsSanitiserTokenHandlerTest extends MediaWikiIntegrationTestCas
 
 	protected function setUp(): void {
 		parent::setUp();
-		// The red-link cases below need abstract mode on and the abstract namespace
-		// registered, so isEmptyAbstractArticle() can recognise a local AW link.
+		// The red-link and self-link cases below need abstract mode on and the abstract
+		// namespace registered, so a local AW link can be recognised.
 		$this->setUpAsAbstractMode();
 	}
 
@@ -252,6 +252,76 @@ class WikifunctionsSanitiserTokenHandlerTest extends MediaWikiIntegrationTestCas
 
 		$this->assertStringNotContainsString( 'class="new"', $result,
 			'When abstract mode is disabled, no red-link class should be added' );
+		$this->assertStringContainsString( '<a href=', $result );
+	}
+
+	// ------------------------------------------------------------------
+	// Self-links to the AW article that the fragment is rendered for
+	// ------------------------------------------------------------------
+
+	private function sanitiseForArticle( string $html, ?string $topicQid ): string {
+		return WikifunctionsSanitiserTokenHandler::sanitiseHtmlFragment(
+			LoggerFactory::getInstance( 'WikiLambda' ),
+			$html,
+			[],
+			null,
+			null,
+			[],
+			null,
+			$topicQid
+		);
+	}
+
+	public function testLinkToTheArticleIsSelfLink() {
+		$url = $this->localWikiUrl( 'Abstract_Wikipedia:Q00000' );
+		$result = $this->sanitiseForArticle( '<a href="' . $url . '">Douglas Adams</a>', 'Q00000' );
+
+		$this->assertSame( '<a class="mw-selflink selflink">Douglas Adams</a>', $result );
+	}
+
+	public function testLinkToTheArticleIsSelfLinkAsOnAbstractWikipedia() {
+		// On abstract.wikipedia.org the articles are in the main namespace, and
+		// functions link to them as https://abstract.wikipedia.org/wiki/<QID>
+		$this->overrideConfigValues( [
+			MainConfigNames::Server => '//abstract.wikipedia.org',
+			MainConfigNames::CanonicalServer => 'https://abstract.wikipedia.org',
+			MainConfigNames::NamespaceContentModels => [ NS_MAIN => CONTENT_MODEL_ABSTRACT ],
+		] );
+
+		$result = $this->sanitiseForArticle(
+			'<a href="https://abstract.wikipedia.org/wiki/Q710">Kiribati</a>', 'Q710' );
+
+		$this->assertSame( '<a class="mw-selflink selflink">Kiribati</a>', $result );
+	}
+
+	public function testLinkToTheArticleIsSelfLinkViaViewPath() {
+		$url = $this->localViewUrl( 'en', 'Abstract_Wikipedia:Q00000' );
+		$result = $this->sanitiseForArticle( '<a href="' . $url . '">Douglas Adams</a>', 'Q00000' );
+
+		$this->assertSame( '<a class="mw-selflink selflink">Douglas Adams</a>', $result );
+	}
+
+	public function testLinkToAnotherArticleIsNotSelfLink() {
+		$url = $this->localWikiUrl( 'Abstract_Wikipedia:Q00001' );
+		$result = $this->sanitiseForArticle( '<a href="' . $url . '">Link</a>', 'Q00000' );
+
+		$this->assertStringNotContainsString( 'mw-selflink', $result );
+		$this->assertStringContainsString( '<a href=', $result );
+	}
+
+	public function testLinkToASectionOfTheArticleIsNotSelfLink() {
+		$url = $this->localWikiUrl( 'Abstract_Wikipedia:Q00000' ) . '#Career';
+		$result = $this->sanitiseForArticle( '<a href="' . $url . '">Career</a>', 'Q00000' );
+
+		$this->assertStringNotContainsString( 'mw-selflink', $result );
+		$this->assertStringContainsString( '<a href=', $result );
+	}
+
+	public function testLinkIsNotSelfLinkWithoutTopicQid() {
+		$url = $this->localWikiUrl( 'Abstract_Wikipedia:Q00000' );
+		$result = $this->sanitiseForArticle( '<a href="' . $url . '">Link</a>', null );
+
+		$this->assertStringNotContainsString( 'mw-selflink', $result );
 		$this->assertStringContainsString( '<a href=', $result );
 	}
 }

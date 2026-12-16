@@ -148,7 +148,8 @@ class AbstractWikiRequest {
 					'qid' => $topicQid,
 					'language' => $languageZid,
 					'fragmentKey' => $fragmentKey,
-				]
+				],
+				$topicQid
 			);
 
 			// ... and prepare rendered and sanitized response to be stored

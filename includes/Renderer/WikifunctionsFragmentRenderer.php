@@ -41,10 +41,12 @@ class WikifunctionsFragmentRenderer {
 	 * @param array $logContext Log context that identifies what produced this fragment, e.g. the
 	 *   calling function and page. If you do not give it, a log entry for a rejected image
 	 *   element does not show its source.
+	 * @param string|null $topicQid The QID of the Abstract Wikipedia article that the fragment
+	 *   is rendered for, so links to that article become self-links; null when there is none
 	 * @return string Sanitised HTML with image elements expanded to trusted HTML
 	 */
-	public function render( string $html, array $logContext = [] ): string {
-		return $this->sanitiseFragment( $html, $logContext );
+	public function render( string $html, array $logContext = [], ?string $topicQid = null ): string {
+		return $this->sanitiseFragment( $html, $logContext, $topicQid );
 	}
 
 	/**
@@ -52,9 +54,10 @@ class WikifunctionsFragmentRenderer {
 	 *
 	 * @param string $html
 	 * @param array $logContext
+	 * @param string|null $topicQid
 	 * @return string
 	 */
-	private function sanitiseFragment( string $html, array $logContext = [] ): string {
+	private function sanitiseFragment( string $html, array $logContext = [], ?string $topicQid = null ): string {
 		$blockedDomains = $this->loadBlockedDomains();
 		$spamCheckUser = null;
 		if ( ExtensionRegistry::getInstance()->isLoaded( 'SpamBlacklist' ) ) {
@@ -68,7 +71,8 @@ class WikifunctionsFragmentRenderer {
 			$spamCheckUser,
 			$this->imageRenderer,
 			$logContext,
-			$this->linkRenderer
+			$this->linkRenderer,
+			$topicQid
 		);
 	}
 
