@@ -5,7 +5,9 @@
  * @license MIT
  */
 import { shallowMount } from '@vue/test-utils';
+import { ref } from 'vue';
 import ZTypedListItems from '../../../../resources/ext.wikilambda.app/components/types/ZTypedListItems.vue';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 
 // General use
 const keyPath = 'main.Z2K2';
@@ -34,6 +36,7 @@ describe( 'ZTypedListItems', () => {
 		};
 		const defaultOptions = {
 			global: {
+				provide: options?.provide ?? { keyLabel: ref( LabelData.fromString( 'Aliases' ) ) },
 				stubs: {
 					WlKeyValueBlock: false,
 					...options?.stubs
@@ -141,6 +144,20 @@ describe( 'ZTypedListItems', () => {
 			const wrapper = renderZTypedListItems( { edit: true } );
 
 			expect( wrapper.find( '.ext-wikilambda-app-typed-list-items' ).exists() ).toBe( true );
+		} );
+
+		it( 'names the add button after the list key', () => {
+			const wrapper = renderZTypedListItems( { edit: true } );
+
+			const addButton = wrapper.find( '[data-testid="typed-list-add-item"]' );
+			expect( addButton.attributes( 'aria-label' ) ).toBe( 'Add an item to Aliases' );
+		} );
+
+		it( 'names the add button without a key label outside a key', () => {
+			const wrapper = renderZTypedListItems( { edit: true }, { provide: {} } );
+
+			const addButton = wrapper.find( '[data-testid="typed-list-add-item"]' );
+			expect( addButton.attributes( 'aria-label' ) ).toBe( 'Add an item to this List' );
 		} );
 
 		it( 'shows empty state when no list items exist', () => {

@@ -59,6 +59,14 @@ describe( 'FunctionEditorDescription', () => {
 		expect( input.props( 'modelValue' ) ).toBe( 'Function description' );
 	} );
 
+	it( 'names the input by its visible label', () => {
+		const wrapper = renderFunctionEditorDescription( {}, { stubs: { CdxTextArea: false } } );
+
+		const textarea = wrapper.find( 'textarea' );
+		expect( textarea.attributes( 'id' ) ).toBe( wrapper.find( 'label' ).attributes( 'for' ) );
+		expect( textarea.attributes( 'aria-label' ) ).toBeUndefined();
+	} );
+
 	it( 'renders an input box when there is no description', () => {
 		store.getZPersistentDescription = createGettersWithFunctionsMock();
 		const wrapper = renderFunctionEditorDescription();

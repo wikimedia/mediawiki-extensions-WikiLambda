@@ -19,7 +19,6 @@
 		<template #body>
 			<cdx-chip-input
 				:id="aliasFieldId"
-				:aria-label="i18n( 'wikilambda-function-definition-alias-label-new' ).text()"
 				:input-chips="aliases ? aliases.value.map( ( a ) => ( { value: a } ) ) : []"
 				:placeholder="hasAliases ? '' : i18n( 'wikilambda-function-definition-alias-placeholder' ).text()"
 				@update:input-chips="persistAlias"

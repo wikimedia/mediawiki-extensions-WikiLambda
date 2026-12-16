@@ -15,7 +15,7 @@
 				v-if="canEditType"
 				weight="quiet"
 				class="ext-wikilambda-app-function-editor-inputs-item__action-delete"
-				:aria-label="i18n( 'wikilambda-function-definition-inputs-item-remove' ).text()"
+				:aria-label="i18n( 'wikilambda-function-definition-inputs-item-remove-number', index + 1 ).text()"
 				data-testid="remove-input"
 				@click="removeInput"
 			>
@@ -40,7 +40,6 @@
 					:dir="input ? langLabelData.langDir : undefined"
 					:model-value="input ? input.value : ''"
 					:placeholder="i18n( 'wikilambda-function-definition-inputs-item-input-placeholder' ).text()"
-					:aria-label="i18n( 'wikilambda-function-definition-inputs-item-input-placeholder' ).text()"
 					:maxlength="maxInputLabelChars"
 					@input="updateRemainingChars"
 					@change="persistInputLabel"

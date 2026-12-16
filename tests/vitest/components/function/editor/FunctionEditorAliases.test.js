@@ -51,6 +51,16 @@ describe( 'FunctionEditorAliases', () => {
 		expect( wrapper.find( '.ext-wikilambda-app-function-editor-aliases' ).exists() ).toBe( true );
 	} );
 
+	it( 'names the input by its visible label', () => {
+		const wrapper = renderFunctionEditorAliases( {
+			zLanguage: 'Z1002'
+		} );
+
+		const input = wrapper.find( 'input' );
+		expect( input.attributes( 'id' ) ).toBe( wrapper.find( 'label' ).attributes( 'for' ) );
+		expect( input.attributes( 'aria-label' ) ).toBeUndefined();
+	} );
+
 	it( 'renders a chip container with empty aliases', () => {
 		store.getZPersistentAlias = createGettersWithFunctionsMock();
 

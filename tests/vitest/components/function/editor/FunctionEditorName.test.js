@@ -59,6 +59,14 @@ describe( 'FunctionEditorName', () => {
 		expect( input.props( 'modelValue' ) ).toBe( 'Function name' );
 	} );
 
+	it( 'names the input by its visible label', () => {
+		const wrapper = renderFunctionEditorName( {}, { stubs: { CdxTextInput: false } } );
+
+		const input = wrapper.find( 'input' );
+		expect( input.attributes( 'id' ) ).toBe( wrapper.find( 'label' ).attributes( 'for' ) );
+		expect( input.attributes( 'aria-label' ) ).toBeUndefined();
+	} );
+
 	it( 'renders an input box when there is no name', () => {
 		store.getZPersistentName = createGettersWithFunctionsMock();
 		const wrapper = renderFunctionEditorName();

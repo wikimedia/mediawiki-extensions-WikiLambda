@@ -54,7 +54,7 @@ describe( 'WikiLambda frontend, on function-editor view', () => {
 		await lookupSearchAndSelect( firstArgType, 'Str', 'String' );
 
 		// ACT: Delete the just-selected argument [ EDGE CASE ].
-		await fireEvent.click( within( argumentsArea ).getByLabelText( 'Remove input' ) );
+		await fireEvent.click( within( argumentsArea ).getByLabelText( 'Remove input 1' ) );
 
 		// ASSERT: No arguments show.
 		expect( within( argumentsArea ).queryByTestId( 'function-editor-input-item-type' ) ).not.toBeInTheDocument();

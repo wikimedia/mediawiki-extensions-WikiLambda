@@ -6,8 +6,10 @@
  */
 import { shallowMount } from '@vue/test-utils';
 import { waitFor } from '@testing-library/vue';
+import { ref } from 'vue';
 
 import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 import ZMultilingualString from '../../../../resources/ext.wikilambda.app/components/types/ZMultilingualString.vue';
 import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
@@ -138,6 +140,7 @@ describe( 'ZMultilingualString', () => {
 		};
 		const defaultOptions = {
 			global: {
+				provide: { keyLabel: ref( LabelData.fromString( 'label' ) ) },
 				stubs: {
 					wlKeyValueBlock: false,
 					WlZObjectKeyValue: false,
@@ -304,6 +307,23 @@ describe( 'ZMultilingualString', () => {
 
 			const addButton = wrapper.find( '[data-testid="multilingual-string-add-item"]' );
 			expect( addButton.exists() ).toBe( true );
+		} );
+
+		it( 'names the add button after the multilingual string key', () => {
+			const wrapper = renderZMultilingualString( {
+				edit: true
+			} );
+
+			const addButton = wrapper.find( '[data-testid="multilingual-string-add-item"]' );
+			expect( addButton.attributes( 'aria-label' ) ).toBe( 'Add an item to label' );
+		} );
+
+		it( 'names the add button without a key label outside a key', () => {
+			// No ZObjectKeyValue provides a key label
+			const wrapper = renderZMultilingualString( { edit: true }, { global: {} } );
+
+			const addButton = wrapper.find( '[data-testid="multilingual-string-add-item"]' );
+			expect( addButton.attributes( 'aria-label' ) ).toBe( 'Add an item to this List' );
 		} );
 
 		it( 'adds blank item when add button is clicked', async () => {

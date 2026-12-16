@@ -49,7 +49,7 @@
 			>
 				<cdx-button
 					:title="i18n( 'wikilambda-editor-zlist-additem-tooltip' ).text()"
-					:aria-label="i18n( 'wikilambda-editor-zlist-additem-tooltip' ).text()"
+					:aria-label="addItemLabel"
 					data-testid="typed-list-add-item"
 					@click="addListItem"
 				>
@@ -106,6 +106,8 @@ module.exports = exports = defineComponent( {
 	emits: [ 'add-list-item' ],
 	setup( props, { emit } ) {
 		const i18n = inject( 'i18n' );
+		// Label of the list key, from ZObjectKeyValue
+		const keyLabel = inject( 'keyLabel', null );
 
 		// Constants
 		const iconAdd = icons.cdxIconAdd;
@@ -126,6 +128,15 @@ module.exports = exports = defineComponent( {
 		 */
 		const itemsLabel = computed( () => LabelData.fromString( i18n( 'wikilambda-list-items-label' ).text() ) );
 
+		/**
+		 * Returns the name of the add button, with the label of the list key when there is one
+		 *
+		 * @return {string}
+		 */
+		const addItemLabel = computed( () => keyLabel ?
+			i18n( 'wikilambda-editor-zlist-additem-label', keyLabel.value.label ).text() :
+			i18n( 'wikilambda-editor-zlist-additem-tooltip' ).text() );
+
 		// Actions
 		/**
 		 * Emits add-list-item event
@@ -135,6 +146,7 @@ module.exports = exports = defineComponent( {
 		}
 
 		return {
+			addItemLabel,
 			addListItem,
 			getListItemKey,
 			iconAdd,

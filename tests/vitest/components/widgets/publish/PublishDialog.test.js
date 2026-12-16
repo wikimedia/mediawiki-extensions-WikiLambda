@@ -87,6 +87,15 @@ describe( 'Publish Dialog', () => {
 		expect( wrapper.find( '.ext-wikilambda-app-publish-dialog__summary-input' ).exists() ).toBe( true );
 	} );
 
+	it( 'names the summary input by its visible label', () => {
+		const wrapper = renderPublishDialog();
+
+		const input = wrapper.find( '.ext-wikilambda-app-publish-dialog__summary-input input' );
+		const label = wrapper.find( `label[for="${ input.attributes( 'id' ) }"]` );
+		expect( label.text() ).toBe( 'How did you improve this page?' );
+		expect( input.attributes( 'aria-label' ) ).toBeUndefined();
+	} );
+
 	it( 'renders conditional legal text', () => {
 		const wrapper = renderPublishDialog();
 		expect( wrapper.find( '.ext-wikilambda-app-publish-dialog__legal-text' ).exists() ).toBe( true );

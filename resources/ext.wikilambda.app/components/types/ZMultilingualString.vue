@@ -37,7 +37,7 @@
 			>
 				<cdx-button
 					:title="i18n( 'wikilambda-editor-zlist-additem-tooltip' ).text()"
-					:aria-label="i18n( 'wikilambda-editor-zlist-additem-tooltip' ).text()"
+					:aria-label="addItemLabel"
 					data-testid="multilingual-string-add-item"
 					action="default"
 					@click="addBlankListItem"
@@ -111,6 +111,8 @@ module.exports = exports = defineComponent( {
 	},
 	setup( props ) {
 		const i18n = inject( 'i18n' );
+		// Label of the multilingual string key, from ZObjectKeyValue
+		const keyLabel = inject( 'keyLabel', null );
 		const {
 			getZMonolingualLangValue,
 			getZMonolingualTextValue,
@@ -123,6 +125,15 @@ module.exports = exports = defineComponent( {
 		const listItemType = Constants.Z_MONOLINGUALSTRING;
 		const iconLanguage = icons.cdxIconLanguage;
 		const iconAdd = icons.cdxIconAdd;
+
+		/**
+		 * Returns the name of the add button, with the label of the key when there is one
+		 *
+		 * @return {string}
+		 */
+		const addItemLabel = computed( () => keyLabel ?
+			i18n( 'wikilambda-editor-zlist-additem-label', keyLabel.value.label ).text() :
+			i18n( 'wikilambda-editor-zlist-additem-tooltip' ).text() );
 
 		// Data access
 		/**
@@ -457,6 +468,7 @@ module.exports = exports = defineComponent( {
 
 		return {
 			addBlankListItem,
+			addItemLabel,
 			addLanguageFromDialog,
 			closeLoadMoreDialog,
 			dialogItems,

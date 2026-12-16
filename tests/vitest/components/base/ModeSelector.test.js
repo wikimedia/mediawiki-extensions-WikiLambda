@@ -6,8 +6,10 @@
  */
 import { waitFor } from '@testing-library/vue';
 import { mount, shallowMount } from '@vue/test-utils';
+import { ref } from 'vue';
 import { createGettersWithFunctionsMock, createLabelDataMock } from '../../helpers/getterHelpers.js';
 import Constants from '../../../../resources/ext.wikilambda.app/Constants.js';
+import LabelData from '../../../../resources/ext.wikilambda.app/store/classes/LabelData.js';
 import useMainStore from '../../../../resources/ext.wikilambda.app/store/index.js';
 import ModeSelector from '../../../../resources/ext.wikilambda.app/components/base/ModeSelector.vue';
 
@@ -26,6 +28,9 @@ describe( 'ModeSelector', () => {
 		keyPath,
 		objectValue;
 
+	// ZObjectKeyValue provides the label of the key that the menu belongs to
+	const globalOptions = { provide: { keyLabel: ref( LabelData.fromString( 'Item 1' ) ) } };
+
 	/**
 	 * Helper function to render ModeSelector component
 	 *
@@ -37,7 +42,7 @@ describe( 'ModeSelector', () => {
 		const defaultProps = {
 			edit: true
 		};
-		return shallowMount( ModeSelector, { props: { ...defaultProps, ...props }, ...options } );
+		return shallowMount( ModeSelector, { props: { ...defaultProps, ...props }, global: globalOptions, ...options } );
 	}
 
 	/**
@@ -51,7 +56,7 @@ describe( 'ModeSelector', () => {
 		const defaultProps = {
 			edit: true
 		};
-		return mount( ModeSelector, { props: { ...defaultProps, ...props }, ...options } );
+		return mount( ModeSelector, { props: { ...defaultProps, ...props }, global: globalOptions, ...options } );
 	}
 
 	beforeEach( () => {
@@ -91,6 +96,26 @@ describe( 'ModeSelector', () => {
 
 			expect( menu.exists() ).toBe( true );
 			expect( toggleButton.exists() ).toBe( true );
+		} );
+
+		it( 'names the menu button after its key', () => {
+			const wrapper = renderModeSelectorFull( {
+				keyPath,
+				objectValue
+			} );
+
+			const toggleButton = wrapper.findComponent( { name: 'cdx-button' } );
+			expect( toggleButton.attributes( 'aria-label' ) ).toBe( 'Change what kind of Object "Item 1" is: ' +
+				'a reference to an existing Object, an inline literal definition, or a function call' );
+		} );
+
+		it( 'names the menu button without a key label outside a key', () => {
+			// No ZObjectKeyValue provides a key label
+			const wrapper = renderModeSelectorFull( { keyPath, objectValue }, { global: {} } );
+
+			const toggleButton = wrapper.findComponent( { name: 'cdx-button' } );
+			expect( toggleButton.attributes( 'aria-label' ) ).toBe( 'Change what kind of Object this is: ' +
+				'a reference to an existing Object, an inline literal definition, or a function call' );
 		} );
 
 		it( 'opens the menu when button is clicked', async () => {

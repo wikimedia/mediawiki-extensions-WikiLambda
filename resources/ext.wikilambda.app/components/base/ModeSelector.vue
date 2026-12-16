@@ -6,7 +6,7 @@
 			class="ext-wikilambda-app-mode-selector__menu-button"
 			:selected="selected"
 			:menu-items="menuItems"
-			:aria-label="i18n( 'wikilambda-mode-selector-button-label' ).text()"
+			:aria-label="menuButtonLabel"
 			:disabled="disabled"
 			@update:selected="selectMode"
 			@click="checkCallLink"
@@ -77,6 +77,8 @@ module.exports = exports = defineComponent( {
 	],
 	setup( props, { emit } ) {
 		const i18n = inject( 'i18n' );
+		// Label of the key that this menu acts on, from ZObjectKeyValue
+		const keyLabel = inject( 'keyLabel', null );
 		const { typeToString, isKeyTypedListItem, isKeyTypedListType, isLocalKey } = useType();
 		const {
 			getZObjectType,
@@ -88,6 +90,15 @@ module.exports = exports = defineComponent( {
 
 		// Constants
 		const icon = icons.cdxIconEllipsis;
+
+		/**
+		 * Returns the name of the menu button, with the label of its key when there is one
+		 *
+		 * @return {string}
+		 */
+		const menuButtonLabel = computed( () => keyLabel ?
+			i18n( 'wikilambda-mode-selector-button-label-for', keyLabel.value.label ).text() :
+			i18n( 'wikilambda-mode-selector-button-label' ).text() );
 
 		// Clipboard
 		const showClipboard = ref( false );
@@ -569,12 +580,12 @@ module.exports = exports = defineComponent( {
 			checkCallLink,
 			closeClipboard,
 			icon,
+			menuButtonLabel,
 			menuItems,
 			pasteFromClipboard,
 			selectMode,
 			selected,
-			showClipboard,
-			i18n
+			showClipboard
 		};
 	}
 } );

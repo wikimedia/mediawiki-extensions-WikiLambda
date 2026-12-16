@@ -483,6 +483,22 @@ describe( 'ZObjectKeyValue', () => {
 				expect( wrapper.findComponent( { name: 'wl-mode-selector' } ).exists() ).toBe( true );
 			} );
 
+			it( 'names the mode selector after its key', () => {
+				objectValue = { Z1K1: 'Z6', Z6K1: 'string value' };
+				store.getLabelData = createLabelDataMock( { Z2K2: 'value' } );
+				const wrapper = renderZObjectKeyValue( {
+					edit: true
+				}, {
+					stubs: {
+						WlKeyBlock: false,
+						WlModeSelector: false
+					}
+				} );
+
+				const menuButton = wrapper.find( '[data-testid="mode-selector-button"]' );
+				expect( menuButton.attributes( 'aria-label' ) ).toContain( 'Change what kind of Object "value" is' );
+			} );
+
 			it( 'it does not load the mode selector if key and indentation are skipped', () => {
 				const wrapper = renderZObjectKeyValue( {
 					edit: true,

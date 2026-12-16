@@ -76,6 +76,16 @@ describe( 'FunctionEditorInputsItem', () => {
 		expect( wrapper.findComponent( { name: 'cdx-text-input' } ).exists() ).toBe( true );
 	} );
 
+	it( 'names the label input by its field label', () => {
+		const wrapper = renderFunctionEditorInputsItem( {}, {
+			stubs: { CdxLabel: false, CdxTextInput: false }
+		} );
+
+		const labelInput = wrapper.find( 'input' );
+		expect( labelInput.attributes( 'id' ) ).toBe( wrapper.find( 'label' ).attributes( 'for' ) );
+		expect( labelInput.attributes( 'aria-label' ) ).toBeUndefined();
+	} );
+
 	it( 'has an type selector if is main language block ', () => {
 		const wrapper = renderFunctionEditorInputsItem();
 
@@ -94,6 +104,15 @@ describe( 'FunctionEditorInputsItem', () => {
 		} );
 
 		expect( wrapper.findAll( '.ext-wikilambda-app-function-editor-inputs-item__action-delete' ).length ).toBe( 1 );
+	} );
+
+	it( 'names the delete button with the input number', () => {
+		const wrapper = renderFunctionEditorInputsItem( { index: 1 }, {
+			stubs: { CdxButton: false }
+		} );
+
+		const deleteButton = wrapper.find( '.ext-wikilambda-app-function-editor-inputs-item__action-delete' );
+		expect( deleteButton.attributes( 'aria-label' ) ).toBe( 'Remove input 2' );
 	} );
 
 	describe( 'on argument label change', () => {

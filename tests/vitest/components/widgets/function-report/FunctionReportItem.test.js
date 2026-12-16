@@ -100,6 +100,15 @@ describe( 'FunctionReportItem', () => {
 			.text() ).toBe( 'Details' );
 	} );
 
+	it( 'names the details button after the reported item', () => {
+		store.getZTesterResult = createGettersWithFunctionsMock( true );
+		store.getLabelData = createLabelDataMock( { [ implementationZid ]: 'Echo in JavaScript' } );
+
+		const wrapper = renderFunctionReportItem();
+		expect( wrapper.find( '.ext-wikilambda-app-function-report-item__footer-button' )
+			.attributes( 'aria-label' ) ).toBe( 'Details for Echo in JavaScript' );
+	} );
+
 	it( 'does not display the warnings hint when the test raised no warnings', () => {
 		store.getZTesterResult = createGettersWithFunctionsMock( true );
 		store.getZTesterMetadata = createGettersWithFunctionsMock( {

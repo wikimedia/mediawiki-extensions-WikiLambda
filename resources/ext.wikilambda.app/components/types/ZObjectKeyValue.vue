@@ -75,7 +75,7 @@
 </template>
 
 <script>
-const { computed, defineComponent, inject, nextTick, onBeforeUnmount, ref, watch } = require( 'vue' );
+const { computed, defineComponent, inject, nextTick, onBeforeUnmount, provide, ref, watch } = require( 'vue' );
 
 const Constants = require( '../../Constants.js' );
 const useMainStore = require( '../../store/index.js' );
@@ -289,6 +289,9 @@ module.exports = exports = defineComponent( {
 			}
 			return store.getLabelData( key.value );
 		} );
+
+		// Controls inside this key, such as its menu, add its label to their names
+		provide( 'keyLabel', keyLabel );
 
 		const listItemCount = computed( () => Array.isArray( props.objectValue ) ?
 			props.objectValue.length :

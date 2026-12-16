@@ -322,6 +322,17 @@ describe( 'About', () => {
 				} );
 			} );
 
+			it( 'names the accordion action button after its language', async () => {
+				const wrapper = renderAbout( { edit: false, type: 'Z6' } );
+
+				await waitFor( () => {
+					expect( wrapper.findAllComponents( { name: 'cdx-accordion' } ).length ).toBeGreaterThan( 0 );
+				} );
+
+				const editButton = wrapper.find( '.cdx-accordion__action' );
+				expect( editButton.attributes( 'aria-label' ) ).toBe( 'Edit English' );
+			} );
+
 			it( 'goes into edit mode when click accordion action button', async () => {
 				const wrapper = renderAbout( { edit: false, type: 'Z6' } );
 

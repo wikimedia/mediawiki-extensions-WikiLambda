@@ -20,7 +20,6 @@
 				:dir="description ? langLabelData.langDir : undefined"
 				:model-value="description ? description.value : ''"
 				class="ext-wikilambda-app-function-editor-description__input"
-				:aria-label="i18n( 'wikilambda-function-definition-description-label' ).text()"
 				:placeholder="i18n( 'wikilambda-function-definition-description-placeholder' ).text()"
 				:maxlength="maxDescriptionChars"
 				@input="updateRemainingChars"

@@ -39,6 +39,7 @@
 						v-if="( hasMetadata || hasApiErrors ) && !isRunning"
 						type="button"
 						class="ext-wikilambda-app-button-reset ext-wikilambda-app-function-report-item__footer-button"
+						:aria-label="i18n( 'wikilambda-tester-details-for', titleLabelData.labelOrUntitled ).text()"
 						@click="emitTesterKeys"
 					>
 						{{ i18n( 'wikilambda-tester-details' ).text() }}

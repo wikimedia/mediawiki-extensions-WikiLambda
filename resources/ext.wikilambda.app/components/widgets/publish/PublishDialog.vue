@@ -39,7 +39,6 @@
 				<cdx-text-input
 					v-model="summary"
 					class="ext-wikilambda-app-publish-dialog__summary-input"
-					:aria-label="i18n( 'wikilambda-editor-publish-dialog-summary-label' ).text()"
 					:placeholder="i18n( 'wikilambda-editor-publish-dialog-summary-placeholder' ).text()"
 					@keydown="handleSummaryKeydown"
 				></cdx-text-input>

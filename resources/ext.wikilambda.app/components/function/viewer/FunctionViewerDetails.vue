@@ -239,7 +239,7 @@ module.exports = exports = defineComponent( {
 				tableData.push( {
 					// Column 1: checkbox
 					checkbox: {
-						title: i18n( 'wikilambda-function-implementation-select-label' ),
+						title: i18n( 'wikilambda-function-details-table-select', implementationLabelData.label ).text(),
 						component: 'cdx-checkbox',
 						props: {
 							modelValue: implementationsState.value[ zid ].checked,
@@ -499,7 +499,7 @@ module.exports = exports = defineComponent( {
 				const rowData = {
 					// Column 1: checkbox
 					checkbox: {
-						title: i18n( 'wikilambda-function-implementation-select-label' ),
+						title: i18n( 'wikilambda-function-details-table-select', testLabelData.label ).text(),
 						component: 'cdx-checkbox',
 						props: {
 							modelValue: testsState.value[ zid ].checked,

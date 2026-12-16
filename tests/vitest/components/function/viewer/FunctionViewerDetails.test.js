@@ -118,6 +118,7 @@ describe( 'FunctionViewerDetails', () => {
 		const implTable = wrapper.findAllComponents( { name: 'wl-function-viewer-details-table' } )[ 0 ];
 		const implTableItems = implTable.props( 'data' );
 		expect( implTableItems[ 0 ].checkbox.props.modelValue ).toBe( false );
+		expect( implTableItems[ 0 ].checkbox.title ).toEqual( 'Select Z333 name' );
 		expect( implTableItems[ 0 ].language.title ).toEqual( 'Composition' );
 		expect( implTableItems[ 0 ].name.title ).toEqual( 'Z333 name' );
 		expect( implTableItems[ 0 ].status.title ).toEqual( 'Disconnected' );
@@ -144,6 +145,7 @@ describe( 'FunctionViewerDetails', () => {
 		const testTable = wrapper.findAllComponents( { name: 'wl-function-viewer-details-table' } )[ 1 ];
 		const testTableItems = testTable.props( 'data' );
 		expect( testTableItems[ 0 ].checkbox.props.modelValue ).toBe( false );
+		expect( testTableItems[ 0 ].checkbox.title ).toEqual( 'Select Z111 name' );
 		expect( testTableItems[ 0 ].name.title ).toEqual( 'Z111 name' );
 		expect( testTableItems[ 0 ].status.title ).toEqual( 'Disconnected' );
 		expect( testTableItems[ 1 ].checkbox.props.modelValue ).toBe( false );
