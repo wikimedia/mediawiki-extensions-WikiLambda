@@ -445,6 +445,7 @@
 	"wikilambda-invalidzobjecttitle": "Der angegebene Titel „$1“ ist für ein Objekt nicht gültig.",
 	"wikilambda-labelclash": "Die Bezeichnung des bereitgestellten Inhalts kollidiert mit dem Objekt „$1“ für die Bezeichnung in „$2“.",
 	"wikilambda-languagelabel": "Sprache",
+	"wikilambda-limitreport-failedcalls": "Fehlgeschlagene Wikifunctions-Aufrufe",
 	"wikilambda-limitreport-totalcalls": "Wikifunctions-Aufrufe",
 	"wikilambda-limitreport-uncachedcalls": "Nicht zwischengespeicherte Wikifunctions-Aufrufe",
 	"wikilambda-list-empty-state": "0 Datenobjekte",
