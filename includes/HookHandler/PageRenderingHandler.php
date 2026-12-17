@@ -73,19 +73,30 @@ class PageRenderingHandler implements
 			return;
 		}
 
-		// For any page in repo or abstract mode: Add a language control, for users to navigate to another language.
-		// TODO (T362235): This only works for browsers with Javascript. The button is invisible
-		// until the ext.wikilambda.languageselector module creates the Vue component to replace
-		// it; instead, render this Codex component properly server-side somehow.
-		$ourButton = [ 'wikifunctions-language' => [
-			'button' => true,
-			'id' => 'ext-wikilambda-language-selector',
-			'text' => '',
-			'active' => false,
-			'link-class' => [ 'wikifunctions-trigger' ],
-			'href' => '#'
-		] ];
-		$links['user-interface-preferences'] = $ourButton + $links['user-interface-preferences'];
+		// Get current langugae from the Skin, which already returns the language set
+		// by the Request Context, which prioritizes language settings like this:
+		// * if there's presence of uselang, that takes priority
+		// * if no language is specified by the url, falls to the user logged in language
+		// * if nothing specified, falls back to the site content language
+		$lang = $skinTemplate->getLanguage()->getCode();
+
+		// In repo mode, where the ext.wikilambda.languageselector module loads: Add a language control,
+		// for users to navigate to another language. It shows the current language, so that it has a
+		// name before the module's Vue component replaces it.
+		// TODO (T362235): Without Javascript the button does nothing; render the full Codex
+		// component server-side instead.
+		if ( $this->mode->isRepo() ) {
+			$ourButton = [ 'wikifunctions-language' => [
+				'button' => true,
+				'id' => 'ext-wikilambda-language-selector',
+				'text' => $this->languageNameUtils->getLanguageName( $lang ) ?: $lang,
+				'icon' => 'language',
+				'active' => false,
+				'link-class' => [ 'wikifunctions-trigger' ],
+				'href' => '#'
+			] ];
+			$links['user-interface-preferences'] = $ourButton + $links['user-interface-preferences'];
+		}
 
 		// The rest of this function is about rewriting skin links on ZObject or Abstract pages
 		$targetTitle = $skinTemplate->getRelevantTitle();
@@ -93,13 +104,6 @@ class PageRenderingHandler implements
 			// Nothing to do, exit.
 			return;
 		}
-
-		// Get current langugae from the Skin, which already returns the language set
-		// by the Request Context, which prioritizes language settings like this:
-		// * if there's presence of uselang, that takes priority
-		// * if no language is specified by the url, falls to the user logged in language
-		// * if nothing specified, falls back to the site content language
-		$lang = $skinTemplate->getLanguage()->getCode();
 
 		// If the page is a Talk page of a ZObject or Abstract content
 		// rewrite the view page with the canonical url

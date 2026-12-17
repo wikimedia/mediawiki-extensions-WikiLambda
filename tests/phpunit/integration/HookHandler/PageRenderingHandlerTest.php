@@ -654,6 +654,60 @@ class PageRenderingHandlerTest extends WikiLambdaRepoModeIntegrationTestCase {
 		);
 	}
 
+	public static function provideOnSkinTemplateNavigation_languageButton() {
+		return [
+			'language with a name' => [ 'fr', 'français', 'français' ],
+			'language without a name' => [ 'qqx', '', 'qqx' ],
+		];
+	}
+
+	/**
+	 * The language button names the current language before the Vue language selector
+	 * replaces it, and without JavaScript.
+	 *
+	 * @dataProvider provideOnSkinTemplateNavigation_languageButton
+	 */
+	public function testOnSkinTemplateNavigation_languageButton(
+		string $langCode, string $languageName, string $expectedText
+	) {
+		$repoModeConfig = new HashConfig( [ 'WikiLambdaEnableRepoMode' => true ] );
+		$mockLanguageNameUtils = $this->createMock( LanguageNameUtils::class );
+		$mockLanguageNameUtils->method( 'getLanguageName' )->with( $langCode )->willReturn( $languageName );
+		$handler = new PageRenderingHandler(
+			$repoModeConfig,
+			$this->getServiceContainer()->getContentLanguage(),
+			$mockLanguageNameUtils,
+			$this->createNoOpMock( LanguageFactory::class ),
+			$this->createNoOpMock( ZObjectStore::class ),
+			$this->mockWikidataEntityLookup( [] ),
+			new WikiLambdaMode( $repoModeConfig ),
+			$this->getServiceContainer()->getWikiPageFactory()
+		);
+
+		$mockSkinTemplate = $this->createMock( SkinTemplate::class );
+		$mockSkinTemplate->method( 'getRelevantTitle' )->willReturn( null );
+		$mockSkinTemplate->method( 'getLanguage' )->willReturn( $this->makeLanguage( $langCode ) );
+
+		$links = [ 'user-interface-preferences' => [] ];
+		$handler->onSkinTemplateNavigation__Universal( $mockSkinTemplate, $links );
+
+		$languageButton = $links['user-interface-preferences']['wikifunctions-language'];
+		$this->assertSame( $expectedText, $languageButton['text'] );
+		$this->assertSame( 'language', $languageButton['icon'] );
+	}
+
+	public function testOnSkinTemplateNavigation_noLanguageButtonWithoutRepoMode() {
+		// The language selector module that makes the button work only loads in repo mode
+		$mockSkinTemplate = $this->createMock( SkinTemplate::class );
+		$mockSkinTemplate->method( 'getRelevantTitle' )->willReturn( null );
+		$mockSkinTemplate->method( 'getLanguage' )->willReturn( $this->makeLanguage( 'en' ) );
+
+		$links = [ 'user-interface-preferences' => [] ];
+		$this->pageRenderingHandlerAbstractMode->onSkinTemplateNavigation__Universal( $mockSkinTemplate, $links );
+
+		$this->assertArrayNotHasKey( 'wikifunctions-language', $links['user-interface-preferences'] );
+	}
+
 	public static function provideOnSkinTemplateNavigation_cloneAction() {
 		return [
 			'user who can create Abstract Articles' => [ true ],
