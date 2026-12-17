@@ -37,7 +37,6 @@ function createButtonElement() {
 	const button = document.createElement( 'button' );
 	button.type = 'button';
 	button.className = 'ext-wikilambda-reference__button';
-	button.setAttribute( 'aria-label', mw.message( 'wikilambda-reference' ).text() );
 	button.setAttribute( 'aria-expanded', 'false' );
 	return button;
 }
@@ -104,6 +103,22 @@ function attachButtonEventHandlers( button ) {
 }
 
 /**
+ * Name each reference button with the number that the CSS counter shows, e.g. "Reference 1".
+ * The counter runs over the whole page, so new content can change the numbers of all buttons.
+ *
+ * @memberof module:ext.wikilambda.references
+ */
+function numberReferenceButtons() {
+	const references = document.querySelectorAll( '.ext-wikilambda-reference' );
+	Array.prototype.forEach.call( references, ( reference, index ) => {
+		const button = reference.querySelector( '.ext-wikilambda-reference__button' );
+		if ( button ) {
+			button.setAttribute( 'aria-label', mw.message( 'wikilambda-reference-number', index + 1 ).text() );
+		}
+	} );
+}
+
+/**
  * Initialize references in a container element
  *
  * @memberof module:ext.wikilambda.references
@@ -118,6 +133,7 @@ function initInContainer( containerEl ) {
 	Array.prototype.forEach.call( triggers, ( trigger ) => {
 		upgradeTriggerToButton( trigger );
 	} );
+	numberReferenceButtons();
 }
 
 /**

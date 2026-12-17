@@ -415,7 +415,7 @@
 		},
 		"ext.wikilambda.content": {
 			"messages": [
-				"wikilambda-reference",
+				"wikilambda-reference-number",
 				"wikilambda-commons-image-error-not-found"
 			],
 			"packageFiles": [

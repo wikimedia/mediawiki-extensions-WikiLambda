@@ -33,7 +33,7 @@ For convenience of users, you can also use other elements (like `<span>`) - they
    ```html
    <sup class="ext-wikilambda-reference ext-wikilambda-reference--initialized">
      <button class="ext-wikilambda-reference__button"
-             aria-label="Open reference"
+             aria-label="Reference 1"
              aria-expanded="false">[1]</button>
      <span class="ext-wikilambda-reference__note">Reference text content here</span>
    </sup>
@@ -145,6 +145,7 @@ When JavaScript is disabled (`html.client-nojs`), references still work:
 
 ## Messages
 
-The module uses the following i18n message:
+The module uses the following i18n messages:
 
 - `wikilambda-reference` - Title for reference popover/drawer
+- `wikilambda-reference-number` - Accessible name of each reference button, e.g. "Reference 1"

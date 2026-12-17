@@ -91,6 +91,13 @@ describe( 'Drawer', () => {
 			expect( drawer.attributes( 'aria-modal' ) ).toBe( 'true' );
 			expect( drawer.attributes( 'tabindex' ) ).toBe( '-1' );
 		} );
+
+		it( 'is named by its title', () => {
+			const wrapper = renderDrawer( { open: true } );
+			const titleId = wrapper.find( '.ext-wikilambda-drawer__title' ).attributes( 'id' );
+			expect( titleId ).toBeTruthy();
+			expect( wrapper.find( '.ext-wikilambda-drawer' ).attributes( 'aria-labelledby' ) ).toBe( titleId );
+		} );
 	} );
 
 	describe( 'close functionality', () => {

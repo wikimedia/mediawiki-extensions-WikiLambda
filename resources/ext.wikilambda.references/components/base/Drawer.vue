@@ -14,10 +14,11 @@
 					class="ext-wikilambda-drawer"
 					role="dialog"
 					aria-modal="true"
+					:aria-labelledby="titleId"
 					tabindex="-1"
 				>
 					<header class="ext-wikilambda-drawer__header">
-						<div class="ext-wikilambda-drawer__title">
+						<div :id="titleId" class="ext-wikilambda-drawer__title">
 							{{ title }}
 						</div>
 						<cdx-button
@@ -38,7 +39,7 @@
 </template>
 
 <script>
-const { defineComponent, computed, inject, ref, watch, onUnmounted } = require( 'vue' );
+const { defineComponent, computed, inject, ref, useId, watch, onUnmounted } = require( 'vue' );
 const { CdxButton, CdxIcon } = require( '../../../codex.js' );
 const icons = require( '../../../lib/icons.json' );
 const useScrollLock = require( '../../composables/useScrollLock.js' );
@@ -84,6 +85,7 @@ module.exports = exports = defineComponent( {
 		const i18n = inject( 'i18n' );
 		const closeIcon = icons.cdxIconClose;
 		const drawerEl = ref( null );
+		const titleId = `ext-wikilambda-drawer-title-${ useId() }`;
 		const isOpen = computed( () => props.open );
 		/**
 		 * Use scroll lock composable to prevent body scrolling.
@@ -149,6 +151,7 @@ module.exports = exports = defineComponent( {
 
 		return {
 			drawerEl,
+			titleId,
 			close,
 			onOverlayClick,
 			closeIcon,

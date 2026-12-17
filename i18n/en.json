@@ -549,6 +549,7 @@
 	"wikilambda-publishchanges": "Publish changes",
 	"wikilambda-publishnew": "Publish",
 	"wikilambda-reference": "Reference",
+	"wikilambda-reference-number": "Reference $1",
 	"wikilambda-renderer-api-error": "Something went wrong. Please try again.",
 	"wikilambda-renderer-error-footer-project-chat": "Leave a message on the [[Wikifunctions:Project chat|Project chat]].",
 	"wikilambda-renderer-unexpected-result-error": "[[$1|Display function]] returned an unexpected result.",

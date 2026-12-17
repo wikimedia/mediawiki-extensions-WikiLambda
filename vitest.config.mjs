@@ -115,6 +115,10 @@ export default defineConfig( {
 				replacement: testPath( 'helpers/communityConfigurationControls.js' )
 			},
 			{
+				find: /^ext\.wikilambda\.references\.vue$/,
+				replacement: resolve( import.meta.dirname, 'resources/ext.wikilambda.references/vue.js' )
+			},
+			{
 				find: /^mediawiki\.DateFormatter$/,
 				replacement: testPath( 'helpers/mockDateFormatter.js' )
 			},
