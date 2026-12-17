@@ -41,5 +41,6 @@
 	"apihelp-abstractwiki_removal_reasons-param-titles": "Os títulos do artigo, tal e como aparecen na lista.",
 	"apihelp-abstractwiki_removal_reasons-param-reasons": "Os motivos da eliminación.",
 	"apihelp-abstractwiki_removal_reasons-param-other": "O que o usuario escribiu como «outro» motivo. Convértese no comentario da entrada do rexistro.",
-	"apihelp-abstractwiki_removal_reasons-example": "Dá dúas razóns para eliminar o artigo «Douglas Adams»."
+	"apihelp-abstractwiki_removal_reasons-example": "Dá dúas razóns para eliminar o artigo «Douglas Adams».",
+	"apihelp-edit-param-abstractwikiclonefrom": "Ao crear un artigo abstracto novo como copia doutro artigo abstracto, o título do artigo copiado. A edición recibe entón a etiqueta «abstractwiki-copy»."
 }

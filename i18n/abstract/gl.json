@@ -18,6 +18,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "Estas funcións aparecen no menú «Engadir un fragmento» dun artigo abstracto.",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "Aquí só se poden usar funcións que devolvan HTML, polo que a busca non ofrece ningunha outra función.",
 	"content-model-abstractwiki": "Artigo abstracto",
+	"tag-abstractwiki-copy": "Copiar",
+	"tag-abstractwiki-copy-description": "Artigo abstracto novo que comezou como unha copia doutro artigo abstracto",
 	"right-wikilambda-abstract-create": "Crear artigos abstractos novos",
 	"right-wikilambda-abstract-edit": "Editar artigos abstractos existentes",
 	"right-wikilambda-abstract-optin": "Xestionar a lista de artigos locais seleccionados para o contido da Wikipedia abstracta",

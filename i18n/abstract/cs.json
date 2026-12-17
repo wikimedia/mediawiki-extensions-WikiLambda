@@ -18,6 +18,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "Tyto funkce se zobrazují v nabídce „Přidat fragment“ u abstraktního článku.",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "Lze zde použít jen funkce, které vracejí HTML, proto hledání žádné jiné nenabízí.",
 	"content-model-abstractwiki": "Abstraktní článek",
+	"tag-abstractwiki-copy": "Kopie",
+	"tag-abstractwiki-copy-description": "Nový Abstraktní článek, který vznikl jako kopie jiného Abstraktního článku",
 	"right-wikilambda-abstract-create": "Vytváření nových abstraktních článků",
 	"right-wikilambda-abstract-edit": "Editace existujících abstraktních článků",
 	"right-wikilambda-abstract-optin": "Správa seznamu místních článků přihlášených k odběru obsahu Abstraktní Wikipedie",

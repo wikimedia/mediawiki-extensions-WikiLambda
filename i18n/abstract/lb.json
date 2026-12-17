@@ -18,6 +18,8 @@
 	"communityconfiguration-abstractwikisuggestedwikifunctions-functions-section-description": "Dës Funktioune ginn am Menü „Fragment derbäisetzen“ vun engem Abstrakten Artikel ugewisen.",
 	"wikilambda-abstractsuggestedfunctions-outputtype-hint": "Hei kënnen nëmme Funktioune benotzt ginn, déi HTML zeréckginn, dowéinst proposéiert d'Sich keng anerer.",
 	"content-model-abstractwiki": "Abstrakten Artikel",
+	"tag-abstractwiki-copy": "Kopie",
+	"tag-abstractwiki-copy-description": "Neien Abstrakten Artikel, denn als Kopie vun engem aneren Abstrakten Artikel ugeluecht gouf",
 	"right-wikilambda-abstract-create": "En neien Abstrakten Artikel uleeën",
 	"right-wikilambda-abstract-edit": "Besteeënd Abstrakt Artikelen änneren",
 	"right-wikilambda-abstract-optin": "D'Lëscht vu lokalen Artikele geréieren, fir déi Contenu vun der Abstrakter Wikipedia ugewise gëtt",

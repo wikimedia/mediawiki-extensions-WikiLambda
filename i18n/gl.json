@@ -635,6 +635,8 @@
 	"wikilambda-validation-error-name-empty": "O nome en $1 non pode estar baleiro.",
 	"wikilambda-validation-error-description-toolong": "A descrición en $1 debe ter {{PLURAL:$2|$2 carácter|$2 caracteres}} ou menos.",
 	"wikilambda-validation-error-name-toolong": "O nome en $1 debe ter {{PLURAL:$2|$2 carácter|$2 caracteres}} ou menos.",
+	"wikilambda-validation-error-nlg-option-no-languages": "A opción $1 debe ter polo menos unha lingua.",
+	"wikilambda-validation-error-nlg-option-not-language": "Na opción $1 («$2») non é unha lingua.",
 	"wikilambda-commons-media-selector-placeholder": "Procurar imaxes en Commons",
 	"wikilambda-commons-media-empty-value-placeholder": "Non se seleccionou ningunha imaxe",
 	"wikilambda-wikifunctions-reference-selector-placeholder": "Seleccionar o obxecto de Wikifuncións",
