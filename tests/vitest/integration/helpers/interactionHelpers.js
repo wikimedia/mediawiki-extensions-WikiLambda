@@ -6,10 +6,19 @@
  */
 
 import { fireEvent } from '@testing-library/vue';
-import { within } from '@testing-library/dom';
+import { waitFor, within } from '@testing-library/dom';
 
 const clickMenuOption = async ( parentWrapper, itemText ) => {
-	const options = await within( parentWrapper ).findAllByRole( 'option', { hidden: true } );
+	// Select and Lookup menus have options; MenuButton menus have menu items
+	const options = await waitFor( () => {
+		const items = [ 'option', 'menuitemradio' ].flatMap(
+			( role ) => within( parentWrapper ).queryAllByRole( role, { hidden: true } )
+		);
+		if ( items.length === 0 ) {
+			throw new Error( 'Unable to find a menu' );
+		}
+		return items;
+	} );
 	const option = options.find( ( e ) => e.textContent === itemText );
 	if ( !option ) {
 		throw new Error( 'Unable to find option "' + itemText + '"' );
