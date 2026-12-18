@@ -5,9 +5,7 @@
 		]
 	},
 	"wikilambda-editor-fn-edit-definition-tooltip-content": "Кечериксиз! Къуру энчи эркинликлери болгъан къошулуучла, басмаланнгандан сора функцияны айгъакълауун тюрлендирирге боллукоъдула.",
-	"wikilambda-function-definition-alias-label-new": "Джангы псевдоним",
 	"wikilambda-function-definition-inputs-item-add-first-input-button": "Киргизиу къош",
-	"wikilambda-function-definition-inputs-item-remove": "Киргизтиуню (джазыуну) кетер",
 	"wikilambda-publish-input-and-output-changed-impact-prompt": "Бу функцияны кириу къырын эмда типин тюрледиргенсиз. <strong>Бютеу бар тындырыула бла тестле бу фунциядан айрыллыкъдыла.</strong> Андан ары бардырыллыгъын излеймисиз?",
 	"wikilambda-publish-input-changed-impact-prompt": "Бу функцияны кириу къырын эмда типин тюрледиргенсиз. <strong>Бютеу бар тындырыула бла тестле бу фунциядан айрыллыкъдыла.</strong> Андан ары бардырыллыгъын излеймисиз?",
 	"wikilambda-publish-lose-changes-prompt": "Ал басмалаусуз чыкъсагъыз, тюзетиулеригиз тас боллукъдула.",
