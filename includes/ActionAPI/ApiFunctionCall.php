@@ -239,7 +239,7 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 		}
 		$expectedSignature = AbstractWikiCaller::makeSignature(
 			$secret, $params[ 'aw-timestamp' ], $params[ 'aw-caller' ], $params[ 'aw-caller-newbie' ],
-			$params[ 'zobject' ]
+			$params[ 'fresh-result' ], $params[ 'zobject' ]
 		);
 		if ( !hash_equals( $expectedSignature, $givenSignature ) ) {
 			$outcomeCounter->setLabel( 'outcome', 'refused' )->increment();

@@ -357,10 +357,11 @@ class AbstractWikiRequest {
 	 * Without them, Wikifunctions charges the call to the job runner that makes it.
 	 *
 	 * @param ?AbstractWikiCaller $caller Null for a logged-out user
+	 * @param bool $freshResult Whether the call asks for a fresh result
 	 * @param string $functionCall The function call JSON, as sent
 	 * @return array<string,string>
 	 */
-	private function getCallerParams( ?AbstractWikiCaller $caller, string $functionCall ): array {
+	private function getCallerParams( ?AbstractWikiCaller $caller, bool $freshResult, string $functionCall ): array {
 		$secret = $this->config->get( 'WikiLambdaAbstractCallerSecret' );
 		if ( $secret === null ) {
 			return [];
@@ -373,7 +374,7 @@ class AbstractWikiRequest {
 			'wikilambda_function_call_aw-caller' => $callerName,
 			'wikilambda_function_call_aw-timestamp' => (string)$timestamp,
 			'wikilambda_function_call_aw-signature' => AbstractWikiCaller::makeSignature(
-				$secret, $timestamp, $callerName, $isNewbie, $functionCall
+				$secret, $timestamp, $callerName, $isNewbie, $freshResult, $functionCall
 			),
 		];
 		if ( $isNewbie ) {
@@ -466,7 +467,8 @@ class AbstractWikiRequest {
 		$apiUrl = $targetUrl . '/w/api.php?action=wikilambda_function_call';
 
 		try {
-			// Stringify the function call
+			// The signature covers this exact string, so keep it pure ASCII: no JSON_UNESCAPED_UNICODE
+			// flag. MediaWiki normalises non-ASCII text to NFC, which could change it.
 			$functionCallEncoded = json_encode( $functionCall, JSON_THROW_ON_ERROR );
 		} catch ( JsonException ) {
 			// Missing or corrupt schemata files means bad configuration
@@ -486,7 +488,7 @@ class AbstractWikiRequest {
 			// (T442987) Bypass the caches on Wikifunctions; see also getServiceAuthHeaders()
 			$params[ 'wikilambda_function_call_fresh-result' ] = '1';
 		}
-		$params += $this->getCallerParams( $caller, $functionCallEncoded );
+		$params += $this->getCallerParams( $caller, $freshResult, $functionCallEncoded );
 
 		[ $status, $request ] = $this->sendFunctionCallRequest( $apiUrl, $params, $freshResult );
 

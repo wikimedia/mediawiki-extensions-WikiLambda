@@ -24,21 +24,25 @@ class AbstractWikiCaller {
 	/**
 	 * Sign a call with the secret that both wikis share, so that the secret is never sent.
 	 *
-	 * The signature covers the call, so a captured one cannot charge another call to the caller.
+	 * The signature covers the call and whether it asks for a fresh result, so a captured one
+	 * cannot charge another call to the caller, nor turn a render into a fresh request.
 	 *
 	 * @param string $secret
 	 * @param int $timestamp UNIX time of the signature
 	 * @param string $callerName Empty for a logged-out user
 	 * @param bool $isNewbie
+	 * @param bool $isFreshResult Whether the call asks for a fresh result
 	 * @param string $functionCall The function call JSON, as sent
 	 * @return string
 	 */
 	public static function makeSignature(
-		string $secret, int $timestamp, string $callerName, bool $isNewbie, string $functionCall
+		string $secret, int $timestamp, string $callerName, bool $isNewbie, bool $isFreshResult, string $functionCall
 	): string {
 		// A user name, a number or a flag cannot contain a newline, so the message is not ambiguous.
 		return hash_hmac(
-			'sha256', implode( "\n", [ $timestamp, $callerName, (int)$isNewbie, $functionCall ] ), $secret
+			'sha256',
+			implode( "\n", [ $timestamp, $callerName, (int)$isNewbie, (int)$isFreshResult, $functionCall ] ),
+			$secret
 		);
 	}
 

@@ -644,24 +644,36 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 	 * @param string $caller
 	 * @param bool $isNewbie
 	 * @param int $signatureAge Seconds before now that the call was signed
-	 * @param ?string $signedCaller Caller name in the signature, if not $caller
+	 * @param bool $isFreshResult Whether the call asks for a fresh result
+	 * @param array $signedInstead Values to sign in place of those sent, as if the request had been
+	 *  changed after signing: 'caller', 'isNewbie', 'isFreshResult' or 'zobject'
 	 * @return int
 	 */
 	private function callAsAbstractWikipedia(
-		string $secret, string $caller, bool $isNewbie = false, int $signatureAge = 0, ?string $signedCaller = null
+		string $secret, string $caller, bool $isNewbie = false, int $signatureAge = 0,
+		bool $isFreshResult = false, array $signedInstead = []
 	): int {
 		$this->setGroupPermissions( '*', 'wikilambda-execute', true );
 		$timestamp = ConvertibleTimestamp::time() - $signatureAge;
+		$signed = $signedInstead + [
+			'caller' => $caller,
+			'isNewbie' => $isNewbie,
+			'isFreshResult' => $isFreshResult,
+			'zobject' => self::RATE_LIMIT_REQUEST[ 'wikilambda_function_call_zobject' ],
+		];
 		$request = self::RATE_LIMIT_REQUEST + [
 			'wikilambda_function_call_aw-caller' => $caller,
 			'wikilambda_function_call_aw-timestamp' => (string)$timestamp,
 			'wikilambda_function_call_aw-signature' => AbstractWikiCaller::makeSignature(
-				$secret, $timestamp, $signedCaller ?? $caller, $isNewbie,
-				self::RATE_LIMIT_REQUEST[ 'wikilambda_function_call_zobject' ]
+				$secret, $timestamp, $signed['caller'], $signed['isNewbie'], $signed['isFreshResult'],
+				$signed['zobject']
 			),
 		];
 		if ( $isNewbie ) {
 			$request[ 'wikilambda_function_call_aw-caller-newbie' ] = '1';
+		}
+		if ( $isFreshResult ) {
+			$request[ 'wikilambda_function_call_fresh-result' ] = '1';
 		}
 		try {
 			$this->doApiRequest(
@@ -777,7 +789,50 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
 
 		$this->assertSame(
-			HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia( 'sesame', 'Someone else', false, 0, 'Reader' )
+			HttpStatus::FORBIDDEN,
+			$this->callAsAbstractWikipedia( 'sesame', 'Someone else', signedInstead: [ 'caller' => 'Reader' ] )
+		);
+	}
+
+	/**
+	 * (T449037) A captured signature cannot charge a different function call to the caller.
+	 */
+	public function testExecute_abstractChangedCallIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+
+		$this->assertSame( HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia(
+			'sesame', '', signedInstead: [ 'zobject' => '{"Z1K1": "Z7", "Z7K1": "Z801", "Z801K1": "Other" }' ]
+		) );
+	}
+
+	/**
+	 * (T449037) A newbie's signed call cannot be sent as a non-newbie's, to get higher limits.
+	 */
+	public function testExecute_abstractChangedNewbieFlagIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+
+		$this->assertSame(
+			HttpStatus::FORBIDDEN,
+			$this->callAsAbstractWikipedia( 'sesame', 'Reader', signedInstead: [ 'isNewbie' => true ] )
+		);
+	}
+
+	/**
+	 * (T449037) A signed render cannot be sent again as a request for a fresh result.
+	 */
+	public function testExecute_abstractAddedFreshResultIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+		$this->setGroupPermissions( '*', 'wikilambda-request-fresh-result', true );
+
+		$this->assertSame(
+			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', '', isFreshResult: true ),
+			'A fresh request signed as one is accepted'
+		);
+		$this->assertSame(
+			HttpStatus::FORBIDDEN,
+			$this->callAsAbstractWikipedia(
+				'sesame', '', isFreshResult: true, signedInstead: [ 'isFreshResult' => false ]
+			)
 		);
 	}
 

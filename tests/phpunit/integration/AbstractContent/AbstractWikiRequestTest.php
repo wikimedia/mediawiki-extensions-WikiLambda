@@ -461,7 +461,7 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 	 * @dataProvider provideCallerParams
 	 */
 	public function testCallRenderFunctionCall_callerParams(
-		?string $secret, ?AbstractWikiCaller $caller, array $expected
+		?string $secret, ?AbstractWikiCaller $caller, array $expected, bool $freshResult = false
 	) {
 		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', $secret );
 		ConvertibleTimestamp::setFakeTime( 1_800_000_000 );
@@ -469,12 +469,13 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 		$factory = $this->getMockHttpFactoryCapturingPostData( $postData );
 		$request = $this->buildAbstractWikiRequest( $factory );
 
-		$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], false, $caller );
+		$request->callRenderFunctionCall( [ 'Z1K1' => 'Z7' ], $freshResult, $caller );
 
 		if ( $secret !== null ) {
 			$expected[ 'wikilambda_function_call_aw-timestamp' ] = '1800000000';
 			$expected[ 'wikilambda_function_call_aw-signature' ] = AbstractWikiCaller::makeSignature(
-				$secret, 1_800_000_000, $caller?->name ?? '', $caller?->isNewbie ?? false, '{"Z1K1":"Z7"}'
+				$secret, 1_800_000_000, $caller?->name ?? '', $caller?->isNewbie ?? false, $freshResult,
+				'{"Z1K1":"Z7"}'
 			);
 		}
 
@@ -496,6 +497,9 @@ class AbstractWikiRequestTest extends WikiLambdaAbstractModeIntegrationTestCase 
 				'wikilambda_function_call_aw-caller' => 'Reader',
 				'wikilambda_function_call_aw-caller-newbie' => '1',
 			] ],
+			'fresh result' => [ 'sesame', new AbstractWikiCaller( 'Reader', false ), [
+				'wikilambda_function_call_aw-caller' => 'Reader',
+			], true ],
 			'logged out' => [ 'sesame', null, [
 				'wikilambda_function_call_aw-caller' => '',
 			] ],
