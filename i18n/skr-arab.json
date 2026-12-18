@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"wikilambda-about-widget-add-language": "زبان شامل کرو",
@@ -61,9 +62,19 @@
 	"wikilambda-function-typeselector-label": "عمل چݨو",
 	"wikilambda-function-viewer-aliases-header": "عرفی ناں",
 	"wikilambda-function-viewer-aliases-hide-language-button": "تھوڑیاں زباناں ݙیکھاؤ",
+	"wikilambda-functioncall-error-category-desc": "او ورقے جنہاں وچ Wikifunctions سݙاں نال عام غلطی تھیندی ہے",
+	"wikilambda-functioncall-error-disabled-category-desc": "او ورقے جنہاں وچ Wikifunctions سݙاں Wikifunctions بند ہووݨ پاروں ناکام تھیاں",
+	"wikilambda-functioncall-error-evaluation-category-desc": "او ورقے جنہاں وچ Wikifunctions سݙاں جانچ غلطیاں واپس کیتیاں",
+	"wikilambda-functioncall-error-invalid-zobject-category-desc": "غلط چیز آلیاں کوشش کیتیاں Wikifunctions سݙاں آلے ورقے",
+	"wikilambda-functioncall-error-nonfunction-category-desc": "غیر Function چیز آلیاں کوشش کیتیاں Wikifunctions سݙاں آلے ورقے",
+	"wikilambda-functioncall-error-nonstringinput-category-desc": "او ورقے جنہاں وچ کوشش کیتیاں Wikifunctions سݙاں وچ Function ہے جیہڑا تند کائنی گھندا",
+	"wikilambda-functioncall-error-nonstringoutput-category-desc": "او ورقے جنہاں وچ کوشش کیتیاں Wikifunctions سݙاں وچ Function ہے جیہڑا تند واپس کائنی کریندا",
+	"wikilambda-functioncall-error-unclear-category-desc": "او ورقے جنہاں وچ Wikifunctions سݙاں غیر سنبھالی API ناکامی پاروں ناکام تھیاں",
+	"wikilambda-functioncall-error-unknown-zid-category-desc": "نامعلوم چیز منگݨ آلیاں کوشش کیتیاں Wikifunctions سݙاں آلے ورقے",
 	"wikilambda-functioncall-metadata-implementation-name": "ناں",
 	"wikilambda-functioncall-metadata-programming-language-version": "ورژن",
 	"wikilambda-helplink-button": "مدد",
+	"wikilambda-history-title": "\"$1\" ($2) دی نظر ثانی دی تاریخ",
 	"wikilambda-list-item-label": "آئٹم $1",
 	"wikilambda-metadata-labels-table-label": "لیبل",
 	"wikilambda-repoparserfunction-unknown": "نامعلوم",
