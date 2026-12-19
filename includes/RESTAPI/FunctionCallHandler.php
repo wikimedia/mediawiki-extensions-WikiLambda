@@ -202,7 +202,8 @@ class FunctionCallHandler extends WikiLambdaRESTHandler {
 		}
 
 		// Finally, return the values as JSON (if not already early-returned as an error)
-		return $this->getResponseFactory()->createJson( $response ?? '' );
+		// @phan-suppress-next-line PhanPossiblyUndeclaredVariable False positive T447668
+		return $this->getResponseFactory()->createJson( $response );
 	}
 
 	/**
