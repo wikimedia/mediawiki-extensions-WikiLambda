@@ -126,6 +126,7 @@
 	"wikilambda-about-widget-aliases-caption": "Dréckt op „Enter“ ↵ no all Alias.",
 	"wikilambda-about-widget-aliases-placeholder": "Aliasen aginn",
 	"wikilambda-about-widget-description-placeholder": "Beschreiwung änneren",
+	"wikilambda-about-widget-edit-language-button": "$1 änneren",
 	"wikilambda-about-widget-edit-metadata-title": "Informatioun änneren",
 	"wikilambda-about-widget-input-label": "Etikett vum Input $1",
 	"wikilambda-about-widget-language-count-button": "{{PLURAL:$1|$1 Sprooch|$1 Sproochen}}",

@@ -170,7 +170,7 @@
 	"wikilambda-about-widget-aliases-caption": "ہر متبادل ناں دے بعد Return ↵ دباؤ۔",
 	"wikilambda-about-widget-aliases-placeholder": "متبادل ناں درج کرو",
 	"wikilambda-about-widget-description-placeholder": "وضاحت درج کرو",
-	"wikilambda-about-widget-edit-language-button": "$1 دی ترمیم کرو",
+	"wikilambda-about-widget-edit-language-button": "{{GENDER:$1|بدسلوکی چھاݨݨ ترمیم کار}}",
 	"wikilambda-about-widget-edit-metadata-accessible-title": "ہک زبان وچ لیبل تے معلومات شامل تے ترمیم کرݨ ݙیندا مکالمہ",
 	"wikilambda-about-widget-edit-metadata-title": "معلومات وچ تبدیلی کرو",
 	"wikilambda-about-widget-input-label": "$1 لیبل درج کرو",

@@ -1,0 +1,26 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"wikifunctions-rest-module-v0-title": "Wikifunctions API",
+	"wikifunctions-rest-module-v0-desc": "Wikifunctions نال تعامل کیتے APIs",
+	"wikifunctions-rest-module-v0-fetch-zids-desc": "ZObjects گھنو",
+	"wikifunctions-rest-module-v0-fetch-zids-revisions-desc": "ZObjects دے تاریخی ورژن گھنو",
+	"wikifunctions-rest-module-v0-fetch-param-zids-desc": "گھنݨ کیتے ZIDs دی پائپ نال الڳ لسٹ، فی درخواست ودھ توں ودھ 50",
+	"wikifunctions-rest-module-v0-fetch-param-revisions-desc": "نظرثانی IDs دی پائپ نال الڳ لسٹ، ہر درخواست کردہ ZID کیتے ہک، تاریخی ورژن گھنݨ کیتے؛ جے چھوڑ ݙتا ونڄے، ہر ZID دی تازہ ترین نظرثانی واپس کیتی ویندی ہے",
+	"wikifunctions-rest-module-v0-fetch-param-language-desc": "واپس کیتے ڳئے ZObjects وچ کئی زباناں آلے لیبل حل کرݨ وچ ورتݨ کیتے BCP-47 زبان کوڈ؛ جے چھوڑ ݙتا ونڄے، تاں ساریاں زباناں واپس کیتیاں ویندیاں ہن",
+	"wikifunctions-rest-module-v0-fetch-param-getdependencies-desc": "آیا منگیے ڳئے ZObjects دیاں کلیداں یا دلیلاں وچ قسماں دے طور تے حوالہ ݙتے ڳئے ZObjects وی واپس کیتے ونڄن",
+	"wikifunctions-rest-module-v0-fetch-response-desc": "ہر منگیے ڳئے (تے جے getDependencies مقرر ہے تاں انحصار آلے) ZID توں اوندے ZObject تئیں نقشہ، JSON سٹرنگ دے طور تے سلسلہ وار کیتا گیا",
+	"wikifunctions-rest-module-v0-fetch-response-zobject-desc": "JSON سٹرنگ دے طور تے سلسلہ وار ZObject، جیویں صفحہ مواد نمائندگی نقطہ توں واپس کیتا ڳیا",
+	"wikifunctions-rest-module-v0-call-zid-arguments-desc": "فنکشن سݙو",
+	"wikifunctions-rest-module-v0-call-zid-arguments-parselang-renderlang-desc": "فنکشن سݙو، حسب ضرورت تجزیہ تے پیش کرݨ آلیاں زباناں نال",
+	"wikifunctions-rest-module-v0-call-param-zid-desc": "سݙݨ آلے فنکشن دا ZID",
+	"wikifunctions-rest-module-v0-call-param-arguments-desc": "فنکشن کوں ݙیوݨ آلیاں دلیلاں دی پائپ نال وکھری فہرست، اوں ترتیب وچ جیندے وچ اوندیاں دلیلاں اعلان کیتیاں ڳئیاں ہن، ہر دلیل URL-کوڈ کیتی ہوئی",
+	"wikifunctions-rest-module-v0-call-param-parselang-desc": "BCP-47 زبان کوڈ جیہڑا اوں سٹرنگ قدر آلیاں دلیلاں کوں تجزیہ کرݨ کیتے ورتیا ویندا ہے جنھاں دا پارسر فنکشن ہے؛ پہلے توں 'en' ہے",
+	"wikifunctions-rest-module-v0-call-param-renderlang-desc": "BCP-47 زبان کوڈ جیہڑا فنکشن دے آؤٹ پٹ تے کہیں وی غلطی پیغام پیش کرݨ کیتے ورتیا ویندے؛ طے شدہ 'en' ہے",
+	"wikifunctions-rest-module-v0-call-response-desc": "فنکشن سݙݨ دا جائزہ گھنݨ دا نتیجہ",
+	"wikifunctions-rest-module-v0-call-response-value-desc": "جائزہ گھدا ڳیا آؤٹ پٹ سٹرنگ دے طور تے؛ یا تاں سادہ سٹرنگ (Z6 کیتے) یا HTML ٹکڑا (Z89 کیتے)",
+	"wikifunctions-rest-module-v0-call-response-type-desc": "جائزہ گھدے آؤٹ پٹ دی قسم دا ZID: سادہ سٹرنگ کیتے 'Z6'، HTML ٹکڑے کیتے 'Z89'"
+}
