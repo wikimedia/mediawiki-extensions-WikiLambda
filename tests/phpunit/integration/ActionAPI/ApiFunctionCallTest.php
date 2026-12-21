@@ -822,17 +822,77 @@ class ApiFunctionCallTest extends WikiLambdaApiTestCase {
 	 */
 	public function testExecute_abstractAddedFreshResultIsRefused() {
 		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
-		$this->setGroupPermissions( '*', 'wikilambda-request-fresh-result', true );
 
 		$this->assertSame(
-			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', '', isFreshResult: true ),
+			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', 'Reader', isFreshResult: true ),
 			'A fresh request signed as one is accepted'
 		);
 		$this->assertSame(
 			HttpStatus::FORBIDDEN,
 			$this->callAsAbstractWikipedia(
-				'sesame', '', isFreshResult: true, signedInstead: [ 'isFreshResult' => false ]
+				'sesame', 'Reader', isFreshResult: true, signedInstead: [ 'isFreshResult' => false ]
 			)
+		);
+	}
+
+	/**
+	 * (T449755) Abstract Wikipedia checks its own fresh-result right, so a signed fresh request for
+	 * a named reader needs no right here, with or without a local account.
+	 */
+	public function testExecute_abstractNamedCallerGetsFreshResult() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+		$caller = $this->getTestUser()->getUser()->getName();
+
+		$this->assertSame( HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $caller, isFreshResult: true ) );
+		$this->assertSame(
+			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', 'No such user here', isFreshResult: true ),
+			'A reader without a local account gets a fresh result too'
+		);
+	}
+
+	/**
+	 * (T449755) Abstract Wikipedia never asks for a fresh result for a logged-out reader, so a signed
+	 * one is refused, even where logged-out users hold the right.
+	 */
+	public function testExecute_abstractLoggedOutFreshResultIsRefused() {
+		$this->overrideConfigValue( 'WikiLambdaAbstractCallerSecret', 'sesame' );
+		$this->setGroupPermissions( '*', 'wikilambda-request-fresh-result', true );
+
+		$this->assertSame(
+			HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia( 'sesame', '', isFreshResult: true )
+		);
+		$this->assertSame(
+			HttpStatus::FORBIDDEN, $this->callAsAbstractWikipedia( 'sesame', 'Not#valid', isFreshResult: true ),
+			'A name that is not a valid user name counts as no name'
+		);
+	}
+
+	/**
+	 * (T449755) Abstract Wikipedia applies its own fresh-result rate limit, so ours is skipped, but
+	 * each fresh request is still charged to the reader's wikilambda-execute allowance.
+	 */
+	public function testExecute_abstractFreshResultIsChargedToTheCaller() {
+		$this->overrideConfigValues( [
+			'WikiLambdaAbstractCallerSecret' => 'sesame',
+			MainConfigNames::RateLimits => [
+				'wikilambda-request-fresh-result' => [ 'user' => [ 1, 60 ], 'ip' => [ 1, 60 ] ],
+				'wikilambda-execute' => [ 'user' => [ 1, 60 ] ],
+			],
+		] );
+		$firstCaller = $this->getTestUser()->getUser()->getName();
+		$secondCaller = $this->getTestSysop()->getUser()->getName();
+
+		$this->assertSame(
+			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $firstCaller, isFreshResult: true )
+		);
+		$this->assertSame(
+			HttpStatus::OK, $this->callAsAbstractWikipedia( 'sesame', $secondCaller, isFreshResult: true ),
+			'The fresh-result limit is not applied, to the job runner nor to the caller'
+		);
+		$this->assertSame(
+			HttpStatus::TOO_MANY_REQUESTS,
+			$this->callAsAbstractWikipedia( 'sesame', $firstCaller, isFreshResult: true ),
+			'The first caller has used their wikilambda-execute allowance'
 		);
 	}
 

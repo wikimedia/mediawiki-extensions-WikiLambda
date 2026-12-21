@@ -256,15 +256,19 @@ class ApiFunctionCall extends WikiLambdaApiBase {
 			$rateLimitSubject = new RateLimitSubject( $callerUser, null, [
 				RateLimitSubject::NEWBIE => $params[ 'aw-caller-newbie' ],
 			] );
-			return new FunctionCallPayer( $callerUser->getName(), $rateLimitSubject, 'wikilambda-execute' );
+			return new FunctionCallPayer(
+				$callerUser->getName(), $rateLimitSubject, 'wikilambda-execute', $callerUser->getName()
+			);
 		}
 
 		// A logged-out caller, or one with no local account here: all such calls share one rate limit.
-		// Keep the job runner's IP as the PoolCounter key, because one shared key gives all of them one slot.
+		// Keep the IP of the Abstract Wikipedia server that sends the call as the PoolCounter key,
+		// because one shared key gives all of them one slot.
 		$outcomeCounter->setLabel( 'outcome', $callerUser ? 'caller-without-account' : 'logged-out' )->increment();
 		$rateLimitSubject = new RateLimitSubject( $this->getUser(), null, [ RateLimitSubject::NEWBIE => true ] );
 		return new FunctionCallPayer(
-			$this->getUser()->getName(), $rateLimitSubject, self::ABSTRACT_ANON_RATE_LIMIT_ACTION
+			$this->getUser()->getName(), $rateLimitSubject, self::ABSTRACT_ANON_RATE_LIMIT_ACTION,
+			$callerUser && !$callerUser->isTemp() ? $params[ 'aw-caller' ] : ''
 		);
 	}
 

@@ -226,7 +226,15 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 
 		// 2.d. User can request fresh result if flag getFreshResult is true
 		$freshResultRight = 'wikilambda-request-fresh-result';
-		if ( $getFreshResult && !$userAuthority->isAllowed( $freshResultRight ) ) {
+		// (T449755) Abstract Wikipedia checks its own fresh-result right and rate limit before it
+		// signs a fresh request for a named reader, so such a request skips ours; the general
+		// limits below still apply. It never signs one for a logged-out reader.
+		$abstractCallerName = $payer?->abstractCallerName;
+		$isAbstractFreshRequest = $getFreshResult && $abstractCallerName !== null;
+		if ( $isAbstractFreshRequest && $abstractCallerName === '' ) {
+			$this->failWithPermissionDenied( $freshResultRight, $zObjectAsStdClass );
+		}
+		if ( $getFreshResult && !$isAbstractFreshRequest && !$userAuthority->isAllowed( $freshResultRight ) ) {
 			$this->failWithPermissionDenied( $freshResultRight, $zObjectAsStdClass );
 		}
 
@@ -239,6 +247,7 @@ abstract class WikiLambdaApiBase extends ApiBase implements LoggerAwareInterface
 		// reach the orchestrator.
 		if (
 			$getFreshResult &&
+			!$isAbstractFreshRequest &&
 			$this->rateLimiter->isLimitable( $freshResultRight ) &&
 			$this->rateLimiter->limit( $this->getUser()->toRateLimitSubject(), $freshResultRight )
 		) {
