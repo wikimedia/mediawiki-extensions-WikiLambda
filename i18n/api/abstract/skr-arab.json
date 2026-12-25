@@ -1,0 +1,22 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"apihelp-abstractwiki_run_fragment-summary": "ݙتے ڳئے Wikidata Item Id، زبان Zid تے تاریخ کیتے Abstract Wikipedia مواد ٹکڑہ پیش کرو",
+	"apihelp-abstractwiki_run_fragment-param-async": "کیا ایہ سݙ غیر ہم وقت چلاوݨا ہے یا ہم وقت۔ جے غیر ہم وقت سݙیا ونڄے، تاں جے قدر تیار کائنی تاں pending=true واپس کریسی۔ جݙاں ہم وقت سݙیا ونڄے، تاں ایہ Wikifunctions توں ٹکڑہ پیش تھیوݨ دی اݙیک کریسی تے نتیجہ قدر واپس کریسی۔",
+	"apihelp-abstractwiki_run_fragment-param-qid": "ٹکڑہ پیش کرݨ کیتے ورتیا ڳیا Wikidata Item Id۔ ایہ درست Qid ہووݨا چاہیدے۔",
+	"apihelp-abstractwiki_run_fragment-param-language": "ٹکڑہ پیش کرݨ کیتے ورتیا ڳیا زبان ZObject Id۔ ایہ درست Zid ہووݨا چاہیدے۔",
+	"apihelp-abstractwiki_run_fragment-param-date": "ٹکڑہ پیش کرݨ کیتے ورتی ڳئی تاریخ متن۔",
+	"apihelp-abstractwiki_run_fragment-param-fragment": "ٹکڑہ ترکیب JSON۔ ایہ درست ZObject ہووݨا چاہیدے تے Z89/HTML قسم دی شے پیداوار کرݨی چاہیدی ہے۔",
+	"apihelp-abstractwiki_run_fragment-example-literal-html": "لفظی HTML شے نال ٹکڑہ چلاؤ",
+	"apihelp-abstractwiki_run_fragment-example-composition": "ایسی ترکیب نال ٹکڑہ چلاؤ جیڑھی qid تے زبان دلائل ورتیندی ہے",
+	"apierror-abstractwiki_run_fragment-bad-fragment": "ٹکڑہ درست فنکشن سݙ کائنی۔",
+	"apierror-abstractwiki_run_fragment-bad-response": "ٹکڑے غلط قسم واپس کیتی۔",
+	"apierror-abstractwiki_run_fragment-forbidden": "تُہاکوں ایہ ٹکڑہ پیش کرݨ دیاں لوڑیندیاں اجازتاں کائنی۔",
+	"apierror-abstractwiki_run_fragment-not-enabled": "Abstract Wikipedia مواد ٹکڑے پیش کرݨ وچ ناکامی: ایہ سہولت چالو کائنی۔",
+	"apierror-abstractwiki_run_fragment-returned-zerror": "Wikifunctions ناکام جواب واپس کیتا: $1",
+	"apierror-abstractwiki_run_fragment-service-unavailable": "پیش کرݨ آلی سروس عارضی طور تے موجود کائنی۔ مہربانی کر تے بعد وچ ولا کوشش کرو۔",
+	"apierror-abstractwiki_run_fragment-unknown-error": "نامعلوم غلطی پاروں ایہ ٹکڑہ پیش کائنی کیتا ونڄ سڳدا۔"
+}

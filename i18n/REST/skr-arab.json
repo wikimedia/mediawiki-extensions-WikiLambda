@@ -1,0 +1,13 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"wikifunctions-rest-module-v0-title": "Wikifunctions API",
+	"wikifunctions-rest-module-v0-desc": "Wikifunctions نال تعامل کیتے APIs",
+	"wikifunctions-rest-module-v0-fetch-zids-desc": "ZObjects گھنو",
+	"wikifunctions-rest-module-v0-fetch-zids-revisions-desc": "ZObjects دے تاریخی ورژن گھنو",
+	"wikifunctions-rest-module-v0-call-zid-arguments-desc": "فنکشن سݙو",
+	"wikifunctions-rest-module-v0-call-zid-arguments-parselang-renderlang-desc": "فنکشن سݙو، حسب ضرورت تجزیہ تے پیش کرݨ آلیاں زباناں نال"
+}
