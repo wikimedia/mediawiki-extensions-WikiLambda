@@ -176,14 +176,19 @@ const urlUtils = {
 	},
 
 	/**
-	 * Check if the link href is the current path
+	 * Check if the link href is the current page, ignoring the fragment.
+	 *
+	 * The query string is compared too, because the page can be in it: on
+	 * /w/index.php?title=Z801&action=edit, a link to
+	 * /w/index.php?title=Z801&action=history has the same path but leaves the page.
 	 *
 	 * @param {string} linkHref
 	 * @return {boolean}
 	 */
 	isLinkCurrentPath: function ( linkHref ) {
-		const linkUrl = new URL( linkHref, window.location.origin );
-		return linkUrl.pathname === window.location.pathname;
+		const linkUrl = new URL( linkHref, window.location.href );
+		return linkUrl.pathname === window.location.pathname &&
+			linkUrl.search === window.location.search;
 	},
 
 	/**

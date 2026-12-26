@@ -105,6 +105,25 @@ describe( 'urlUtils', () => {
 			expect( isCurrentPath ).toBe( false );
 
 		} );
+
+		it( 'should return true for a fragment link on an index.php URL', () => {
+			mockWindowLocation( 'http://example.com/w/index.php?title=Z801&action=edit' );
+
+			expect( isLinkCurrentPath( 'http://example.com/w/index.php?title=Z801&action=edit#section' ) ).toBe( true );
+		} );
+
+		it( 'should return false for another page on the same index.php path', () => {
+			mockWindowLocation( 'http://example.com/w/index.php?title=Z801&action=edit' );
+
+			expect( isLinkCurrentPath( 'http://example.com/w/index.php?title=Z801&action=history' ) ).toBe( false );
+			expect( isLinkCurrentPath( 'http://example.com/w/index.php?title=Special:RecentChanges' ) ).toBe( false );
+		} );
+
+		it( 'should return false for the view page when editing with ?action=edit', () => {
+			mockWindowLocation( 'http://example.com/wiki/Z801?action=edit' );
+
+			expect( isLinkCurrentPath( 'http://example.com/wiki/Z801' ) ).toBe( false );
+		} );
 	} );
 
 	describe( 'generateViewUrl', () => {
