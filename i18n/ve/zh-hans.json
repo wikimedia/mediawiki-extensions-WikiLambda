@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"GuoPC",
+			"Ouclie",
 			"Peterxy",
 			"Peterxy12",
 			"沈澄心"
@@ -12,7 +13,7 @@
 	"wikilambda-rc-hide-wikifunctions": "$1Wikifunctions编辑",
 	"wikilambda-rc-hide-wikifunctions-hide": "隐藏",
 	"wikilambda-rc-hide-wikifunctions-show": "显示",
-	"wikilambda-recentchanges-edit-legend": "来自Wikifunctions的编辑",
+	"wikilambda-recentchanges-edit-legend": "来自维基函数的编辑",
 	"wikilambda-recentchanges-edit-letter": "F",
 	"wikilambda-recentchanges-edit-title": "Wikifunctions编辑",
 	"wikilambda-recentchanges-entry-function": "函数",

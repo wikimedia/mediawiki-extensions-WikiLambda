@@ -31,6 +31,8 @@
 	"wikilambda-abstract-menu-option-show-provenance": "Паказаць паходжанне",
 	"wikilambda-abstract-menu-option-try-function-call": "Паспрабаваць у Вікіфункцыях",
 	"wikilambda-abstract-preview-fragment-pending": "У чаканні",
+	"wikilambda-abstract-preview-fragment-rate-limited": "Запытана занадта шмат фрагментаў адразу. Праверце зноў праз {{PLURAL:$1|$1 хвіліну|$1 хвіліны|$1 хвілін}}.",
+	"wikilambda-abstract-preview-fragment-rate-limited-failed": "Гэты фрагмент не ўдалося атрымаць, нягледзячы на некалькі спроб, бо было запытана занадта шмат фрагментаў адразу. Калі ласка, паспрабуйце зноў пазней.",
 	"wikilambda-abstract-preview-fragment-replicate": "Глядзець падрабязнасці ў Вікіфункцыях",
 	"wikilambda-abstract-preview-fragment-unavailable": "Фрагмент пакуль недаступны. Праверце зноў праз {{PLURAL:$1|$1 хвіліну|$1 хвіліны|$1 хвілін}}.",
 	"wikilambda-abstract-preview-provenance-fragment-store": "Гэты тэкст быў згенераваны раней і захаваны",
