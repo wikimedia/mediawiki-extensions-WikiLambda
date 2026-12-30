@@ -27,7 +27,6 @@ use MediaWiki\Language\Language;
 use MediaWiki\Language\LanguageFactory;
 use MediaWiki\Language\LanguageNameUtils;
 use MediaWiki\Linker\LinkRenderer;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Page\Article;
 use MediaWiki\Page\WikiPageFactory;
@@ -36,6 +35,7 @@ use MediaWiki\Parser\PPFrame;
 use MediaWiki\ResourceLoader\Context as ResourceLoaderContext;
 use MediaWiki\Skin\Skin;
 use MediaWiki\SpecialPage\SpecialPage;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\Title;
 use Wikimedia\HtmlArmor\HtmlArmor;
 
