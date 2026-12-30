@@ -1,9 +1,11 @@
 {
 	"@metadata": {
 		"authors": [
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
+	"wikilambda-rc-hide-wikifunctions-hide": "نهفتن",
 	"wikilambda-visualeditor-wikifunctionscall-dialog-function-link-footer": "[[f:$1|تابع]] از ویکی‌توابع",
 	"wikilambda-visualeditor-wikifunctionscall-dialog-search-no-results": "نتیجه‌ای یافت نشد",
 	"wikilambda-visualeditor-wikifunctionscall-dialog-search-placeholder": "جستجو برای تابع",
