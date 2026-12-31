@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
 	"wikilambda-visualeditor-wikifunctionscall-dialog-function-link-footer": "[[f:$1|تابع]] از ویکی‌توابع",
