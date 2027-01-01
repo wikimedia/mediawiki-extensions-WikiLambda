@@ -4,6 +4,7 @@
 			"Darafsh",
 			"Ebrahim",
 			"Jeeputer",
+			"LProfo",
 			"Mohammad ebz",
 			"Mojtabakd"
 		]
@@ -34,6 +35,7 @@
 	"wikilambda-editor-output-title": "خروجی",
 	"wikilambda-editor-tester-list-label": "فهرست آزمایش‌ها",
 	"wikilambda-editor-zobject-clearitem-tooltip": "خالی کردن این مقدار",
+	"wikilambda-expert-mode-json-label": "شیء کنونی",
 	"wikilambda-function-definition-edit": "ویرایش تعریف",
 	"wikilambda-function-evaluator-run-function": "راندن تابع",
 	"wikilambda-function-evaluator-running": "در حال اجرا…",
@@ -75,6 +77,8 @@
 	"wikilambda-tester-no-results": "نتایج آزمایشگر یافت نشد. برای مشاهدهٔ نتایج، لطفاً یک پیاده‌سازی و یک آزمایشگر اضافه کنید.",
 	"wikilambda-tester-none-found": "در حال حاضر هیچ نمونهٔ آزمایشی برای این تابغ موجود نیست.",
 	"wikilambda-tester-results-caption": "نتایج آزمایش‌های توابع در مقابل پیاده‌سازی‌ها",
+	"wikilambda-tester-results-current-implementation": "پیاده‌سازی کنونی",
+	"wikilambda-tester-results-current-test": "آزمایش کنونی",
 	"wikilambda-tester-results-percentage-label": "مجموع آزمایشگرهای در حال ارسال",
 	"wikilambda-tester-results-title": "نتایج آزمایش",
 	"wikilambda-tester-run-tester": "راندن آزمایش‌گر",
@@ -92,5 +96,6 @@
 	"wikilambda-unknown-test-error-message": "ناتوان از راندن آزمون‌ها. لطفاً تازه‌سازی کنید.",
 	"wikilambda-validation-error-description-toolong": "طول توضیحات در $1 باید {{PLURAL:$2|$2 نویسه}} یا کمتر باشد.",
 	"wikilambda-validation-error-name-toolong": "طول نام در $1 باید {{PLURAL:$2|$2 نویسه}} یا کمتر باشد.",
-	"wikilambda-wikidata-property-selector-placeholder": "انتخاب خصوصیت ویکی‌داده"
+	"wikilambda-wikidata-property-selector-placeholder": "انتخاب خصوصیت ویکی‌داده",
+	"wikilambda-wikifunctionswiki-sidebar-projectstatus": "وضعیت کنونی"
 }

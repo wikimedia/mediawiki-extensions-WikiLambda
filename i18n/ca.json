@@ -3,16 +3,17 @@
 		"authors": [
 			"Fitoschido",
 			"Lluis Cat",
+			"Qllach",
 			"Robertgarrigos",
 			"Skurz0"
 		]
 	},
-	"wikilambda-functioncall-error-invalid-zobject-category": "Les pàgines amb Wikifunctions criden objectes no vàlids",
-	"wikilambda-functioncall-error-invalid-zobject-category-desc": "Pàgines amb intents de crida a Wikifunctions amb un Objecte no vàlid",
+	"wikilambda-functioncall-error-invalid-zobject-category": "Pàgines amb crides de Wikifunctions a objectes no vàlids",
+	"wikilambda-functioncall-error-invalid-zobject-category-desc": "Pàgines amb intents de crida a Wikifunctions amb un objecte no vàlid",
 	"wikilambda-functioncall-metadata-implementation-name": "Nom",
 	"wikilambda-functioncall-metadata-programming-language-version": "Versió",
-	"wikilambda-special-listduplicateobjectlabels-language": "Llengua",
-	"wikilambda-special-runfunction": "Avaluar una crida a una funció",
-	"wikilambda-special-runfunction-intro": "Assegura't que segueixes les polítiques de la comunitat, i copyright i regles de patent.",
-	"wikilambda-special-runfunction-summary": "Aquest formulari permet avaluar una crida a una funció"
+	"wikilambda-special-listduplicateobjectlabels-language": "Idioma",
+	"wikilambda-special-runfunction": "Executa una funció",
+	"wikilambda-special-runfunction-intro": "Assegureu-vos que seguiu les [[$1|polítiques de la comunitat]], i les regles de copyright i de patent.",
+	"wikilambda-special-runfunction-summary": "Aquest formulari us permet executar una funció."
 }
