@@ -4,12 +4,13 @@
 			"Peterxy12",
 			"Peterxy",
 			"沈澄心",
-			"GuoPC"
+			"GuoPC",
+			"Ouclie"
 		]
 	},
 	"wikilambda-fragment-disabled": "Wikifunctions调用目前已禁用。您可能会想替换此调用。",
 	"wikilambda-fragment-pending": "⏳ 函数正在被调用…",
-	"wikilambda-recentchanges-edit-legend": "来自Wikifunctions的编辑",
+	"wikilambda-recentchanges-edit-legend": "来自维基函数的编辑",
 	"wikilambda-recentchanges-edit-letter": "F",
 	"wikilambda-recentchanges-edit-title": "Wikifunctions编辑",
 	"wikilambda-recentchanges-entry-function": "函数",
